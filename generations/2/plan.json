@@ -3,6 +3,18 @@
   "base": "68c1547bd8b069462c886691c0e1766d8a16f948",
   "tasks": [
     {
+      "id": "menu-links",
+      "goal": "Open working local applications directly from the grouped menu.",
+      "status": "active",
+      "finding": "Start.pick dismisses every group, search and recent row even when a desktop entry is present. The operator authorized the current VM for Generation 2.",
+      "action": "Snapshot the current VM and use it as a builder with a separate candidate environment. Resolve Office and System selections against installed desktop IDs. Label missing or simulated actions, never run a sample command. Do not replace the live shell or switch the system profile.",
+      "acceptance": "Verify the declared app closure on ARM Linux, exercise grouped rows, search and recent entries, confirm actual app windows in an isolated session and distinguish uninstalled, unsupported and sample items.",
+      "depends": [],
+      "evidence": [],
+      "changes": [],
+      "next": "Check the snapshot, evaluate the pinned input, then test the grouped launcher."
+    },
+    {
       "id": "baseline",
       "goal": "Reconstruct this generation from code, previous release records, VM and tests. Separate live, scripted, broken and absent. Capture user journeys and costs before changing anything.",
       "status": "blocked",
@@ -277,6 +289,7 @@
       "action": "Record image hash, location, reports and independent gates in generations/2.",
       "acceptance": "Reviewer reproduces install, suspend, rollback and gates; check passes before and after changelog, no activation.",
       "depends": [
+        "menu-links",
         "recovery",
         "showcase",
         "access",
