@@ -35,6 +35,8 @@ A thin white edge marks the active window. Hover over a window in the rail to pr
 
 The candidate assigns **Super + E** to Files and keeps **Super + Q** for Kitty. Both shortcuts previously opened Kitty.
 
+The [candidate workbench](generations/2/apps.md) adds Firefox, Thunderbird, Calendar, Element, LibreOffice, Joplin, Papers, KeePassXC, Calculator, VSCodium, JupyterLab and system utilities. Meetings opens Jitsi in Firefox rather than using an unsupported Electron runtime. It requires a network connection.
+
 ![A terminal floats over the process monitor, with both windows visible on the workspace rail.](docs/readme/windows.png)
 
 **03 &nbsp; Start**

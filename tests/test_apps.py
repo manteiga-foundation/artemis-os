@@ -7,6 +7,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DesktopApps(unittest.TestCase):
+    def test_local_workbench_is_part_of_the_desktop(self):
+        source = (ROOT / 'nixos/desktop.nix').read_text()
+        packages = re.sub(r'#.*', '', source).split()
+        for name in ('firefox', 'thunderbird', 'gnome-calendar', 'element-desktop',
+                     'libreoffice', 'joplin-desktop', 'papers', 'keepassxc', 'vscodium',
+                     'podman', 'qemu', 'gitg', 'networkmanagerapplet', 'pavucontrol',
+                     'btop', 'seahorse', 'gnome-logs', 'gnome-calculator'):
+            self.assertIn(name, packages)
+        self.assertNotIn('permittedInsecurePackages', source)
+
     def test_files_and_terminal_have_distinct_declared_launchers(self):
         lua = (ROOT / 'home/hypr/hyprland.lua').read_text()
         programs = dict(re.findall(r'^local (\w+)\s*=\s*"([^"]+)"', lua, re.M))

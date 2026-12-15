@@ -29,6 +29,21 @@
     foot             # lighter terminal, no GL needed
     gnome-text-editor # local notes and handover documents; no account required
     nautilus         # Files, the local document browser on Super+E
+    # Office. The packaged Jitsi Electron runtime is EOL on this input.
+    firefox thunderbird gnome-calendar element-desktop
+    libreoffice joplin-desktop papers keepassxc gnome-calculator
+    (makeDesktopItem {
+      name = "artemis-meetings";
+      desktopName = "Jitsi Meet (web)";
+      exec = "${firefox}/bin/firefox --new-window https://meet.jit.si/";
+      icon = "firefox";
+      categories = [ "Network" "VideoConference" ];
+    })
+    # Local workbench. Installing the clients does not enable system daemons.
+    vscodium gitg podman pods qemu virt-manager
+    (python3.withPackages (ps: [ ps.jupyterlab ps.ipykernel ]))
+    nwg-look wdisplays networkmanagerapplet pavucontrol
+    seahorse gnome-logs btop adwaita-icon-theme
     quickshell       # the Artemis shell (shell/): the Glass, header, Start, command card
     qt6.qtquick3d    # the Glass's hologram (shell/Core.qml); start-shell.sh adds its QML modules
     hyprlandPlugins.hyprbars  # a title bar on every window (home/hypr/artemis.lua loads and styles it)

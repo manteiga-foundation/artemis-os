@@ -1,0 +1,834 @@
+{
+  "nixos": "26.11.2553.58ac2f0e900f",
+  "packages": [
+    {
+      "name": "kitty",
+      "path": "/nix/store/dp8q2agr0igl68afbjac5h872s82c9ca-kitty-0.51.1",
+      "version": "0.51.1"
+    },
+    {
+      "name": "foot",
+      "path": "/nix/store/n1145q4ch7vz5g6s1s8wgkz2b0r8z231-foot-1.28.0",
+      "version": "1.28.0"
+    },
+    {
+      "name": "quickshell",
+      "path": "/nix/store/gwn95ns9r3vxl1icisn8fqjw1jqcyax5-quickshell-0.3.2",
+      "version": "0.3.2"
+    },
+    {
+      "name": "qtquick3d",
+      "path": "/nix/store/j5sqy52pw3g24i9375zkc25lq43b977r-qtquick3d-6.12.1",
+      "version": "6.12.1"
+    },
+    {
+      "name": "hyprbars",
+      "path": "/nix/store/gg8hipa9wp8wz7qjddrjcqjrdgm5zhzc-hyprbars-0.57.0",
+      "version": "0.57.0"
+    },
+    {
+      "name": "wofi",
+      "path": "/nix/store/gdg8bmck5hadrw3kqr7768i615kxglh9-wofi-1.5.3",
+      "version": "1.5.3"
+    },
+    {
+      "name": "wlrctl",
+      "path": "/nix/store/rc0lmy6n6qpb157pxcqwlgflrdkqz9xz-wlrctl-0.2.2",
+      "version": "0.2.2"
+    },
+    {
+      "name": "grim",
+      "path": "/nix/store/7xqixdl4fyy048qw4i7cf0h5wl5i0b5l-grim-1.5.0",
+      "version": "1.5.0"
+    },
+    {
+      "name": "slurp",
+      "path": "/nix/store/w1jzf7qlj87nn4fqjyg280wzbpyd35dd-slurp-1.5.0",
+      "version": "1.5.0"
+    },
+    {
+      "name": "wl-clipboard",
+      "path": "/nix/store/j35qws8mllb87qf0awxjv66ns06gq82j-wl-clipboard-2.3.0",
+      "version": "2.3.0"
+    },
+    {
+      "name": "mesa-demos",
+      "path": "/nix/store/3rscx6qrf163xqfp7pyiyqlvy01x1jdm-mesa-demos-9.0.0",
+      "version": "9.0.0"
+    },
+    {
+      "name": "pciutils",
+      "path": "/nix/store/zyhblzn4das6cxgkj08x5472xq89bfl0-pciutils-3.15.0",
+      "version": "3.15.0"
+    },
+    {
+      "name": "git",
+      "path": "/nix/store/a19nll1xma72xfjjpnkn6637hykl7w55-git-2.56.1",
+      "version": "2.56.1"
+    },
+    {
+      "name": "vim",
+      "path": "/nix/store/m30vkipq8lhrmhrq2f5vmym58kqc3wj6-vim-9.2.1252",
+      "version": "9.2.1252"
+    },
+    {
+      "name": "curl",
+      "path": "/nix/store/8mwldyl5zxq9vp2db3dpfwdajb0wbypg-curl-8.23.0-bin",
+      "version": "8.23.0"
+    },
+    {
+      "name": "wget",
+      "path": "/nix/store/k5bhv25y78x7975vmdf16mvvqx8w71v3-wget-1.25.0",
+      "version": "1.25.0"
+    },
+    {
+      "name": "htop",
+      "path": "/nix/store/ws1wp9smjhvzws1s7clkqpwnkn3dwi16-htop-3.5.3",
+      "version": "3.5.3"
+    },
+    {
+      "name": "nixos-version",
+      "path": "/nix/store/w6lb0szan7yynqcivlrz55qkfs63n0y2-nixos-version",
+      "version": ""
+    },
+    {
+      "name": "nixos-rebuild-ng",
+      "path": "/nix/store/d9rqhrpvdrgqcpr5jfgdap70sn9ydsjl-nixos-rebuild-ng-26.11",
+      "version": "26.11"
+    },
+    {
+      "name": "nixos-option",
+      "path": "/nix/store/a2bi4cpwlbnfwksg06fqgimzaqp569q6-nixos-option-26.11",
+      "version": "26.11"
+    },
+    {
+      "name": "nixos-install",
+      "path": "/nix/store/rgyc4kq6sganmjk3yrzm6ra1wxy24zm1-nixos-install",
+      "version": ""
+    },
+    {
+      "name": "nixos-generate-config",
+      "path": "/nix/store/14vx6rcric44y5zyjrk2vvr1iicfgdj0-nixos-generate-config",
+      "version": ""
+    },
+    {
+      "name": "nixos-enter",
+      "path": "/nix/store/h7glrxz28wj448dxx7dp96b9gdf6znpr-nixos-enter",
+      "version": ""
+    },
+    {
+      "name": "nixos-build-vms",
+      "path": "/nix/store/yqgfxyd6b4qq9jg3pb1kwpwzzlj86aqa-nixos-build-vms",
+      "version": ""
+    },
+    {
+      "name": "lvm2",
+      "path": "/nix/store/lyr6ml9nnpc5q8yrhypvha78r0722vv6-lvm2-2.03.41",
+      "version": "2.03.41"
+    },
+    {
+      "name": "dosfstools",
+      "path": "/nix/store/n856gfshn0w37xhl8rqfqmc77w8nhkjv-dosfstools-4.2",
+      "version": "4.2"
+    },
+    {
+      "name": "mtools",
+      "path": "/nix/store/z58j8mh7d258kfy7rgdb76j55ca2v66y-mtools-4.0.50",
+      "version": "4.0.50"
+    },
+    {
+      "name": "e2fsprogs",
+      "path": "/nix/store/3phc1i9ysrzkam6bmz6lrcy3r52amc7m-e2fsprogs-1.47.4-bin",
+      "version": "1.47.4"
+    },
+    {
+      "name": "dosfstools",
+      "path": "/nix/store/n856gfshn0w37xhl8rqfqmc77w8nhkjv-dosfstools-4.2",
+      "version": "4.2"
+    },
+    {
+      "name": "bcache-tools",
+      "path": "/nix/store/fcz1b4pgkg4iacy5chx0cdxdyr22xwgb-bcache-tools-1.1",
+      "version": "1.1"
+    },
+    {
+      "name": "systemd",
+      "path": "/nix/store/35rj46y6s04bpk7gblhj8yd1g9g118dl-systemd-262.2",
+      "version": "262.2"
+    },
+    {
+      "name": "kmod",
+      "path": "/nix/store/iq8wvr4h36syvnlc7wkwmyg670rq8dm2-kmod-31",
+      "version": "31"
+    },
+    {
+      "name": "kexec-tools",
+      "path": "/nix/store/qpkisk8b10ab27wsqgdk6jcvh21r3lv2-kexec-tools-2.0.32",
+      "version": "2.0.32"
+    },
+    {
+      "name": "dbus",
+      "path": "/nix/store/kggymadz2sh9ps90x5m4ksz2fsfm8m85-dbus-1.16.4",
+      "version": "1.16.4"
+    },
+    {
+      "name": "dbus-broker",
+      "path": "/nix/store/gkn44c1y497nkwsvrp7jbmnz7n9jdvvx-dbus-broker-37",
+      "version": "37"
+    },
+    {
+      "name": "wpa_supplicant",
+      "path": "/nix/store/i9mrwjvi19fkw73qj564qmb2gfjxc210-wpa_supplicant-2.12",
+      "version": "2.12"
+    },
+    {
+      "name": "networkmanager",
+      "path": "/nix/store/zvsjjqh93ddjmwlgr1jpcq4vy83f86yd-networkmanager-1.58.1",
+      "version": "1.58.1"
+    },
+    {
+      "name": "modemmanager",
+      "path": "/nix/store/jshq7ddzpy090b56wrc90lzarq7bdadf-modemmanager-1.24.2",
+      "version": "1.24.2"
+    },
+    {
+      "name": "iptables",
+      "path": "/nix/store/816i2kkijkb3vfv8rl9lk9ndih30ay7c-iptables-1.8.13",
+      "version": "1.8.13"
+    },
+    {
+      "name": "nixos-firewall-tool",
+      "path": "/nix/store/0xca1vsgcyj62q7qd3km68avkdsdnlfk-nixos-firewall-tool-26.11",
+      "version": "26.11"
+    },
+    {
+      "name": "nixos-icons",
+      "path": "/nix/store/aifakn57piv5cd1k9303gix2m354c7m1-nixos-icons-0-unstable-2025-06-28",
+      "version": "0-unstable-2025-06-28"
+    },
+    {
+      "name": "xdg-utils",
+      "path": "/nix/store/rzbspaxa78xdnd5n7l5xbdksxr5arsx5-xdg-utils-1.2.1",
+      "version": "1.2.1"
+    },
+    {
+      "name": "wireplumber",
+      "path": "/nix/store/7q019zmjf2da95sqf7rmxyz4ipj7fj6a-wireplumber-0.5.19",
+      "version": "0.5.19"
+    },
+    {
+      "name": "pipewire",
+      "path": "/nix/store/36dz1rf7ys6nqzyqajmlfs36bx5257c3-pipewire-1.6.12",
+      "version": "1.6.12"
+    },
+    {
+      "name": "speech-dispatcher",
+      "path": "/nix/store/960yg5cmd62gxj9kf4mfy08d44f9miyv-speech-dispatcher-0.12.1",
+      "version": "0.12.1"
+    },
+    {
+      "name": "sudo",
+      "path": "/nix/store/6lk3iwdgf5vikz0g35rkfxydzvs56f4z-sudo-1.9.17p2",
+      "version": "1.9.17p2"
+    },
+    {
+      "name": "rtkit",
+      "path": "/nix/store/mrjilbw69bb6q05qgjym46fkq926bxmy-rtkit-0.14",
+      "version": "0.14"
+    },
+    {
+      "name": "polkit",
+      "path": "/nix/store/289gxchk06iwgc6m0hx84ph8sx1b19as-polkit-128-bin",
+      "version": "128"
+    },
+    {
+      "name": "polkit",
+      "path": "/nix/store/i9crcs43mlc8h553q4fgdmajhykj33fy-polkit-128",
+      "version": "128"
+    },
+    {
+      "name": "linux-pam",
+      "path": "/nix/store/f3n3f7k5yh3ida68rs3012xacirglp1q-linux-pam-1.7.3",
+      "version": "1.7.3"
+    },
+    {
+      "name": "xwayland",
+      "path": "/nix/store/agc38s29z43xbayp3dwxxqks2pwymql2-xwayland-24.1.15",
+      "version": "24.1.15"
+    },
+    {
+      "name": "hyprland",
+      "path": "/nix/store/vxbidgzvh9rfqyks90bm6k5a8452y78z-hyprland-0.57.2",
+      "version": "0.57.2"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "bash-interactive",
+      "path": "/nix/store/wxr1n8i5v5sk40jmmqryf9p7vn4aw3r3-bash-interactive-5.3p20",
+      "version": "5.3p20"
+    },
+    {
+      "name": "nano",
+      "path": "/nix/store/s0iab2pfm0d7mlpzkavjmmcknjgq6g5n-nano-9.3",
+      "version": "9.3"
+    },
+    {
+      "name": "less",
+      "path": "/nix/store/2kn66px62nc0z8ggvp9frib6qwj7fi4l-less-710",
+      "version": "710"
+    },
+    {
+      "name": "fuse",
+      "path": "/nix/store/iqr28420g5dc111bfg4snf1k28smwy13-fuse-3.18.2-bin",
+      "version": "3.18.2"
+    },
+    {
+      "name": "dconf",
+      "path": "/nix/store/89c6szi378vm15ymz3zc9xci6hvifb3s-dconf-51.0",
+      "version": "51.0"
+    },
+    {
+      "name": "command-not-found",
+      "path": "/nix/store/jj37zgw8b7y4wjhww7x843m6f2gh1slm-command-not-found",
+      "version": ""
+    },
+    {
+      "name": "man-db",
+      "path": "/nix/store/4r0vicswnpkxxvqh12ndawpvxd033aqd-man-db-2.13.1",
+      "version": "2.13.1"
+    },
+    {
+      "name": "texinfo-interactive",
+      "path": "/nix/store/88kfjppp2grrpxvv53mxj8v62lrhs8vb-texinfo-interactive-7.3",
+      "version": "7.3"
+    },
+    {
+      "name": "nixos-configuration-reference-manpage",
+      "path": "/nix/store/agw279hjf5mlck708f3gdm1anw8sgj34-nixos-configuration-reference-manpage",
+      "version": ""
+    },
+    {
+      "name": "nixos-manual-html",
+      "path": "/nix/store/n3sywjc40gdhp353gb3cmyqblj4ma41a-nixos-manual-html",
+      "version": ""
+    },
+    {
+      "name": "nixos-help",
+      "path": "/nix/store/51f57zdn306dsy2byal5s6pbnlyg0cdz-nixos-help",
+      "version": ""
+    },
+    {
+      "name": "sound-theme-freedesktop",
+      "path": "/nix/store/lhzgc4vr1vfrzcr1k65i6ps67qkr8pzn-sound-theme-freedesktop-0.8",
+      "version": "0.8"
+    },
+    {
+      "name": "xdg-desktop-portal",
+      "path": "/nix/store/x26bmhi44j5i9iab7zd8hybhvbdd4i0h-xdg-desktop-portal-1.22.1",
+      "version": "1.22.1"
+    },
+    {
+      "name": "xdg-utils",
+      "path": "/nix/store/rzbspaxa78xdnd5n7l5xbdksxr5arsx5-xdg-utils-1.2.1",
+      "version": "1.2.1"
+    },
+    {
+      "name": "xdg-desktop-portal-hyprland",
+      "path": "/nix/store/ksgbrp1qk99s20kz3bnjaw50sq0h362c-xdg-desktop-portal-hyprland-1.5.0",
+      "version": "1.5.0"
+    },
+    {
+      "name": "xdg-desktop-portal-gtk",
+      "path": "/nix/store/95ffq7wfibmsp0yx7n20x166s13q31c8-xdg-desktop-portal-gtk-1.15.3",
+      "version": "1.15.3"
+    },
+    {
+      "name": "hyprland",
+      "path": "/nix/store/vxbidgzvh9rfqyks90bm6k5a8452y78z-hyprland-0.57.2",
+      "version": "0.57.2"
+    },
+    {
+      "name": "shared-mime-info",
+      "path": "/nix/store/8v6ajzyblk5y6xf2p5jkxjnmbvcsylf9-shared-mime-info-2.5.1",
+      "version": "2.5.1"
+    },
+    {
+      "name": "hicolor-icon-theme",
+      "path": "/nix/store/s4rzhri3wcx1ipynm1vn9i4vdybr80ji-hicolor-icon-theme-0.18",
+      "version": "0.18"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "bash-interactive",
+      "path": "/nix/store/wxr1n8i5v5sk40jmmqryf9p7vn4aw3r3-bash-interactive-5.3p20",
+      "version": "5.3p20"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+      "version": "4.20.4"
+    },
+    {
+      "name": "bind",
+      "path": "/nix/store/y6j9kr9nxd95avfrv2sq9d5sbznqxj82-bind-9.20.31-host",
+      "version": "9.20.31"
+    },
+    {
+      "name": "hostname-debian",
+      "path": "/nix/store/pfvd7x9vshkkrdignbfmg5j0qs8xsh88-hostname-hostname-debian-3.25",
+      "version": "3.25"
+    },
+    {
+      "name": "iproute2",
+      "path": "/nix/store/bzsd0ck4pxrc78mawxkj48ais9r6lw2q-iproute2-7.3.0",
+      "version": "7.3.0"
+    },
+    {
+      "name": "iputils",
+      "path": "/nix/store/gx6gm88z7511wg0sxl0pmv3r4dwv8cm9-iputils-20250605",
+      "version": "20250605"
+    },
+    {
+      "name": "openssh",
+      "path": "/nix/store/63l05dvbhn50bnzlrjc8l9i7yapvkpmi-openssh-10.6p2",
+      "version": "10.6p2"
+    },
+    {
+      "name": "acl",
+      "path": "/nix/store/9gx145asza1klcx52dj5vnv20p2xhy1k-acl-2.4.0-bin",
+      "version": "2.4.0"
+    },
+    {
+      "name": "attr",
+      "path": "/nix/store/wwgqkricnz9g692csk9q9nqm8m70r6ca-attr-2.6.0-bin",
+      "version": "2.6.0"
+    },
+    {
+      "name": "bash-interactive",
+      "path": "/nix/store/wxr1n8i5v5sk40jmmqryf9p7vn4aw3r3-bash-interactive-5.3p20",
+      "version": "5.3p20"
+    },
+    {
+      "name": "bzip2",
+      "path": "/nix/store/71x2v1mbkyp9dcaf9arpyra8i5hf3gcq-bzip2-1.0.8-bin",
+      "version": "1.0.8"
+    },
+    {
+      "name": "coreutils-full",
+      "path": "/nix/store/16xwp42jhpsvnd12qf443ah5b9iw5n3z-coreutils-full-9.12",
+      "version": "9.12"
+    },
+    {
+      "name": "cpio",
+      "path": "/nix/store/pnyz4zhyxifka0g5rdmgdl4gz0xqdxh4-cpio-2.15",
+      "version": "2.15"
+    },
+    {
+      "name": "curl",
+      "path": "/nix/store/8mwldyl5zxq9vp2db3dpfwdajb0wbypg-curl-8.23.0-bin",
+      "version": "8.23.0"
+    },
+    {
+      "name": "diffutils",
+      "path": "/nix/store/93s4rcaxbi01pqb3q9imw45cg13v9jv0-diffutils-3.12",
+      "version": "3.12"
+    },
+    {
+      "name": "findutils",
+      "path": "/nix/store/dx204brg8g08dq4snmnvda13r4fw12fi-findutils-4.11.0",
+      "version": "4.11.0"
+    },
+    {
+      "name": "gawk",
+      "path": "/nix/store/7gri0drmgvs7d7kf40q199lh81a922gr-gawk-5.4.1",
+      "version": "5.4.1"
+    },
+    {
+      "name": "glibc",
+      "path": "/nix/store/0gs939r774fzhzd4k9i05kwyv9cs5iyb-getent-glibc-2.44-79",
+      "version": "2.44"
+    },
+    {
+      "name": "glibc",
+      "path": "/nix/store/yzw0zkhmv3n7xkxbzv70gnhlg5md6y4l-getconf-glibc-2.44-79",
+      "version": "2.44"
+    },
+    {
+      "name": "gnugrep",
+      "path": "/nix/store/4g751hpyg25jsvvhh7fcmr919vgvilm1-gnugrep-3.12",
+      "version": "3.12"
+    },
+    {
+      "name": "patch",
+      "path": "/nix/store/k6yxg9riraa5diplflabxryg8vbbh27k-patch-2.8.1",
+      "version": "2.8.1"
+    },
+    {
+      "name": "gnused",
+      "path": "/nix/store/yi87hw31shay5i4z5mn0xakfandpfvl3-gnused-4.10",
+      "version": "4.10"
+    },
+    {
+      "name": "gnutar",
+      "path": "/nix/store/n07xcfyb0y8iijgl2kh8vrswgnmcxyal-gnutar-1.35",
+      "version": "1.35"
+    },
+    {
+      "name": "gzip",
+      "path": "/nix/store/yg35494asbyi71zis8frkc1kb5qyyib2-gzip-1.15",
+      "version": "1.15"
+    },
+    {
+      "name": "xz",
+      "path": "/nix/store/q7mpzav69m44wrv81dhgmrkr36w1rc1w-xz-5.8.4-bin",
+      "version": "5.8.4"
+    },
+    {
+      "name": "less",
+      "path": "/nix/store/2kn66px62nc0z8ggvp9frib6qwj7fi4l-less-710",
+      "version": "710"
+    },
+    {
+      "name": "libcap",
+      "path": "/nix/store/lja8kn9r4hf405fs2vnbv8pyjq2dsh04-libcap-2.78",
+      "version": "2.78"
+    },
+    {
+      "name": "ncurses",
+      "path": "/nix/store/3yq0x05jb4vq9mh6b0c9m8g3lgimcv9y-ncurses-6.6",
+      "version": "6.6"
+    },
+    {
+      "name": "libressl",
+      "path": "/nix/store/1ljq55p6s69qb2z7mzh9rbng4y6cw3ki-libressl-4.4.1-nc",
+      "version": "4.4.1"
+    },
+    {
+      "name": "mkpasswd",
+      "path": "/nix/store/s87xynwi070v11cp49xkfi2krsxi27hw-mkpasswd-5.6.6",
+      "version": "5.6.6"
+    },
+    {
+      "name": "procps",
+      "path": "/nix/store/927c11czhv4fs1y7r1va2ihr3748v4dr-procps-4.0.7",
+      "version": "4.0.7"
+    },
+    {
+      "name": "shadow",
+      "path": "/nix/store/bb5sjsicm21dk5ij3yqlhd1xhg6054bg-shadow-4.20.4-su",
+      "version": "4.20.4"
+    },
+    {
+      "name": "time",
+      "path": "/nix/store/4wv35pzc8m75x8n7wyl4jczi37838vzy-time-1.10",
+      "version": "1.10"
+    },
+    {
+      "name": "util-linux",
+      "path": "/nix/store/41swl66j1zsq8jqkgcdfib75rvwhv7mf-util-linux-2.42.4-bin",
+      "version": "2.42.4"
+    },
+    {
+      "name": "which",
+      "path": "/nix/store/430hj9w175wgs5r33av5y1c4zdmyxgdw-which-2.25",
+      "version": "2.25"
+    },
+    {
+      "name": "zstd",
+      "path": "/nix/store/jnh50d6cc28kkbdkv680bgkry9l20dgk-zstd-1.6.0-bin",
+      "version": "1.6.0"
+    },
+    {
+      "name": "glibc",
+      "path": "/nix/store/amkplj84nzrafnrxdczmffbk89pw8h8r-glibc-2.44-79",
+      "version": "2.44"
+    },
+    {
+      "name": "perl",
+      "path": "/nix/store/w3qi06m4lfxdv47xn3q91wh4ab56jhyn-perl-5.42.3",
+      "version": "5.42.3"
+    },
+    {
+      "name": "rsync",
+      "path": "/nix/store/9rglbwjwgw81qxdbg3i42zgql99piyws-rsync-3.5.2",
+      "version": "3.5.2"
+    },
+    {
+      "name": "strace",
+      "path": "/nix/store/mshxnfm6f6rixw2xvb9h9q0ffkwmwwmc-strace-7.3",
+      "version": "7.3"
+    },
+    {
+      "name": "openresolv",
+      "path": "/nix/store/kaj33wyx5d05zscfpvlqb9x9dz600nv0-openresolv-3.17.4",
+      "version": "3.17.4"
+    },
+    {
+      "name": "nix",
+      "path": "/nix/store/p4aiwdjprz1hvz1ik37b3s2fxz9ix80d-nix-2.35.6",
+      "version": "2.35.6"
+    },
+    {
+      "name": "nix-info",
+      "path": "/nix/store/52q90kddzfhl7rwg18jpxw3xpahjjdwr-nix-info",
+      "version": ""
+    },
+    {
+      "name": "nix-bash-completions",
+      "path": "/nix/store/3r03vl8xrmdq0xj3i99w9fivfkzvd1qs-nix-bash-completions-0.6.8",
+      "version": "0.6.8"
+    },
+    {
+      "name": "glibc-locales",
+      "path": "/nix/store/i8i35m8i4pp5h88k9f3jq31yxndxcdcl-glibc-locales-2.44-79",
+      "version": "2.44"
+    },
+    {
+      "name": "fontconfig",
+      "path": "/nix/store/214k6yk7gqjyqf6191bh5a6j3c0s2730-fontconfig-2.18.4-bin",
+      "version": "2.18.4"
+    },
+    {
+      "name": "kbd",
+      "path": "/nix/store/qd1qncsa2pgiw1lgwn0pqya7kvyjxlqq-kbd-2.9.0",
+      "version": "2.9.0"
+    }
+  ],
+  "platform": "aarch64-linux",
+  "revision": "58ac2f0e900fb9d4929b18f4e4c5864aeabeb978",
+  "stateVersion": "26.11",
+  "toplevel": "/nix/store/k0akjii98kslwpzspgr8n6jg0x9cqa2k-nixos-system-artemis-lab-26.11.2553.58ac2f0e900f"
+}

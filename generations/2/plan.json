@@ -12,7 +12,7 @@
       "depends": [],
       "evidence": [],
       "changes": [],
-      "next": "Check the snapshot, evaluate the pinned input, then test the grouped launcher."
+      "next": "Build the full candidate path and test grouped launcher dispatch under isolated Wayland."
     },
     {
       "id": "baseline",
@@ -38,7 +38,7 @@
       "depends": [],
       "evidence": [],
       "changes": [],
-      "next": "Obtain isolated Linux Nix builder and boot target; verify the 26.11 archive."
+      "next": "Builder and pinned input verified. A separate fresh boot target is still needed for portable installation and rollback."
     },
     {
       "id": "updates",
