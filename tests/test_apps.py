@@ -7,6 +7,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DesktopApps(unittest.TestCase):
+    def test_lock_provider_is_configured(self):
+        self.assertIn('programs.hyprlock.enable = true;', (ROOT / 'nixos/desktop.nix').read_text())
+
     def test_desktop_dependencies_outside_gnome(self):
         source = (ROOT / 'nixos/desktop.nix').read_text()
         self.assertIn('services.gnome.evolution-data-server.enable = true;', source)

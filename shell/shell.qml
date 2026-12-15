@@ -306,6 +306,7 @@ ShellRoot {
             reducedMotion: Quickshell.env("ARTEMIS_REDUCED_MOTION") === "1"
             onLaunch: id => glass.open(id)
             onTogglePin: id => shortcuts.toggle(id)
+            onSessionRequest: action => glass.sessionAction(action)
             minute: root.minute
             onClose: root.startOpen = false
         }

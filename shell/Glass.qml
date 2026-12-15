@@ -82,9 +82,19 @@ Item {
         var a = Machine.ACTIONS.find(function (x) { return x.id === id; });
         if (!a) return;
         if (a.confirm && armed !== id) { armed = id; disarm.restart(); return; }
+        if (a.confirm) { sessionAction(id); return; }
         armed = "";
         done = id;
-        if (!(dry && a.confirm)) Quickshell.execDetached(a.command);
+        Quickshell.execDetached(a.command);
+    }
+    // Start and the Glass confirm independently. Never inherit a first click
+    // from the other surface; only the fixed session commands are eligible.
+    function sessionAction(id) {
+        var a = Machine.ACTIONS.find(function (x) { return x.confirm && x.id === id; });
+        if (!a && id !== "lock") return;
+        armed = "";
+        done = id;
+        if (!dry) Quickshell.execDetached(a ? a.command : ["hyprlock"]);
     }
 
     // Where something is, for the checks: a process, a door or a peer in the hologram, an

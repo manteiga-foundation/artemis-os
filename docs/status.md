@@ -22,6 +22,8 @@ Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual ma
 
 ## Candidate work
 
+Start uses Hyprlock and separately confirmed session exits. The isolated desktop test records requests in dry mode, never ending the builder's session. The desktop declares system-wide document defaults rather than writing a user's preferences.
+
 The header speaker and cog use the same Sound and Settings entries as Start. If an entry is missing, the System group explains why. The private shell check is `TEST_DESKTOP=1 bash tests/wayland/run.sh BUNDLE PIN`; omit the variable for the grouped launcher suite.
 
 [Office and System](../generations/2/apps.md) now open registered applications from Start. The Glass keeps eight shortcuts and a link to all entries. Unavailable firewall state reads UNKNOWN rather than OFF. The [window record](../generations/2/windows.json) covers isolated Wayland launches, not service connectivity.

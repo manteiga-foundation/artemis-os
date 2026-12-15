@@ -5,10 +5,18 @@
 {
   # Compositor
   programs.hyprland.enable = true;
+  programs.hyprlock.enable = true;
   hardware.graphics.enable = true;
 
   # Calendar needs the local source registry and calendar factory on D-Bus.
   services.gnome.evolution-data-server.enable = true;
+
+  # System defaults only. Per-user choices take precedence over these.
+  xdg.mime.defaultApplications = {
+    "text/plain" = "org.gnome.TextEditor.desktop";
+    "inode/directory" = "org.gnome.Nautilus.desktop";
+    "application/pdf" = "org.gnome.Papers.desktop";
+  };
 
   # Login: greetd with a text greeter that starts Hyprland (a custom greeter comes later)
   services.greetd = {

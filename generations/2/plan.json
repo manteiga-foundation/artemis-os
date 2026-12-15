@@ -38,6 +38,14 @@
       "status": "active", "depends": ["menu-links"], "evidence": [], "changes": [], "next": ""
     },
     {
+      "id": "session-links",
+      "goal": "Make the Start footer actionable without accidental logout.",
+      "finding": "The four footer buttons only select catalogue IDs. No locker is installed.",
+      "action": "Declare the NixOS locker and connect the three exits to the existing local actions. Arm only inside the current menu, require a separate confirmation and cancel on dismissal, timeout or navigation.",
+      "acceptance": "Qt verifies cancellation and explicit confirmation. Exercise dispatch only in a private dry run. No real lock, logout, restart or shutdown on the builder.",
+      "status": "active", "depends": ["menu-links"], "evidence": [], "changes": [], "next": ""
+    },
+    {
       "id": "boot-smoke",
       "goal": "Verify an isolated ARM Linux boot without access to the builder's home or network.",
       "status": "active",

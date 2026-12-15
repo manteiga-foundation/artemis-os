@@ -22,7 +22,28 @@ FocusScope {
     property bool reducedMotion: false
     signal launch(string id)
     signal togglePin(string id)
+    signal sessionRequest(string action)
+    property string pendingExit: ""
+    Timer { id: expiry; interval: 3500; onTriggered: s.pendingExit = "" }
+    Timer { id: doubleClickGuard; interval: 500 }
+    function sessionAction(action) {
+        if (!open || local) return;
+        if (action !== "lock") {
+            if (pendingExit !== action) {
+                pendingExit = action;
+                doubleClickGuard.restart();
+                expiry.restart();
+                return;
+            }
+            if (doubleClickGuard.running) return;
+        }
+        pendingExit = "";
+        close();
+        sessionRequest(action);
+    }
+    onQueryChanged: pendingExit = ""
     function switchMode(value) {
+        pendingExit = "";
         local = value;
         hint = "";
         field.forceActiveFocus();
@@ -50,6 +71,7 @@ FocusScope {
     property var spots: ({})           // where things are, for the checks in tests/
 
     function pick(id) {
+        pendingExit = "";
         var target = World.destination(id, apps);
         if (target.kind === "missing") {
             hint = World.byId(id).engine + " is not installed or has no visible desktop entry.";
@@ -65,7 +87,7 @@ FocusScope {
         else chose(id);
         close();
     }
-    function show(id) { group = id; hint = ""; }
+    function show(id) { pendingExit = ""; group = id; hint = ""; }
     function ramp(groupId) { return T.groups[groupId]; } // a group's own hue, dark to light
     // Several rows can show the same tool at once (its group's pane, a search result): each key
     // keeps all of them, and the one on screen answers.
@@ -92,7 +114,7 @@ FocusScope {
         hint = "";
         chosen = "";
         field.forceActiveFocus();
-    } else field.text = ""
+    } else { pendingExit = ""; field.text = ""; }
 
     // Unfolding: the panel comes down from under the header, as panels do.
     // The neon strikes when the panel opens: a tube's flicker, then steady.
@@ -309,21 +331,25 @@ FocusScope {
         property string icon
         property string label
         height: 24
+        readonly property bool armed: s.pendingExit === icon
+        Accessible.role: Accessible.Button
+        Accessible.name: (armed ? "Confirm " : "") + label
+        Accessible.onPressAction: s.sessionAction(icon)
         readonly property bool lit: pm.containsMouse
-        Rectangle { anchors.fill: parent; color: pb.lit ? T.a(T.royal, 0.4) : T.a(T.base, 0.14); border.color: pb.lit ? T.mist : T.a(T.azure, 0.6) }
+        Rectangle { anchors.fill: parent; color: pb.lit ? T.a(T.royal, 0.4) : T.a(T.base, 0.14); border.color: pb.armed ? T.alert : pb.lit ? T.mist : T.a(T.azure, 0.6) }
         Row {
             anchors.centerIn: parent
             spacing: 7
             Icon { name: pb.icon; width: 11; height: 11; anchors.verticalCenter: parent.verticalCenter; color: pb.lit ? T.white : T.sky }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: pb.label
+                text: pb.armed ? "CONFIRM" : pb.label
                 renderType: Text.NativeRendering
                 font.family: T.mono; font.pixelSize: 9; font.weight: 500; font.letterSpacing: 1.2
-                color: pb.lit ? T.white : T.sky
+                color: pb.armed ? T.alert : pb.lit ? T.white : T.sky
             }
         }
-        MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: s.pick(pb.icon) }
+        MouseArea { id: pm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: s.sessionAction(pb.icon) }
         Component.onCompleted: s.mark("power:" + icon, pb)
     }
 
@@ -437,7 +463,7 @@ FocusScope {
                 font.family: T.font; font.pixelSize: 13
                 color: T.white
                 selectionColor: T.royal
-                Keys.onEscapePressed: if (field.text !== "") field.text = ""; else s.close()
+                Keys.onEscapePressed: if (s.pendingExit) s.pendingExit = ""; else if (field.text !== "") field.text = ""; else s.close()
                 Keys.onTabPressed: s.switchMode(!s.local)
                 Keys.onBacktabPressed: s.switchMode(!s.local)
                 Keys.onPressed: event => {
@@ -550,14 +576,14 @@ FocusScope {
             Icon { name: "operator"; width: 13; height: 13; anchors.verticalCenter: parent.verticalCenter; color: T.sky }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "OPERATOR"
+                text: s.pendingExit ? "ESC  /  CANCEL" : "OPERATOR"
                 renderType: Text.NativeRendering
                 font.family: T.font; font.pixelSize: 10; font.weight: 700; font.letterSpacing: 1.6
                 color: T.azure
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: s.world.operator.watch + " " + s.world.operator.time
+                text: s.pendingExit ? ({ signout: "SIGN OUT?", restart: "RESTART?", shutdown: "SHUT DOWN?" })[s.pendingExit] : s.world.operator.watch + " " + s.world.operator.time
                 renderType: Text.NativeRendering
                 font.family: T.mono; font.pixelSize: 11; font.weight: 500
                 color: T.white

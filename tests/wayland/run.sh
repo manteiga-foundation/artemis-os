@@ -27,6 +27,7 @@ exec "$lab/bubblewrap/bin/bwrap" --unshare-all --die-with-parent --new-session -
     --ro-bind "$bundle/system/etc/fonts" /etc/fonts --ro-bind "$bundle/system/etc/dbus-1" /etc/dbus-1 \
     --ro-bind "$bundle/system/etc/zoneinfo" /etc/zoneinfo --symlink /etc/zoneinfo/Etc/UTC /etc/localtime \
     --setenv TZDIR /etc/zoneinfo --setenv TZ Etc/UTC \
+    --ro-bind "$bundle/system/etc/xdg/mimeapps.list" /etc/xdg/mimeapps.list \
     --ro-bind "$bundle/system/etc/os-release" /etc/os-release --ro-bind "$sw/bin/bash" /bin/bash --symlink bash /bin/sh \
     --ro-bind "$sw/bin/env" /usr/bin/env --ro-bind "$lab" /lab --bind "$lab/out" /out --ro-bind "$bundle/shell" /source \
     --setenv USER fixture --setenv LOGNAME fixture --setenv HOME /home/fixture --setenv SHELL /bin/bash \

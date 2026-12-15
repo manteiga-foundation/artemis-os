@@ -121,5 +121,32 @@ with tempfile.TemporaryDirectory() as tmp:
     click('group:system')
     click('tool:software')
     assert menu.property('local') and not menu.property('query')
+    key(Qt.Key_Escape)
+    reopen()
+    assert hasattr(menu, 'sessionRequest'), 'session footer only dismisses Start'
+    requests = []
+    menu.sessionRequest.connect(requests.append)
+    click('power:signout')
+    assert not requests and menu.property('open') and menu.property('pendingExit') == 'signout'
+    key(Qt.Key_Escape)
+    assert not requests and menu.property('open') and not menu.property('pendingExit')
+    click('power:restart')
+    click('group:office')
+    assert not menu.property('pendingExit')
+    click('power:shutdown')
+    QTest.qWait(3700)
+    assert not menu.property('pendingExit') and not requests
+    for action in ('restart', 'signout', 'shutdown'):
+        click('power:' + action)
+        assert menu.property('open') and menu.property('pendingExit') == action
+        click('power:' + action)  # an ordinary double click must not end the session
+        assert menu.property('open')
+        QTest.qWait(600)
+        click('power:' + action)
+        assert not menu.property('open') and not menu.property('pendingExit')
+        reopen()
+    click('power:lock')
+    assert requests == ['restart', 'signout', 'shutdown', 'lock']
+    assert not menu.property('open')
     view.close()
     print('OK: local search, pin, dispatch, restart, rail click, no match, Escape and unpin')
