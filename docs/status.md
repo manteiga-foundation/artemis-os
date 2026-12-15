@@ -22,6 +22,8 @@ Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual ma
 
 ## Candidate work
 
+Numbered pins work by keyboard in Local Apps. The [restore check](../generations/2/recovery.md) covers only the local pin file. The disposable guest is still required for full recovery.
+
 Compare the [three editor lookups](../generations/2/design.md). These are interactive Qt studies on a still backdrop, not a new desktop gallery. The local shelf contracts as results narrow.
 
 [Local readings](../generations/2/watch.md) feed SYS and timestamp each simulated answer. The estate, proposals and shift clock remain simulated. Coverage pauses collection; stale readings do not start a turn.

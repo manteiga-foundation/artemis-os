@@ -131,14 +131,21 @@
     {
       "id": "access",
       "goal": "Check keyboard-only operation, focus recovery, readable scale, contrast, reduced motion, localization, sound and non-colour cues.",
-      "status": "active",
+      "status": "blocked",
       "finding": "Start only supports Enter-first and flickers at opening.",
       "action": "Add shortcut in hyprland.lua and visible keyboard focus, reduced motion and Escape to Start.",
       "acceptance": "Keyboard and pointer journeys at 1280 and 1440 with long names and no colour or sound dependency; focus restored.",
       "depends": [],
-      "evidence": [],
-      "changes": [],
-      "next": ""
+      "evidence": [
+        "recovery.md"
+      ],
+      "changes": [
+        {
+          "kind": "design",
+          "summary": "Ctrl+1 through Ctrl+4 launch pinned entries in Local Apps; ARTEMIS_REDUCED_MOTION=1 skips the Start transitions."
+        }
+      ],
+      "next": "Check real Wayland focus return, translated names, large-scale and reduced-motion operation with the guest."
     },
     {
       "id": "intelligence",
@@ -162,14 +169,21 @@
     {
       "id": "privacy",
       "goal": "Review permissions, persistence, consent and deletion. Keep private operator data out of builds, logs, provider context and release evidence.",
-      "status": "active",
+      "status": "blocked",
       "finding": "Glass.report contains local details; pins introduce persistence.",
       "action": "Review Glass, stored preferences and gallery; isolate state from Nix and public evidence.",
       "acceptance": "Verify deletion, no search history or saved commands, no private identifiers in release media.",
       "depends": [],
-      "evidence": [],
-      "changes": [],
-      "next": ""
+      "evidence": [
+        "recovery.md"
+      ],
+      "changes": [
+        {
+          "kind": "security",
+          "summary": "Start clears searches on dismissal and omits the active Local Apps query from its IPC report."
+        }
+      ],
+      "next": "Audit guest diagnostics, editor drafts and all real captures before any gallery or artifact leaves the lab."
     },
     {
       "id": "performance",
@@ -241,7 +255,7 @@
       "depends": [
         "discovery"
       ],
-      "status": "pending",
+      "status": "active",
       "next": ""
     },
     {

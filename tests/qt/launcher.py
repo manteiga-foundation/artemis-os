@@ -52,6 +52,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert scene.property('pinCount') == 1
     key(Qt.Key_Return)
     assert scene.property('launched') == 'org.gnome.TextEditor' and not menu.property('open')
+    assert not menu.property('query'), 'a dismissed local query must not remain in Start'
+    backup = Path(tmp, 'pins.ini').read_bytes()
+    assert b'org.gnome.TextEditor' in backup and b'editor' not in backup and b'foot' not in backup
     view.close()
     view, scene, menu = session()
     assert scene.property('pinCount') == 1, 'restart lost a pin'
@@ -80,5 +83,13 @@ with tempfile.TemporaryDirectory() as tmp:
     scene.setProperty('launched', '')
     QTest.mouseClick(view, Qt.LeftButton, Qt.NoModifier, QPoint(151, 213))
     assert scene.property('launched') == 'foot'
+    view.close()
+    assert b'org.gnome.TextEditor' not in Path(tmp, 'pins.ini').read_bytes()
+    Path(tmp, 'pins.ini').write_bytes(backup)
+    view, scene, menu = session()
+    assert scene.property('pinCount') == 1 and not scene.property('launched')
+    key(Qt.Key_Tab)
+    key(Qt.Key_1, Qt.ControlModifier)
+    assert scene.property('launched') == 'org.gnome.TextEditor', 'Ctrl+1 reopens the first shortcut'
     view.close()
     print('OK: local search, pin, dispatch, restart, rail click, no match, Escape and unpin')

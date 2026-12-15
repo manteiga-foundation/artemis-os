@@ -77,7 +77,7 @@ FocusScope {
         hint = "";
         chosen = "";
         field.forceActiveFocus();
-    }
+    } else field.text = ""
 
     // Unfolding: the panel comes down from under the header, as panels do.
     // The neon strikes when the panel opens: a tube's flicker, then steady.
@@ -421,6 +421,12 @@ FocusScope {
                 Keys.onTabPressed: s.switchMode(!s.local)
                 Keys.onBacktabPressed: s.switchMode(!s.local)
                 Keys.onPressed: event => {
+                    if (s.local && event.modifiers === Qt.ControlModifier && event.key >= Qt.Key_1 && event.key <= Qt.Key_4) {
+                        event.accepted = true;
+                        var shortcut = s.pinned[event.key - Qt.Key_1];
+                        if (shortcut && !event.isAutoRepeat) shelf.launch(shortcut.id);
+                        return;
+                    }
                     if (event.isAutoRepeat && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_P && event.modifiers & Qt.ControlModifier)) return;
                     if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         if (s.local) shelf.choose();

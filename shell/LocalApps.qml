@@ -31,6 +31,7 @@ Item {
             model: shelf.pinned
             Rectangle {
                 id: shortcut
+                required property int index
                 required property var modelData
                 width: (shelf.width - 24) / 4; height: 42
                 color: T.a(T.base, hit.containsMouse ? 0.55 : 0.22)
@@ -40,9 +41,13 @@ Item {
                 Accessible.onPressAction: shelf.launch(modelData.id)
                 Rectangle { x: 1; y: 10; width: 2; height: 22; color: T.ice }
                 Caption {
-                    x: 13; width: parent.width - 22; anchors.verticalCenter: parent.verticalCenter
+                    x: 13; width: parent.width - 72; anchors.verticalCenter: parent.verticalCenter
                     text: shortcut.modelData.name; color: T.white
                     font.family: T.font; font.pixelSize: 15; font.weight: 600
+                }
+                Caption {
+                    anchors.right: parent.right; anchors.rightMargin: 9; anchors.verticalCenter: parent.verticalCenter
+                    text: "Ctrl+" + (shortcut.index + 1); font.letterSpacing: 0
                 }
                 MouseArea {
                     id: hit; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor

@@ -153,7 +153,7 @@ ShellRoot {
                 }),
                 start: {
                     open: root.startOpen, band: startPanel.bandText, size: [startPanel.fullW, startPanel.fullH],
-                    group: startPanel.group, query: startPanel.query, chosen: startPanel.chosen,
+                    group: startPanel.group, query: startPanel.local ? "" : startPanel.query, chosen: startPanel.chosen,
                     tools: startPanel.found.tools.map(function (t) { return t.id; }),
                     assets: startPanel.found.assets.map(function (a) { return a.id; }),
                     cases: startPanel.found.cases.map(function (c) { return c.id; }),
