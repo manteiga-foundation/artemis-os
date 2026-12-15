@@ -26,6 +26,8 @@ Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual ma
 
 ## How to evaluate a change
 
+Generation 1 is the [public baseline](../CHANGELOG.md). Each successor opens its changelog with the aesthetic improvements: what changed, why it looks better and where to compare the views. The report also groups delivered changes with evidence, compares two evaluated package manifests and includes a Git inventory. `next.py finish` writes the report and updates the index before stamping the candidate. The [build guide](../NEXT.md) describes the inputs and review steps.
+
 Start with the [design plan](plan.md). The [genome](../genome/README.md) records design choices and their reasons. The [generation workflow](../NEXT.md) tracks a candidate on its own branch. It needs an external coding agent and a disposable Linux lab; there is no background self-updater.
 
 For a new generation, replace the README film, its inline loop and at least three screenshots with the strongest new work. Keep the visual comparison and the reasons for the selection in the generation's design report. Never include private accounts, host identifiers or unreviewed logs.

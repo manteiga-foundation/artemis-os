@@ -71,6 +71,30 @@ Run `bun test tests/model`, `python3 -m unittest discover -s tests -v` on the is
 
 Treat the README as part of the product. Choose the most beautiful working interaction from this generation, not necessarily the hologram. Film it on the actual desktop, then show at least three distinct new screenshots of the strongest surfaces. Check for private data in all frames, remove metadata, distinguish live features from simulations and describe each view in alt text. Keep the motion preview above the screenshots. Replace `docs/readme/artemis.mp4` (H.264), its inline `artemis.gif` loop and the PNGs. Keep each video or loop under 10 MB and each still under 2 MB. Update the title to `# Artemis OS · Generation N`, replace stale copy and recheck GitHub rendering on mobile and desktop. A GitHub-hosted player must point at the new film; never reuse the previous generation's attachment. Use local media until authorized to upload. Document the selection in `design.md` and run `python3 -m unittest discover -s tests -p test_showcase.py`.
 
+## Record the full changelog
+
+As each task lands, record actual outcomes in its `changes` array in `plan.json`. Use one entry per distinct effect, including removals, changed defaults and migration steps. Do not describe a plan as delivered. For example:
+
+```json
+{"changes": [
+  {"kind": "improved", "summary": "The rail now restores keyboard focus to the last active window."},
+  {"kind": "removed", "summary": "Removed the redundant window picker. Use the rail instead."}
+]}
+```
+
+Use `added`, `improved`, `changed`, `fixed`, `deprecated`, `removed`, `breaking`, `security`, `performance`, `design` or `known`. Give the replacement or upgrade action for a breaking change. Use `[]` for a review that changed nothing. Entries link to the task's evidence. Review the entries against the entire diff, including reversions and late fixes.
+
+**Beauty and visual evolution opens the report.** For every aesthetic improvement, add a `beauty` entry to the relevant task. At least one is required. Name the surface, describe the previous and new appearance, then explain why the change makes the experience more beautiful. Be specific about composition, light, type, motion or the feeling of using it. Avoid claims like “polished the UI.” Link matching before/after views or recordings from `design.md`. Keep rejected explorations in the design report, not the list of delivered changes. Example format:
+
+```json
+{"kind": "beauty", "surface": "Window focus",
+ "before": "A wide blue halo spilled across adjacent windows.",
+ "after": "A narrow white edge fades into a soft blue shadow.",
+ "why": "The eye finds the active window without a pool of light competing with the text."}
+```
+
+Save the evaluated manifest from the exact base as `base.json` and the final build as `candidate.json` beside the ledger, using the manifest command above on each checkout with its corresponding pinned inputs. Commit both after privacy review. They cover configured system packages, not the transitive closure. Never substitute invented versions or package lists. Keep the root `CHANGELOG.md` and `generations/<number>/CHANGELOG.md` for the generator; edit source notes instead.
+
 ## Deliver a candidate, not a promise
 
 Commit these files beside the ledger:
@@ -81,6 +105,6 @@ Commit these files beside the ledger:
 - `recovery.md`: migration, rollback and state restoration with rehearsal results.
 - `handoff.md`: decisions and alternatives, unresolved risks, next opportunities and the first command for a successor.
 
-After a full build, clean `check` and independent verification, run `python3 genome/next.py finish` and commit `GENERATION` on the candidate branch. This command repeats the structural checks, advances the candidate number once and never publishes. The public number changes when the reviewed candidate reaches main. Start the next cycle from main. Use `generation-N` as the release tag only when approved.
+Preview the report without writing files with `python3 genome/next.py changelog` on the clean, complete candidate. After `check` and independent verification, run `python3 genome/next.py finish`. It writes `generations/<number>/CHANGELOG.md`, updates the root `CHANGELOG.md` index and advances `GENERATION` once. Review and commit those three files together, then run `check` again. Late changes invalidate the report: commit the corrected inputs and rerun `finish`. Regeneration preserves earlier generations and does not increment twice. Nothing is published automatically. Start the next cycle from main after adoption. Use `generation-N` as the release tag only when approved.
 
 Run `python3 genome/next.py check` in the candidate worktree. Exit 2 means malformed or missing state; 1 means incomplete; 0 means **structurally ready for review only**. This checks the ledger, tracked evidence, delivery documents, clean tree and a product diff. It cannot validate the truth of reports, the quality of a design, the artifact or its boot. Have an independent reviewer reproduce the results against the recorded source and original requirements. Report the candidate branch, commit, artifact, verification, recovery and remaining human decisions. If evidence or lab access is missing, report an incomplete build and exact resume point. Never tag, publish, activate or promote a release without a separate instruction.

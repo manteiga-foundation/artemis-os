@@ -5,6 +5,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import changelog
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -149,7 +151,7 @@ def run(command):
         campaign = load(path / 'genome/campaign.json')
         data = {'target': label, 'base': head, 'tasks': [
             {**task, 'status': 'pending', 'finding': '', 'action': '', 'acceptance': '',
-             'depends': [], 'evidence': [], 'next': ''} for task in campaign['tasks']]}
+             'depends': [], 'evidence': [], 'changes': [], 'next': ''} for task in campaign['tasks']]}
         ledger.parent.mkdir(parents=True, exist_ok=True)
         with ledger.open('x', encoding='utf-8') as file:
             json.dump(data, file, indent=2, ensure_ascii=False)
@@ -175,13 +177,14 @@ def run(command):
                       sourceDiverged=ROOT != path and git('rev-parse', 'HEAD') != base,
                       read=campaign['read'], inventory=inventory(path),
                       instruction='Work in workspace. Read NEXT.md, the reading list and the ledger. Plan, implement, verify, checkpoint and continue.')
-    if command in ('check', 'finish'):
+    if command in ('check', 'finish', 'changelog'):
         tracked = set(git('ls-tree', '-r', '-z', '--name-only', head, '--', str(plan.parent), cwd=path).split('\0'))
         required = {'release.md', 'recovery.md', 'verification.md', 'handoff.md', 'plan.json', 'design.md'}
+        required.update(('base.json', 'candidate.json'))
         required.update(f for task in data['tasks'] if task['status'] == 'done' for f in task['evidence'])
         gaps = sorted(f for f in required if str(plan.parent / f) not in tracked
                       or (f != 'plan.json' and not evidence(ledger.parent, f)))
-        if git('status', '--porcelain', cwd=path):
+        if git('status', '--porcelain', '--untracked-files=normal', cwd=path):
             gaps.append('Commit all candidate work and evidence')
         if not git('diff', '--name-only', base, head, '--', 'nixos', 'shell', 'home', cwd=path):
             gaps.append('No product changes relative to base')
@@ -191,24 +194,39 @@ def run(command):
             gaps.append('Unfinished plan')
         result['gaps'] = gaps
         if not gaps:
-            result.update(phase='review-only', complete=True)
-            if command == 'finish' and generation(head, path) != int(target):
+            outputs = changelog.outputs(git, load, data, ledger.parent)
+            report = ledger.parent / 'CHANGELOG.md'
+            result['changelog'] = report.relative_to(path).as_posix()
+            finished = generation(head, path) == int(target)
+            if command == 'changelog':
+                result['markdown'] = outputs[report]
+            if finished and command == 'check' and (
+                result['changelog'] not in tracked or any(
+                    not f.is_file() or f.read_text(encoding='utf-8') != content for f, content in outputs.items()
+                )
+            ):
+                gaps.append('stale changelog')
+                return result
+            if command == 'finish':
                 counter = path / 'GENERATION'
                 if not counter.is_file() or counter.is_symlink():
                     raise ValueError('Expected a regular GENERATION file')
-                counter.write_text(target + '\n', encoding='utf-8')
-                result['next'] = 'Commit GENERATION on this branch. Adoption requires separate approval.'
+                changelog.save(outputs)
+                if not finished:
+                    counter.write_text(target + '\n', encoding='utf-8')
+                result['next'] = 'Commit GENERATION and both changelogs together, then rerun check. Adoption requires separate approval.'
+            result.update(phase='review-only', complete=True)
     return result
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['start', 'status', 'check', 'finish'])
+    parser.add_argument('command', choices=['start', 'status', 'check', 'changelog', 'finish'])
     args = parser.parse_args()
     try:
         output = run(args.command)
         print(json.dumps(output, ensure_ascii=False, indent=2))
-        if args.command in ('check', 'finish') and not output['complete']:
+        if args.command in ('check', 'changelog', 'finish') and not output['complete']:
             raise SystemExit(1)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(json.dumps({'error': str(exc)}))

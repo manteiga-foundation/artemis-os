@@ -30,6 +30,9 @@ class Generation(unittest.TestCase):
         self.git('config', 'user.email', 'test@example.org')
         self.git('config', 'commit.gpgsign', 'false')
         (self.cwd / 'GENERATION').write_text('1\n')
+        (self.cwd / 'CHANGELOG.md').write_text('# Artemis OS changelog\n\n## Generation 1\n\nFirst preview.\n')
+        (self.cwd / 'old name.txt').write_text('renamed')
+        (self.cwd / 'obsolete.txt').write_text('removed')
         self.commit('foundation')
 
     def git(self, *args):
@@ -64,6 +67,7 @@ class Generation(unittest.TestCase):
         scopes = {row['id'] for row in data['tasks']}
         self.assertTrue({'os', 'new-apps', 'updates', 'ux', 'defense', 'recovery'} <= scopes)
         self.assertIn('aesthetic-evolution', scopes)
+        self.assertTrue(all(row['changes'] == [] for row in data['tasks']))
         self.assertIn('genome/ontology.jsonld', first['read'])
         self.assertIn('shell/world/start.mjs', first['inventory']['files'])
         self.assertEqual(first['inventory']['stateVersion'], '26.11')
@@ -114,7 +118,7 @@ class Generation(unittest.TestCase):
         self.save()
         self.assertIn('missing', self.cli('status', ok=False)['error'])
 
-    def test_candidate_needs_committed_changes_and_review_evidence(self):
+    def prepare_candidate(self):
         self.launch()
         for row in self.tasks:
             row.update(status='done', finding='initial state', action='improve', acceptance='checked',
@@ -144,13 +148,56 @@ class Generation(unittest.TestCase):
         (self.cwd / 'README.md').write_text('# Artemis OS · Generation 2\n' + '\n'.join(
             f'![view](docs/readme/{n})' for n in names))
         self.commit('refresh the showcase')
+        self.tasks[0]['changes'] = [
+            {'kind': 'added', 'summary': 'Added a workspace switcher.'},
+            {'kind': 'improved', 'summary': 'Improved keyboard focus.'},
+            {'kind': 'removed', 'summary': 'Removed the old menu.'},
+            {'kind': 'breaking', 'summary': 'Update the old shortcut.'}]
+        aesthetic = next(row for row in self.tasks if row['id'] == 'aesthetic-evolution')
+        aesthetic['changes'] = [{'kind': 'beauty', 'surface': 'Active window',
+                                 'before': 'A heavy halo spread over adjacent text.',
+                                 'after': 'A narrow white edge carries the focus.',
+                                 'why': 'The window stands out without washing out the page.'}]
+        self.save()
+        self.git('mv', 'old name.txt', 'new name.txt')
+        self.git('rm', 'obsolete.txt')
+        for name, version in [('base', '1'), ('candidate', '2')]:
+            packages = [{'name': 'desk', 'version': version, 'path': '/nix/store/desk-' + version},
+                        {'name': name, 'version': '', 'path': '/nix/store/' + name},
+                        {'name': 'same', 'version': '3', 'path': '/nix/store/same-' + version}]
+            content = {'nixos': 'lab-' + version, 'revision': version, 'platform': 'aarch64-linux',
+                       'stateVersion': '26.11', 'packages': packages + [packages[0]]}
+            (self.path.parent / (name + '.json')).write_text(json.dumps(content))
+        self.commit('record package deltas and user-visible changes')
+
+    def test_candidate_needs_committed_changes_and_review_evidence(self):
+        self.prepare_candidate()
         result = self.cli('check')
         self.assertEqual(result['phase'], 'review-only')
         self.assertFalse(result['activation'])
         self.assertEqual(self.cli('finish')['target'], 'Generation 2')
+        log = self.path.parent / 'CHANGELOG.md'
+        self.assertTrue(log.exists(), 'finish must write the generation changelog')
+        body = log.read_text()
+        self.assertLess(body.index('## Beauty and visual evolution'), body.index('## Added'))
+        for item in ('Active window', 'A heavy halo spread', 'A narrow white edge',
+                     'without washing out the page', '[Visual comparison](design.md)'):
+            self.assertIn(item, body)
+        for item in ('Generation 2', 'Improved keyboard focus.', 'Added a workspace switcher.',
+                     'Removed the old menu.', 'Update the old shortcut.', 'old name.txt', 'new name.txt',
+                     'obsolete.txt', 'artemis.lua', 'lab-1', 'lab-2', 'record package deltas',
+                     'report.md', 'recovery.md', 'verification.md', 'desk-1', 'desk-2',
+                     '/nix/store/base', '/nix/store/candidate', 'same-1', 'same-2'):
+            self.assertIn(item, body)
+        index = (self.cwd / 'CHANGELOG.md').read_text()
+        self.assertIn('generations/2/CHANGELOG.md', index)
+        self.assertIn('First preview.', index)
         self.assertEqual((self.cwd / 'GENERATION').read_text().strip(), '2')
         self.commit('finish Generation 2')
+        self.assertTrue(self.cli('check')['complete'])
         self.cli('finish')
+        self.assertEqual(log.read_text(), body)
+        self.assertEqual((self.cwd / 'CHANGELOG.md').read_text(), index)
         self.assertEqual(self.git('status', '--porcelain'), '')
         self.assertEqual(self.cli('start')['target'], 'Generation 2')
         candidate = self.cwd
@@ -170,6 +217,49 @@ class Generation(unittest.TestCase):
         self.data['base'] = 'HEAD'
         self.save()
         self.assertIn('base', self.cli('status', ok=False)['error'])
+
+    def test_beauty_needs_a_concrete_before_after_and_reason(self):
+        self.prepare_candidate()
+        task = next(row for row in self.tasks if row['id'] == 'aesthetic-evolution')
+        task['changes'][0]['why'] = '  '
+        self.save()
+        self.commit('missing visual reason')
+        self.assertIn('why', self.cli('finish', ok=False)['error'])
+        task['changes'] = []
+        self.save()
+        self.commit('missing visual account')
+        self.assertIn('beauty', self.cli('check', ok=False)['error'])
+        self.assertEqual((self.cwd / 'GENERATION').read_text(), '1\n')
+
+    def test_missing_or_invalid_change_sources_cannot_bump_counter(self):
+        self.prepare_candidate()
+        self.tasks[0]['changes'][0]['kind'] = 'bogus'
+        self.save()
+        self.commit('bad category')
+        self.assertIn('change', self.cli('finish', ok=False)['error'])
+        self.tasks[0]['changes'][0]['kind'] = 'fixed'
+        self.save()
+        self.git('rm', 'generations/2/base.json')
+        self.commit('missing package baseline')
+        self.assertIn('base.json', self.cli('finish', ok=False)['gaps'])
+        self.assertFalse((self.path.parent / 'CHANGELOG.md').exists())
+        self.assertEqual((self.cwd / 'GENERATION').read_text(), '1\n')
+
+    def test_preview_and_refresh_do_not_duplicate_or_publish(self):
+        self.prepare_candidate()
+        preview = self.cli('changelog')
+        self.assertIn('Improved keyboard focus.', preview['markdown'])
+        self.assertEqual(self.git('status', '--porcelain'), '')
+        self.cli('finish')
+        self.commit('finish')
+        log = self.path.parent / 'CHANGELOG.md'
+        self.assertEqual(preview['markdown'], log.read_text())
+        (self.cwd / 'shell/added.qml').write_text('fixture')
+        self.commit('late change')
+        self.assertIn('stale changelog', self.cli('check', ok=False)['gaps'])
+        self.cli('finish')
+        self.assertIn('added.qml', log.read_text())
+        self.assertEqual((self.cwd / 'CHANGELOG.md').read_text().count('## Generation 2'), 1)
 
     def test_new_clone_finds_published_checkpoint_instead_of_restarting(self):
         self.launch()

@@ -51,7 +51,7 @@ Give a coding agent this repository and one instruction:
 
 > **Build the next generation**
 
-The [build guide](NEXT.md) directs the agent to inspect the current system, plan changes and test a candidate in isolation. Each full generation gets a new number, a new film and a new gallery. A maintainer reviews the result before adoption. Small fixes stay in the same generation.
+The [build guide](NEXT.md) directs the agent to inspect the current system, plan changes and test a candidate in isolation. Each full generation gets a new number, a new film and a new gallery. The [changelog](CHANGELOG.md) records what changed, what was removed and how to upgrade. A maintainer reviews the result before adoption. Small fixes stay in the same generation.
 
 ## Try the project
 
