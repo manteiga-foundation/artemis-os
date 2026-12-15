@@ -1,5 +1,7 @@
 # Artemis OS · Generation 1
 
+The [Generation 2 ARM64 live preview](https://github.com/manteiga-foundation/artemis-os/releases/tag/generation-2-live) boots in a UEFI VM without a hard disk. See the [download and verification guide](https://github.com/manteiga-foundation/artemis-os/blob/generation-2-live/docs/live.md) and [boot evidence](https://github.com/manteiga-foundation/artemis-os/blob/generation-2-live/generations/2/verification.md). It is not an installer or a stable generation. The rest of this page covers the Generation 1 source on main.
+
 `GENERATION` tracks complete Artemis builds. The small generation number in the original Glass captures is the VM's NixOS system profile, not the Artemis release. The source now labels that counter `NIXOS GEN`.
 
 Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual machine. This is the first public source snapshot. The earlier design studies, local branches and short commit IDs mentioned in the design plan and genome refer to the private workshop. The public history starts here.

@@ -4,6 +4,8 @@ Artemis OS is an experimental NixOS desktop for cyber defense. Press **Super + G
 
 [![Stage: preview](https://img.shields.io/badge/stage-preview-294a95?style=flat-square&labelColor=182440)](docs/status.md) [![Base: NixOS](https://img.shields.io/badge/base-NixOS-1034a6?style=flat-square&labelColor=182440)](nixos/desktop.nix) [![Desktop: Hyprland](https://img.shields.io/badge/desktop-Hyprland-005d50?style=flat-square&labelColor=182440)](home/hypr/) [![Shell: Quickshell](https://img.shields.io/badge/shell-Quickshell-4e4690?style=flat-square&labelColor=182440)](shell/)
 
+**[Generation 2 live preview · ARM64 ISO](https://github.com/manteiga-foundation/artemis-os/releases/tag/generation-2-live)** · [Download, verify and boot](https://github.com/manteiga-foundation/artemis-os/blob/generation-2-live/docs/live.md). Try the desktop in a UEFI VM without installing it. The source and gallery on this branch describe Generation 1.
+
 ![A rotating hologram follows a simulated question about memory, then reveals the full desktop.](docs/readme/artemis.gif)
 
 *The Glass in motion · 14 seconds. Simulated dialogue, live memory reading.* [Download MP4](docs/readme/artemis.mp4)
@@ -55,7 +57,7 @@ The [build guide](NEXT.md) directs the agent to inspect the current system, plan
 
 ## Try the project
 
-**Generation 1 is a source preview.** There is no installable ISO yet. The desktop runs in a NixOS lab. The AI conversation is scripted and calls no model.
+**Generation 1 is a source preview.** For the [Generation 2 live ISO](https://github.com/manteiga-foundation/artemis-os/releases/tag/generation-2-live), download `get-live.py` from the release and run `python3 get-live.py` in an empty folder. It joins the two download parts and verifies SHA-256. Boot the assembled ISO in an ARM64 UEFI VM. This is a temporary desktop, not a disk installer. The AI conversation is scripted and calls no model.
 
 With Git, Python 3.9 or later and [Bun](https://bun.sh/), you can inspect the genome and run the desktop logic tests without changing your system:
 
