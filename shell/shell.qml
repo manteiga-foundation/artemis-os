@@ -43,6 +43,8 @@ ShellRoot {
     }
 
     readonly property var startWorld: StartWorld.startAt(minute)
+    readonly property var localApps: StartWorld.localApps(DesktopEntries.applications.values)
+    PinStore { id: shortcuts; apps: root.localApps }
 
     // The machine's own zone: minutes east of UTC and its short name (the clock turns to it).
     readonly property int zoneOffset: -new Date().getTimezoneOffset()
@@ -116,6 +118,7 @@ ShellRoot {
         function width(px: int): void { root.headerWidth = px; }
         function zones(): string { return header.zones(); }
         function start(): bool { root.startOpen = !root.startOpen; return root.startOpen; }
+        function apps(): void { root.startOpen = true; startPanel.switchMode(true); }
         function pin(on: bool): void { root.cardPinned = on; }
         function group(id: string): void { startPanel.show(id); }
         function still(on: bool): void { root.glassStill = on; }
@@ -278,6 +281,11 @@ ShellRoot {
             anchors.fill: parent
             open: root.startOpen
             world: root.startWorld
+            apps: root.localApps
+            pinned: shortcuts.pinned
+            reducedMotion: Quickshell.env("ARTEMIS_REDUCED_MOTION") === "1"
+            onLaunch: id => glass.open(id)
+            onTogglePin: id => shortcuts.toggle(id)
             minute: root.minute
             onClose: root.startOpen = false
         }
@@ -302,6 +310,8 @@ ShellRoot {
             avail: parent.width - 620
             view: root.railView
             icons: root.railIcons
+            pinned: shortcuts.pinned
+            onLaunch: id => glass.open(id)
             active: root.active
             onOrder: function (code) { root.order(code); }
             onPressed: { previewOpen.stop(); root.railPreview = ""; }

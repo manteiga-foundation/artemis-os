@@ -48,19 +48,30 @@
     {
       "id": "new-apps",
       "goal": "Find missing everyday and defensive workflows. Add suitable maintained applications declaratively; integrate real desktop entries, icons, search, launch, pinning, rail, removal and offline behavior. Never install a simulated menu wholesale.",
-      "status": "active",
+      "status": "blocked",
       "finding": "Start.pick only closes; Glass offers eight slots; desktop.nix lacks graphical editing.",
       "action": "Declare Text Editor, add local Start mode, search, desktop ID dispatch, pins and rail shortcuts.",
       "acceptance": "Search, launch offline by key and mouse, pin, restart, reopen, uninstall and reinstall; no stale or demo launch.",
       "depends": [],
-      "evidence": [],
-      "changes": [],
-      "next": ""
+      "evidence": [
+        "launcher.md"
+      ],
+      "changes": [
+        {
+          "kind": "added",
+          "summary": "GNOME Text Editor is included in the desktop package selection."
+        },
+        {
+          "kind": "added",
+          "summary": "Super+A or Tab in Start opens local application search. Up to four pins follow the operator across restarts and appear on the rail when space permits."
+        }
+      ],
+      "next": "After guest baseline, install Text Editor and verify actual launch, rail reopen and removal per launcher.md."
     },
     {
       "id": "defense",
       "goal": "Improve the watch: local machine first, explicit scope, UTC freshness, gaps, hypotheses, evidence and handover. Distinguish demonstrations from measured data on every surface.",
-      "status": "pending",
+      "status": "active",
       "finding": "Header.sysRows shows simulated rates over real Glass readings.",
       "action": "Mark scenarios; derive SYS from timestamped Glass data and mark gaps at handover.",
       "acceptance": "First, fresh, paused, stale and resumed states distinguish unknown from zero and demo from evidence.",
@@ -150,12 +161,14 @@
     {
       "id": "discovery",
       "goal": "Identify improvements not listed here from actual friction, upstream changes, the open design plan and previous deferrals. Add concrete tasks and their dependencies before implementing.",
-      "status": "pending",
+      "status": "done",
       "finding": "hyprland.lua binds Super+E to Kitty; Machine.apps folds unrelated apps by icon.",
       "action": "Track file manager separately and require distinct IDs for Start.",
       "acceptance": "File shortcut trade-off recorded and same-icon apps independently selectable in tests.",
       "depends": [],
-      "evidence": [],
+      "evidence": [
+        "launcher.md"
+      ],
       "changes": [],
       "next": ""
     },

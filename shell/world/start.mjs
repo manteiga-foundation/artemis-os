@@ -233,6 +233,53 @@ export function startAt(minute) {
 
 const estate = makeEstate();
 
+// Unlike the eight Glass shortcuts, this index must not collapse shared artwork.
+// Commands never enter the view model. Resolve a current entry again at dispatch.
+function available(e) {
+  return e.id && e.name && !e.noDisplay && e.command && e.command[0];
+}
+
+export function entry(entries, id) {
+  return entries.find(e => e.id === id && available(e));
+}
+
+export function localApps(entries) {
+  const apps = new Map();
+  for (const e of entries) {
+    if (!available(e) || apps.has(e.id)) continue;
+    apps.set(e.id, { id: e.id, name: e.name, icon: e.icon || '', terminal: !!e.runInTerminal });
+  }
+  return [...apps.values()].sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}
+
+export function matches(apps, query) {
+  const q = query.trim().toLowerCase();
+  const words = q.split(/\s+/);
+  const rank = a => a.name.toLowerCase().startsWith(q) ? 0 : 1;
+  return apps.filter(a => {
+    const text = (a.name + ' ' + a.id).toLowerCase();
+    return words.every(w => text.includes(w));
+  }).sort((a, b) => rank(a) - rank(b));
+}
+
+export const PIN_LIMIT = 4;
+
+export function pins(saved, apps) {
+  let ids;
+  try { ids = JSON.parse(saved); } catch (_) { return []; }
+  if (!Array.isArray(ids)) return [];
+  return [...new Set(ids)].map(id => apps.find(a => a.id === id)).filter(Boolean).slice(0, PIN_LIMIT);
+}
+
+export function togglePin(saved, apps, id) {
+  const ids = pins(saved, apps).map(a => a.id);
+  const i = ids.indexOf(id);
+  if (i >= 0) ids.splice(i, 1);
+  else if (ids.length < PIN_LIMIT && apps.some(a => a.id === id)) ids.push(id);
+  else return saved;
+  return JSON.stringify(ids);
+}
+
 // Search as consultation: tools (every word found in the name, the engine, the line about it,
 // the section or the group; a name that starts with the query first), then the estate's assets
 // and the cases, what the scenario has in play first.

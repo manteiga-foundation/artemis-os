@@ -35,6 +35,8 @@ A thin white edge marks the active window. Hover over a window in the rail to pr
 
 **03 &nbsp; Start**
 
+**Generation 2 candidate:** Press **Super + A** for local applications, or use **Tab** in Start to switch between the sample shift and local apps. Search by name or desktop ID. Select with Up or Down, then press Enter to launch or Ctrl+P to pin or unpin. Up to four shortcuts appear in Start and, when space allows, beside Glass on the rail. Escape clears the search before closing. The sample catalogue never launches software. The gallery still shows Generation 1.
+
 The menu groups tools by task. This view and the header use a sample shift. The catalogue shows the design in progress, not a list of installed tools.
 
 A square marks an open tool in the sample shift. Hover over a tool to see its description below the list. [Compare all four menu groups](docs/start/groups.png).

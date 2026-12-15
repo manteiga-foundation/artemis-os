@@ -14,6 +14,7 @@ import Quickshell
 import Quickshell.Io
 import "Theme.js" as T
 import "world/machine.mjs" as Machine
+import "world/start.mjs" as StartWorld
 import "world/dialogue.mjs" as Dialogue
 
 Item {
@@ -62,17 +63,14 @@ Item {
     readonly property var apps: Machine.apps(entries.map(function (e) { return { id: e.id, name: e.name, icon: e.icon, noDisplay: e.noDisplay, runInTerminal: e.runInTerminal }; }))
     property string opened: ""
     function open(id) {
-        for (var i = 0; i < entries.length; i++) {
-            var e = entries[i];
-            if (e.id !== id) continue;
-            if (e.runInTerminal) {
-                var argv = ["kitty", "--title", e.name];
-                for (var a = 0; a < e.command.length; a++) argv.push(e.command[a]);
-                Quickshell.execDetached(argv);
-            } else e.execute();
-            opened = id;
-            return;
-        }
+        var e = StartWorld.entry(entries, id);
+        if (!e) return;
+        if (e.runInTerminal) {
+            var argv = ["kitty", "--title", e.name, "--"];
+            for (var a = 0; a < e.command.length; a++) argv.push(e.command[a]);
+            Quickshell.execDetached({ command: argv, workingDirectory: e.workingDirectory });
+        } else e.execute();
+        opened = id;
     }
 
     // Actions on the machine. One that ends the session is pressed twice: the first press arms

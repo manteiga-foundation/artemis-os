@@ -20,7 +20,11 @@ Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual ma
 - [Start](start/groups.png): the selected group has a lit icon. The vertical ARTEMIS OS lettering stays white, with each shadow layer at 52% opacity. A square marks an open tool in the scenario. The key below the list gives way to tool descriptions on hover or instructions during search.
 - [Clock](start/clock.png): hover over the UTC time to see the same moment in the machine's time zone.
 
-## Next experiments
+## Candidate work
+
+The [local launcher](../generations/2/launcher.md) separates desktop entries from the sample shift. `ARTEMIS_REDUCED_MOTION=1` at shell startup skips Start's unfolding and neon strike. Text Editor is declared, not verified installed. The rail prioritizes existing window labels over shortcuts.
+
+## Generation 1 experiments
 
 1. Launch installed applications from Start and pin them to the rail. Distinguish a catalogue entry from an installed app.
 2. Replace the header's scenario with local readings. Show stale or missing data without calling it zero.

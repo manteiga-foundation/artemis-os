@@ -1,8 +1,7 @@
 // Start: the panel the header's Start button opens (docs/plan.md, Part 2). It unfolds under the
 // button: a vertical band that reads ARTEMIS OS, then the tools by group (defense, offense, office
 // work, the system), each with its icon. It draws the catalog and what the world holds at this
-// minute (world/start.mjs); choosing a tool closes the panel and reports the choice (nothing is
-// launched yet).
+// minute (world/start.mjs). Only the separate local shelf can request a real launch.
 //
 // One frame: the band, a rail of groups, the pane of the chosen group's tools. Each group wears a
 // hue of its own (Theme.js `groups`) on a night ground, so the estate's blue is one voice of four.
@@ -17,6 +16,17 @@ FocusScope {
     property int minute: 0
     signal close()
     signal chose(string id)
+    property var apps: []
+    property var pinned: []
+    property bool local: false
+    property bool reducedMotion: false
+    signal launch(string id)
+    signal togglePin(string id)
+    function switchMode(value) {
+        local = value;
+        hint = "";
+        field.forceActiveFocus();
+    }
 
     readonly property string bandText: "ARTEMIS OS"
     readonly property int bandW: 40
@@ -33,7 +43,7 @@ FocusScope {
     property string group: "defense"   // the group whose tools the pane shows
     readonly property string query: field.text
     readonly property bool searching: query.trim().length > 0
-    readonly property var found: World.search(query, minute)
+    readonly property var found: World.search(local ? "" : query, minute)
     property string hint: ""           // the tool under the pointer, in a line
     property string chosen: ""
     property var spots: ({})           // where things are, for the checks in tests/
@@ -59,7 +69,8 @@ FocusScope {
         return "";
     }
     onOpenChanged: if (open) {
-        striking.restart();
+        local = false;
+        if (!reducedMotion) striking.restart();
         field.text = "";
         group = "defense";
         hint = "";
@@ -83,7 +94,7 @@ FocusScope {
         PropertyAction { target: s; property: "strike"; value: 1 }
     }
     property real p: open ? 1 : 0
-    Behavior on p { NumberAnimation { duration: s.open ? 260 : 170; easing.type: Easing.OutCubic } }
+    Behavior on p { enabled: !s.reducedMotion; NumberAnimation { duration: s.open ? 260 : 170; easing.type: Easing.OutCubic } }
 
     // ---- parts ----
 
@@ -388,7 +399,7 @@ FocusScope {
                 visible: field.text === ""
                 x: 32
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Search tools, assets and cases"
+                text: s.local ? "Search this machine by name or desktop ID" : "Search the sample shift: tools, assets and cases"
                 renderType: Text.NativeRendering
                 font.family: T.font; font.pixelSize: 13
                 color: T.a(T.sky, 0.75)
@@ -406,7 +417,19 @@ FocusScope {
                 color: T.white
                 selectionColor: T.royal
                 Keys.onEscapePressed: if (field.text !== "") field.text = ""; else s.close()
-                Keys.onReturnPressed: if (s.found.tools.length) s.pick(s.found.tools[0].id)
+                Keys.onTabPressed: s.switchMode(!s.local)
+                Keys.onBacktabPressed: s.switchMode(!s.local)
+                Keys.onPressed: event => {
+                    if (event.isAutoRepeat && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_P && event.modifiers & Qt.ControlModifier)) return;
+                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        if (s.local) shelf.choose();
+                        else if (s.found.tools.length) s.pick(s.found.tools[0].id);
+                    } else if (s.local && event.key === Qt.Key_Down) shelf.move(1);
+                    else if (s.local && event.key === Qt.Key_Up) shelf.move(-1);
+                    else if (s.local && event.key === Qt.Key_P && (event.modifiers & Qt.ControlModifier)) shelf.pin();
+                    else return;
+                    event.accepted = true;
+                }
             }
             Rectangle {
                 anchors.centerIn: askHint; width: askHint.width + 10; height: 18
@@ -418,18 +441,25 @@ FocusScope {
                 anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 6
-                Icon { name: "artemis"; width: 12; height: 12; anchors.verticalCenter: parent.verticalCenter; color: T.player }
-                Label { text: "OR ASK ARTEMIS"; color: T.player; anchors.verticalCenter: parent.verticalCenter }
+                Label { text: s.local ? "TAB   /   SAMPLE SHIFT" : "TAB   /   LOCAL APPS"; color: T.ice; anchors.verticalCenter: parent.verticalCenter }
+            }
+            MouseArea {
+                anchors.fill: askHint; anchors.margins: -7; cursorShape: Qt.PointingHandCursor
+                Accessible.role: Accessible.Button; Accessible.name: s.local ? "Sample shift" : "Local apps"
+                onClicked: s.switchMode(!s.local)
+                Accessible.onPressAction: s.switchMode(!s.local)
+                Component.onCompleted: s.mark("mode", this)
             }
         }
 
         // What Artemis would open now.
         Item {
+            visible: !s.local
             x: s.cx; y: 54; width: s.cw
             Row {
                 spacing: 6
                 Icon { name: "artemis"; width: 11; height: 11; color: T.player }
-                Label { text: "ARTEMIS SUGGESTS"; color: T.player; y: 0 }
+                Label { text: "SAMPLE SHIFT   /   ARTEMIS SUGGESTS"; color: T.player; y: 0 }
             }
             Repeater {
                 model: 3
@@ -444,8 +474,9 @@ FocusScope {
         }
 
         // The groups, then what was open last.
-        Rectangle { x: s.bandW; y: s.midY; width: s.fullW - s.bandW; height: 1; color: T.a(T.azure, 0.45) }
+        Rectangle { visible: !s.local; x: s.bandW; y: s.midY; width: s.fullW - s.bandW; height: 1; color: T.a(T.azure, 0.45) }
         Column {
+            visible: !s.local
             x: s.bandW; y: s.midY + 10; width: s.railW
             Repeater {
                 model: World.GROUPS
@@ -474,11 +505,12 @@ FocusScope {
                 }
             }
         }
-        Rectangle { x: s.bandW + s.railW; y: s.midY; width: 1; height: s.footY - s.midY; color: T.a(T.azure, 0.45) }
+        Rectangle { visible: !s.local; x: s.bandW + s.railW; y: s.midY; width: 1; height: s.footY - s.midY; color: T.a(T.azure, 0.45) }
 
         // The footer: who is on watch, and leaving.
-        Rectangle { x: s.bandW; y: s.footY; width: s.fullW - s.bandW; height: 1; color: T.a(T.azure, 0.45) }
+        Rectangle { visible: !s.local; x: s.bandW; y: s.footY; width: s.fullW - s.bandW; height: 1; color: T.a(T.azure, 0.45) }
         Row {
+            visible: !s.local
             x: s.cx; y: s.footY + 16
             spacing: 8
             Icon { name: "operator"; width: 13; height: 13; anchors.verticalCenter: parent.verticalCenter; color: T.sky }
@@ -498,6 +530,7 @@ FocusScope {
             }
         }
         Grid {
+            visible: !s.local
             columns: 4
             spacing: 8
             x: s.fullW - 30 - width
@@ -508,6 +541,15 @@ FocusScope {
             }
         }
 
+        LocalApps {
+            id: shelf
+            x: s.cx; y: 56; width: s.cw; height: s.fullH - y
+            visible: s.local
+            apps: s.local && s.open ? s.apps : []; pinned: s.pinned; query: s.query
+            onLaunch: id => { s.launch(id); s.close(); }
+            onTogglePin: id => s.togglePin(id)
+        }
+
         // The edge of the unfolding.
         Rectangle { y: menu.height - 1; width: menu.width; height: 1; color: T.mist; visible: s.p > 0 && s.p < 1 }
     }
@@ -516,6 +558,7 @@ FocusScope {
     // The pane: a group's tools in its sections, or what the search found.
     Item {
         id: pane
+        visible: !s.local
         parent: menu // inside the panel's unfolding
         x: s.bandW + s.railW + 1
         y: s.midY + 1
@@ -639,7 +682,7 @@ FocusScope {
             x: pane.showKey ? 31 : 20; y: pane.height - 25
             width: pane.width - x - 20 - (pane.showKey ? backgroundNote.width + 12 : 0)
             elide: Text.ElideRight
-            text: s.hint || (s.searching ? "Enter opens the first tool found" : pane.showKey ? "A square after a name: the tool is open" : "")
+            text: s.hint || (s.searching ? "Sample only. Press Tab for local applications." : pane.showKey ? "A square after a name: the tool is open" : "")
             renderType: Text.NativeRendering
             font.family: T.font; font.pixelSize: 11
             color: s.hint !== "" ? T.frost : T.a(T.mist, 0.74)
