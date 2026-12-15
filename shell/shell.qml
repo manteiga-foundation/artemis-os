@@ -201,6 +201,18 @@ ShellRoot {
             zoneName: root.zoneName
             startOpen: root.startOpen
             onToggleStart: root.startOpen = !root.startOpen
+            onOpenTool: tool => {
+                var target = StartWorld.destination(tool, root.localApps);
+                if (target.kind === "app") {
+                    root.startOpen = false;
+                    glass.open(target.id);
+                } else {
+                    root.startOpen = true;
+                    startPanel.switchMode(false);
+                    startPanel.show("system");
+                    startPanel.pick(tool);
+                }
+            }
         }
     }
 

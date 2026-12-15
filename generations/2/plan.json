@@ -30,6 +30,14 @@
       "evidence": [], "changes": [], "next": ""
     },
     {
+      "id": "header-links",
+      "goal": "Connect the speaker and cog to the same applications as Start.",
+      "finding": "Header.qml has two icon buttons that only react to hover.",
+      "action": "Use the existing System IDs and registry. Fall back to the System group if a program disappears; never assume a launch succeeded.",
+      "acceptance": "Both controls emit the correct request at compact and full widths, and map the expected application windows on the private desktop.",
+      "status": "active", "depends": ["menu-links"], "evidence": [], "changes": [], "next": ""
+    },
+    {
       "id": "boot-smoke",
       "goal": "Verify an isolated ARM Linux boot without access to the builder's home or network.",
       "status": "active",

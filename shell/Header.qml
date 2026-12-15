@@ -14,6 +14,7 @@ Item {
     property var world
     property bool startOpen: false
     signal toggleStart()
+    signal openTool(string tool)
 
     // The same moment in the machine's own zone: the clock turns to it under the pointer.
     property var localClock: world.clock
@@ -221,10 +222,18 @@ Item {
     component IconButton: Item {
         id: ib
         property string icon
+        required property string tool
+        required property string label
+        Accessible.role: Accessible.Button
+        Accessible.name: label
+        Accessible.onPressAction: h.openTool(tool)
         width: 22; height: 22
         Chamfer { anchors.fill: parent; fill: im.containsMouse ? T.a(T.royal, 0.4) : T.a(T.base, 0.2); border: T.a(T.azure, 0.5) }
         Icon { name: ib.icon; width: 13; height: 13; anchors.centerIn: parent; color: im.containsMouse ? T.white : T.sky }
-        MouseArea { id: im; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor }
+        MouseArea {
+            id: im; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+            onClicked: h.openTool(ib.tool)
+        }
     }
 
     RowLayout {
@@ -516,8 +525,8 @@ Item {
             id: system
             spacing: 8
             Layout.alignment: Qt.AlignVCenter
-            IconButton { icon: "speaker"; anchors.verticalCenter: parent.verticalCenter }
-            IconButton { icon: "cog"; anchors.verticalCenter: parent.verticalCenter }
+            IconButton { icon: "speaker"; label: "Sound"; tool: "sound"; anchors.verticalCenter: parent.verticalCenter }
+            IconButton { icon: "cog"; label: "Appearance settings"; tool: "settings"; anchors.verticalCenter: parent.verticalCenter }
 
             // The machine: three small meters (processor, memory, network). With the pointer on
             // it the shell hangs the figures under it, so nothing in the strip is covered.

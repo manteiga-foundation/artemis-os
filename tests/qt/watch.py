@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 os.environ.update(QT_QPA_PLATFORM='offscreen', QT_QUICK_BACKEND='software')
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import QPoint, Qt, QUrl
 from PySide6.QtGui import QGuiApplication, QFontDatabase
 from PySide6.QtQml import QQmlComponent, QQmlEngine
 from PySide6.QtQuick import QQuickView
@@ -73,6 +73,14 @@ for width in (1280, 1440, 1845, 2560):
         assert x >= end
         end = x + size
     assert end <= zones['avail']
+    # The first two 22px controls in the system row stay at every size.
+    requests = []
+    assert hasattr(strip, 'openTool'), 'the system buttons have no action'
+    strip.openTool.connect(requests.append)
+    for offset in (11, 41):
+        QTest.mouseClick(view, Qt.LeftButton, Qt.NoModifier, QPoint(zones['system'][0] + offset, 15))
+    assert requests == ['sound', 'settings'], requests
+    strip.openTool.disconnect(requests.append)
     if width >= 1845:
         assert zones['compact'] == 0
 view.close()

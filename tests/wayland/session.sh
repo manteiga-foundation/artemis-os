@@ -27,6 +27,7 @@ export QT_QUICK_BACKEND=software
 # connect to the builder's bus or redirect system requests to the session bus.
 dbus-daemon --session --address=unix:path=/tmp/test-bus --fork
 export DBUS_SYSTEM_BUS_ADDRESS=unix:path=/tmp/test-bus
+if [[ $TEST_DESKTOP == 1 ]]; then exec /bin/bash /lab/desktop.sh; fi
 quickshell -p /lab/menu >/out/qml.log 2>&1 &
 sleep 2
 call() { quickshell ipc -p /lab/menu call test "$@"; }
