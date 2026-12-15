@@ -37,7 +37,7 @@ The candidate assigns **Super + E** to Files and keeps **Super + Q** for Kitty. 
 
 The speaker in the header opens Sound. The cog opens appearance settings. Calendar uses a local data service without requiring an account. Media and brightness keys require a compatible player or backlight device.
 
-The Start footer locks immediately. Sign Out, Restart and Shut Down require a second, deliberate click on Confirm. Escape cancels. Files opens plain text in Text Editor and PDFs in Papers unless you have chosen another application.
+Lock requests Hyprlock with one click. Sign Out, Restart and Shut Down require a second, deliberate click on Confirm. Escape cancels. Files opens plain text in Text Editor and PDFs in Papers unless you have chosen another application.
 
 The [candidate workbench](generations/2/apps.md) adds Firefox, Thunderbird, Calendar, Element, LibreOffice, Joplin, Papers, KeePassXC, Calculator, VSCodium, JupyterLab and system utilities. Meetings opens Jitsi in Firefox rather than using an unsupported Electron runtime. It requires a network connection.
 

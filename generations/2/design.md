@@ -1,5 +1,9 @@
 # Keep the centre in sight
 
+[Restart confirmation](confirm.png) at 1440 × 900, full shell with a private fixture and dry session actions. The action name remains at the left beside the Escape instruction while the selected button changes to Confirm. Gold is confined to that button in the footer. The capture contains 255 near-gold pixels in the footer region (RGB distance below 32 from the console gold, summed over channels).
+
+**ARM follow-up:** [Office](office.png), [System](system.png), [Calculator search](search.png). These are 1600 × 1000 captures of the actual candidate Quickshell shell under isolated headless Sway, with software OpenGL, a fixture identity and no network. The sample shift and AI dialogue remain simulated. The right wing now preserves eight stable shortcuts and exposes All. The search panel folds above the centre. These are not the release gallery or proof of Hyprland login.
+
 Find the editor during a watch, then return to the Glass. Give the keyboard a steady starting point. Let the search get out of the way as the question narrows.
 
 [1280 × 800](lookup-1280.jpg) · [1440 × 900](lookup-1440.jpg) · [Motion study: A, B, C](lookup.mp4)

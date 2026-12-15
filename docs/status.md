@@ -22,6 +22,8 @@ Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual ma
 
 ## Candidate work
 
+The [ARM checkpoint](../generations/2/verification.md) passed direct boot, Nix registration, greeter service and poweroff. All 25 grouped application routes mapped matching windows in one private Wayland session. [Launch checks](../generations/2/apps.md) include a pinned Calculator across shell restart and an offline note reopened from Files. These are not a graphical Hyprland boot or an upgrade rehearsal.
+
 Start uses Hyprlock and separately confirmed session exits. The isolated desktop test records requests in dry mode, never ending the builder's session. The desktop declares system-wide document defaults rather than writing a user's preferences.
 
 The header speaker and cog use the same Sound and Settings entries as Start. If an entry is missing, the System group explains why. The private shell check is `TEST_DESKTOP=1 bash tests/wayland/run.sh BUNDLE PIN`; omit the variable for the grouped launcher suite.

@@ -22,12 +22,12 @@
     {
       "id": "desktop-dependencies",
       "goal": "Make Calendar and media shortcuts functional outside a GNOME session.",
-      "status": "active",
-      "finding": "The repeated compositor test dispatched Calendar but no window appeared. Its data service is absent from the system bus activation directories. The existing Lua bindings also refer to missing brightnessctl and playerctl binaries.",
+      "status": "done",
+      "finding": "The repeated compositor test dispatched Calendar but no window appeared. The profile lacked session bus activation for the calendar backend; the test environment also lacked zoneinfo. Existing Lua bindings referred to missing brightnessctl and playerctl binaries.",
       "action": "Check pinned desktop dependencies in nixos/desktop.nix. Exercise Calendar from an empty offline home and test shortcut binary availability without changing real hardware settings.",
       "acceptance": "All 25 grouped programs map expected windows in one fresh session. Media command providers run in the closure and the local calendar backend activates.",
       "depends": ["menu-links"],
-      "evidence": [], "changes": [], "next": ""
+      "evidence": ["apps.md", "candidate.json"], "changes": [{"kind":"fixed", "summary":"Calendar can activate its local source registry and calendar factory; volume, playback and brightness shortcuts have command providers."}], "next": ""
     },
     {
       "id": "header-links",
@@ -35,7 +35,7 @@
       "finding": "Header.qml has two icon buttons that only react to hover.",
       "action": "Use the existing System IDs and registry. Fall back to the System group if a program disappears; never assume a launch succeeded.",
       "acceptance": "Both controls emit the correct request at compact and full widths, and map the expected application windows on the private desktop.",
-      "status": "active", "depends": ["menu-links"], "evidence": [], "changes": [], "next": ""
+      "status": "done", "depends": ["menu-links"], "evidence": ["apps.md"], "changes": [{"kind":"fixed", "summary":"The speaker and cog open Sound and appearance settings from the header."}], "next": ""
     },
     {
       "id": "session-links",
@@ -43,19 +43,19 @@
       "finding": "The four footer buttons only select catalogue IDs. No locker is installed.",
       "action": "Declare the NixOS locker and connect the three exits to the existing local actions. Arm only inside the current menu, require a separate confirmation and cancel on dismissal, timeout or navigation.",
       "acceptance": "Qt verifies cancellation and explicit confirmation. Exercise dispatch only in a private dry run. No real lock, logout, restart or shutdown on the builder.",
-      "status": "active", "depends": ["menu-links"], "evidence": [], "changes": [], "next": ""
+      "status": "done", "depends": ["menu-links"], "evidence": ["apps.md", "confirm.png"], "changes": [{"kind":"added", "summary":"The Start footer offers Lock and confirmed session exits. Escape cancels the pending action."}], "next": ""
     },
     {
       "id": "boot-smoke",
       "goal": "Verify an isolated ARM Linux boot without access to the builder's home or network.",
-      "status": "active",
+      "status": "done",
       "finding": "The existing ARM VM lacks /dev/kvm. Its QEMU offers TCG and the pinned NixOS VM module can make a private store image.",
       "action": "Add a separate lab-only direct kernel boot check under generations/2. Do not add an account or change the target system.",
       "acceptance": "Observe an independent kernel and init, verify the workbench, shell and greeter service inside the new guest and shut it down. Not an installer or graphical login check.",
       "depends": ["menu-links"],
-      "evidence": [],
-      "changes": [],
-      "next": "Check QEMU settings and boot the guest with its own store image."
+      "evidence": ["boot.nix", "verification.md"],
+      "changes": [{"kind":"added", "summary":"A noninteractive ARM test checks the greeter and Nix registration in an offline guest with a private store image."}],
+      "next": ""
     },
     {
       "id": "baseline",
@@ -69,7 +69,7 @@
         "baseline.md"
       ],
       "changes": [],
-      "next": "Verify approved disposable ARM64 NixOS guest and isolated SSH alias; run base gates first."
+      "next": "Builder, snapshot and base closure verified. Capture matched graphical baseline costs and original desktop gates in an isolated Hyprland login, not the operator session."
     },
     {
       "id": "os",
@@ -121,7 +121,7 @@
           "summary": "Super+A or Tab in Start opens local application search. Up to four pins follow the operator across restarts and appear on the rail when space permits."
         }
       ],
-      "next": "After guest baseline, install Text Editor and verify actual launch, rail reopen and removal per launcher.md."
+      "next": "The private shell reopened a real pinned application. Rehearse actual Nix package removal and reinstallation, not only a desktop entry change, on the disposable graphical profile."
     },
     {
       "id": "defense",
@@ -303,7 +303,7 @@
       "id": "files",
       "goal": "Open local documents from Super+E.",
       "evidence": [
-        "release.md"
+        "release.md", "apps.md"
       ],
       "changes": [
         {
@@ -321,8 +321,8 @@
       "depends": [
         "discovery"
       ],
-      "status": "blocked",
-      "next": "On guest compare closure size and offline note reopening in Files and Text Editor with the Kitty/Vim baseline."
+      "status": "done",
+      "next": ""
     },
     {
       "id": "delivery",

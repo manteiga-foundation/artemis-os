@@ -1,6 +1,6 @@
 # Generation 1 reference • 2026-12-15 UTC
 
-Source 68c1547bd8b069462c886691c0e1766d8a16f948, public main. No earlier handoff. Preserve `git archive 68c1547 shell genome tests docs/readme/glass.png` outside the candidate. No connection to the operator VM. This is a source and fixture baseline, not a boot record.
+Source 68c1547bd8b069462c886691c0e1766d8a16f948, public main. No earlier handoff. Preserve `git archive 68c1547 shell genome tests docs/readme/glass.png` outside the candidate. This initial source and fixture baseline predates VM authorization. The [builder inventory](apps.md) and [ARM checks](verification.md) supersede its host-only availability notes; the reference is not a boot record.
 
 ## From arrival to handover
 
