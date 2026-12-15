@@ -1,6 +1,16 @@
 # Generation 2 • ARM lab checkpoint
 
-Product revision `521ee5dede7e4f2e7ad175be986913827e8d282f`. The earlier source export below is superseded. The current VM was authorized for isolated work; its active system stayed at profile 7. No change to the operator's desktop. The pinned source and checks are in [baseline](baseline.md) and [builder record](apps.md).
+## UEFI live ISO · generation-2-live
+
+The [build and download guide](../../docs/live.md) covers the separate `nixos/live.nix` target. The tagged tree carries the desktop from `521ee5d` plus this profile. `tests/iso.nix` initially failed because the target was absent. On the pinned ARM input it now verifies EFI, temporary filesystems, the live account and desktop services. The system closure contained 1,561 paths and all 25 expected desktop files. The ISO is 4,117,635,072 bytes, SHA-256 `971ea650e9357959887ebf09d9e33ff832f90ca6144cd3895f8f8e6dad002741`. The split assets were reassembled offline, verified and compared byte for byte. The download test also rejects reversed input and existing destinations.
+
+`xorriso` reported volume `ARTEMIS_G2`, UEFI El Torito image `/boot/efi.img` and `EFI/BOOT/BOOTAA64.EFI`. QEMU on ARM Linux booted the **optical image** with fresh AAVMF variables, TCG, `virt` with GICv3, three CPUs, 4 GiB RAM, a VirtIO SCSI CD-ROM, VirtIO GPU, USB keyboard and tablet. No data disk, network, shared directories, direct kernel or injected login. The guest mounted the CD and store, reached the graphical desktop automatically, and Super+A opened Local Apps with 38 entries. Software rendering was slow enough for the reading to go stale. This is a functional smoke check, not a performance result or installation rehearsal.
+
+Typing `calc` and pressing Enter in the [live shelf](live-apps.png) opened [GNOME Calculator](live-calculator.png) with a Hyprland title bar and rail entry. The ISO itself reports as full because it is a read-only volume; this warning is not a RAM or host disk measurement.
+
+## Earlier lab bundle
+
+Product revision `521ee5dede7e4f2e7ad175be986913827e8d282f`. During the isolated build the ARM guest stayed at profile 7. The subsequent operator-requested desktop integration used the guest's existing NixOS configuration and advanced its profile to 8. The ISO build did not switch it. The pinned source and checks are in [baseline](baseline.md) and [builder record](apps.md).
 
 Clean `git archive 521ee5d nixos home shell genome/candidate.nix` evaluated and built on aarch64-linux with the commands below, using `-o bundle --max-jobs 2 --cores 2` instead of `--no-out-link` to keep a GC root. On the builder: `~/spike/generation-2/521ee5d/bundle` → `/nix/store/vli6cdwxaf393gzzlb7iv3aj29jaglng-artemis-lab-candidate`. `nix-store -q --hash` returned `sha256:13b5ffv399mi8cls49dg8v36d0d1x9vkjm4i51frdqc38z84s6m0` for the bundle tree, **not** a closure archive. Parsed `bundle/manifest.json` equals the independent evaluation (the CLI adds a newline).
 

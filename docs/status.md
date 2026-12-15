@@ -1,12 +1,12 @@
-# Artemis OS · Generation 1
+# Artemis OS · Generation 2 live preview
 
-Generation 2 is an isolated [candidate](../generations/2/plan.json), not a release. The [baseline](../generations/2/baseline.md) separates source and fixture observations from guest checks still required. The gallery below describes Generation 1.
+The [ARM64 live ISO](live.md) is a preview of the [candidate](../generations/2/plan.json), not a stable release or disk installer. It booted from read-only UEFI optical media in a diskless VM. The live session opened Local Apps with 38 entries. The gallery below describes the [Generation 1 baseline](../generations/2/baseline.md).
 
 `GENERATION` tracks complete Artemis builds. The small generation number in the original Glass captures is the VM's NixOS system profile, not the Artemis release. The source now labels that counter `NIXOS GEN`.
 
 Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual machine. This is the first public source snapshot. The earlier design studies, local branches and short commit IDs mentioned in the design plan and genome refer to the private workshop. The public history starts here.
 
-## On the desktop
+## Generation 1 reference desktop
 
 - The Glass reads local CPU, memory, storage, network, processes and sessions. Its central view switches between a live process scene and a scripted conversation. The script takes one real reading per turn. It calls no AI provider.
 - The header and Start use an emulated watch. Search filters the catalogue. Start does not install or launch the listed tools. Application controls on the Glass use the machine's own apps.
@@ -30,7 +30,7 @@ The header speaker and cog use the same Sound and Settings entries as Start. If 
 
 [Office and System](../generations/2/apps.md) now open registered applications from Start. The Glass keeps eight shortcuts and a link to all entries. Unavailable firewall state reads UNKNOWN rather than OFF. The [window record](../generations/2/windows.json) covers isolated Wayland launches, not service connectivity.
 
-The current ARM guest is authorized as a builder. The [lab record](../generations/2/apps.md) distinguishes its existing profile from the separate candidate closure. The base Nix policy and bundle now build; no running system was switched.
+The [builder record](../generations/2/apps.md) describes the original baseline. A separately requested desktop update subsequently integrated the desktop module and shell on the existing guest. The live ISO was built from the public source with a separate temporary account. It neither copies nor activates the builder profile.
 
 [Verification](../generations/2/verification.md) separates the ARM system build, direct kernel boot and private Wayland launcher checks. [Resume](../generations/2/handoff.md) on this branch. The current builder's desktop is not a test target.
 

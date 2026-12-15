@@ -1,4 +1,6 @@
-# Generation 2 • ARM lab candidate, incomplete
+# Generation 2 • ARM64 live preview
+
+Use the [download and boot guide](../../docs/live.md) for `generation-2-live`. The image boots directly into a non-administrative, temporary account. It is not the stable `generation-2` tag, an installer or an upgrade. The Start footer omits Lock and Sign Out on the live medium. Reboot to start over.
 
 The [Nix bundle](verification.md) is for isolated lab use. There is no installer or release stamp. Do not deploy this tree to the operator desktop. The README film and gallery still show Generation 1. See [baseline](baseline.md) for the pinned input and [recovery](recovery.md) before lab testing.
 

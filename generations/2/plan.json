@@ -325,6 +325,18 @@
       "next": ""
     },
     {
+      "id": "live-iso",
+      "goal": "Try the desktop from removable ARM64 media without installing it.",
+      "status": "active",
+      "finding": "The lab bundle links the shell but supplies neither EFI media nor an integrated live account.",
+      "action": "Build a clean NixOS live image with a transient user, the desktop and application routes. Test under ARM UEFI and publish the preview separately from a stable generation.",
+      "acceptance": "Boot from the ISO in a fresh diskless VM, inspect the desktop and verify the published bytes against the local image.",
+      "depends": ["boot-smoke"],
+      "evidence": ["verification.md", "live-apps.png", "live-calculator.png"],
+      "changes": [{"kind": "added", "summary": "ARM64 UEFI live media boots the temporary desktop without a hard disk. A download helper verifies the assembled image."}],
+      "next": "Verify public download assets against the boot-tested image."
+    },
+    {
       "id": "delivery",
       "goal": "Produce the boot-tested target artifact, package delta, operator guide, migration and rollback, release notes, review sheet and successor handoff. Identify anything still specific to the lab.",
       "status": "pending",

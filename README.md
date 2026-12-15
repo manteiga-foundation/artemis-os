@@ -1,8 +1,10 @@
-# Artemis OS · Generation&nbsp;1
+# Artemis OS · Generation&nbsp;2 live preview
 
 Artemis OS is an experimental NixOS desktop for cyber defense. Press **Super + G** to reveal the Glass, a live view of your machine beneath your windows. Press it again to return to your work.
 
 [![Stage: preview](https://img.shields.io/badge/stage-preview-294a95?style=flat-square&labelColor=182440)](docs/status.md) [![Base: NixOS](https://img.shields.io/badge/base-NixOS-1034a6?style=flat-square&labelColor=182440)](nixos/desktop.nix) [![Desktop: Hyprland](https://img.shields.io/badge/desktop-Hyprland-005d50?style=flat-square&labelColor=182440)](home/hypr/) [![Shell: Quickshell](https://img.shields.io/badge/shell-Quickshell-4e4690?style=flat-square&labelColor=182440)](shell/)
+
+**[Download the ARM64 live ISO](https://github.com/manteiga-foundation/artemis-os/releases/tag/generation-2-live)** · [Join the two parts, verify and boot](docs/live.md). This temporary UEFI desktop is not an installer. The film and gallery below show Generation 1.
 
 ![A rotating hologram follows a simulated question about memory, then reveals the full desktop.](docs/readme/artemis.gif)
 
@@ -37,7 +39,7 @@ The candidate assigns **Super + E** to Files and keeps **Super + Q** for Kitty. 
 
 The speaker in the header opens Sound. The cog opens appearance settings. Calendar uses a local data service without requiring an account. Media and brightness keys require a compatible player or backlight device.
 
-Lock requests Hyprlock with one click. Sign Out, Restart and Shut Down require a second, deliberate click on Confirm. Escape cancels. Files opens plain text in Text Editor and PDFs in Papers unless you have chosen another application.
+The live Start footer offers Restart and Shut Down with confirmation. Escape cancels. The regular lab profile also offers Lock and Sign Out. Files opens plain text in Text Editor and PDFs in Papers unless you have chosen another application.
 
 The [candidate workbench](generations/2/apps.md) adds Firefox, Thunderbird, Calendar, Element, LibreOffice, Joplin, Papers, KeePassXC, Calculator, VSCodium, JupyterLab and system utilities. Meetings opens Jitsi in Firefox rather than using an unsupported Electron runtime. It requires a network connection.
 
@@ -69,12 +71,12 @@ The [build guide](NEXT.md) directs the agent to inspect the current system, plan
 
 ## Try the project
 
-**Generation 1 is a source preview.** There is no installable ISO yet. The desktop runs in a NixOS lab. The AI conversation is scripted and calls no model.
+**[Generation 2 live preview](docs/live.md)** boots in a disposable ARM64 UEFI VM. Download `get-live.py` from the release and run `python3 get-live.py` to fetch and verify the ISO. Your live home disappears at shutdown. The AI conversation is scripted and calls no model.
 
 With Git, Python 3.9 or later and [Bun](https://bun.sh/), you can inspect the genome and run the desktop logic tests without changing your system:
 
 ```sh
-git clone https://github.com/manteiga-foundation/artemis-os.git
+git clone --branch generation-2-live https://github.com/manteiga-foundation/artemis-os.git
 cd artemis-os
 python3 genome/genome.py context
 bun test tests/model
