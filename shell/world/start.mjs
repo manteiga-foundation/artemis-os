@@ -255,11 +255,15 @@ export function localApps(entries) {
 export function matches(apps, query) {
   const q = query.trim().toLowerCase();
   const words = q.split(/\s+/);
-  const rank = a => a.name.toLowerCase().startsWith(q) ? 0 : 1;
-  return apps.filter(a => {
+  // Qt's Array.sort can reorder equal ranks. Partition without moving ties:
+  // typing and clearing a query must put the same app under the pointer.
+  const prefix = [], rest = [];
+  for (const a of apps) {
     const text = (a.name + ' ' + a.id).toLowerCase();
-    return words.every(w => text.includes(w));
-  }).sort((a, b) => rank(a) - rank(b));
+    if (!words.every(w => text.includes(w))) continue;
+    (a.name.toLowerCase().startsWith(q) ? prefix : rest).push(a);
+  }
+  return prefix.concat(rest);
 }
 
 export const PIN_LIMIT = 4;

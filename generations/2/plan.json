@@ -105,19 +105,33 @@
     {
       "id": "aesthetic-evolution",
       "goal": "Pursue beauty beyond usability fixes. Choose a familiar journey, render the baseline, a refinement and a different interaction. Implement the strongest reversible improvement in the candidate. Document the comparison and human choices in design.md as specified in NEXT.md.",
-      "status": "active",
+      "status": "blocked",
       "finding": "Start.qml emphasizes fictional suggestions when seeking a local editor.",
       "action": "Compare original editor lookup, a local list and a spatial picker in design.md.",
       "acceptance": "Matched scenes at two scales, motion, contrast, focus and performance evidence; reversible recommendation.",
       "depends": [],
-      "evidence": [],
-      "changes": [],
-      "next": ""
+      "evidence": [
+        "design.md"
+      ],
+      "changes": [
+        {
+          "kind": "fixed",
+          "summary": "Equal-ranked application matches keep their order in the QML engine."
+        },
+        {
+          "kind": "beauty",
+          "surface": "Start • local shelf",
+          "before": "The full-height sample menu covered the Glass even for one result.",
+          "after": "A fixed search line, short pin row and white selection edge remain as the lower edge retreats.",
+          "why": "The centre of the Glass returns to view while the selected application stays in place."
+        }
+      ],
+      "next": "Reproduce the study with live icons and effects on the guest, measure frame cost and review the three alternatives."
     },
     {
       "id": "access",
       "goal": "Check keyboard-only operation, focus recovery, readable scale, contrast, reduced motion, localization, sound and non-colour cues.",
-      "status": "pending",
+      "status": "active",
       "finding": "Start only supports Enter-first and flickers at opening.",
       "action": "Add shortcut in hyprland.lua and visible keyboard focus, reduced motion and Escape to Start.",
       "acceptance": "Keyboard and pointer journeys at 1280 and 1440 with long names and no colour or sound dependency; focus restored.",
@@ -148,7 +162,7 @@
     {
       "id": "privacy",
       "goal": "Review permissions, persistence, consent and deletion. Keep private operator data out of builds, logs, provider context and release evidence.",
-      "status": "pending",
+      "status": "active",
       "finding": "Glass.report contains local details; pins introduce persistence.",
       "action": "Review Glass, stored preferences and gallery; isolate state from Nix and public evidence.",
       "acceptance": "Verify deletion, no search history or saved commands, no private identifiers in release media.",

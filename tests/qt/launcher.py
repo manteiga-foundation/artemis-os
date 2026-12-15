@@ -44,7 +44,8 @@ with tempfile.TemporaryDirectory() as tmp:
             yield from items(child)
 
     footer = next(i for i in items(menu) if 'Ctrl+P' in str(i.property('text')))
-    assert footer.mapToScene(QPoint()).y() > 560, 'keyboard guide must be below results'
+    assert menu.property('fullH') <= 360, 'one result should give the Glass back its lower half'
+    assert 245 < footer.mapToScene(QPoint()).y() < menu.property('fullH') - 12
     assert any(i.property('text') == 'THIS MACHINE   /   1 APPLICATION' for i in items(menu))
     key(Qt.Key_P, Qt.ControlModifier)
     QTest.qWait(100)

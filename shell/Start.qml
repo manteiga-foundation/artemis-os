@@ -34,7 +34,8 @@ FocusScope {
     readonly property int paneW: 586
     readonly property int paneH: 448
     readonly property int fullW: bandW + railW + paneW
-    readonly property int fullH: 620
+    // Keep a stable top edge and a minimum for the vertical wordmark.
+    readonly property int fullH: local ? Math.max(314, Math.min(620, 244 + 50 * shelf.results.length)) : 620
     readonly property real cx: bandW + 16         // the content's left edge
     readonly property real cw: fullW - bandW - 32 // and its width
     readonly property real midY: 124              // where the groups begin

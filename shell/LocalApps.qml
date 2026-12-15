@@ -65,7 +65,7 @@ Item {
     }
     ListView {
         id: list
-        y: 137; width: parent.width; height: 380; clip: true
+        y: 137; width: parent.width; height: shelf.height - y - 47; clip: true
         model: shelf.results
         boundsBehavior: Flickable.StopAtBounds
         highlightMoveDuration: 0; highlightResizeDuration: 0
