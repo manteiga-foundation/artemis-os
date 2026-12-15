@@ -71,14 +71,21 @@
     {
       "id": "defense",
       "goal": "Improve the watch: local machine first, explicit scope, UTC freshness, gaps, hypotheses, evidence and handover. Distinguish demonstrations from measured data on every surface.",
-      "status": "active",
+      "status": "blocked",
       "finding": "Header.sysRows shows simulated rates over real Glass readings.",
       "action": "Mark scenarios; derive SYS from timestamped Glass data and mark gaps at handover.",
       "acceptance": "First, fresh, paused, stale and resumed states distinguish unknown from zero and demo from evidence.",
       "depends": [],
-      "evidence": [],
-      "changes": [],
-      "next": ""
+      "evidence": [
+        "watch.md"
+      ],
+      "changes": [
+        {
+          "kind": "changed",
+          "summary": "SIM marks the sample shift. SYS now uses local Glass readings with UTC and explicit paused, waiting and stale states."
+        }
+      ],
+      "next": "Verify actual collector interruptions, handover and SYS hover with the isolated guest; compare original SYS gate per watch.md."
     },
     {
       "id": "ux",
@@ -98,7 +105,7 @@
     {
       "id": "aesthetic-evolution",
       "goal": "Pursue beauty beyond usability fixes. Choose a familiar journey, render the baseline, a refinement and a different interaction. Implement the strongest reversible improvement in the candidate. Document the comparison and human choices in design.md as specified in NEXT.md.",
-      "status": "pending",
+      "status": "active",
       "finding": "Start.qml emphasizes fictional suggestions when seeking a local editor.",
       "action": "Compare original editor lookup, a local list and a spatial picker in design.md.",
       "acceptance": "Matched scenes at two scales, motion, contrast, focus and performance evidence; reversible recommendation.",
@@ -122,14 +129,21 @@
     {
       "id": "intelligence",
       "goal": "Improve explanations, provenance, correction, cancellation and local fallback. Demonstrate provider loss without loss of control. Separate a builder upgrade from a runtime model change.",
-      "status": "pending",
+      "status": "blocked",
       "finding": "dialogue.mjs trusts ready after collection stops.",
       "action": "Gate new turns on current local readings; show UTC and cancellation in Exchange.qml.",
       "acceptance": "Hold evidence through reply, reject stale turns and change topic or leave without a provider.",
       "depends": [],
-      "evidence": [],
-      "changes": [],
-      "next": ""
+      "evidence": [
+        "watch.md"
+      ],
+      "changes": [
+        {
+          "kind": "improved",
+          "summary": "The scripted exchange holds a UTC sample, cancels on leaving and waits for valid evidence after a gap."
+        }
+      ],
+      "next": "Verify topic changes, stale input and cancellation on the rendered 3D Glass without a provider."
     },
     {
       "id": "privacy",

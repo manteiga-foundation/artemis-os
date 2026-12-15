@@ -22,6 +22,8 @@ Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual ma
 
 ## Candidate work
 
+[Local readings](../generations/2/watch.md) feed SYS and timestamp each simulated answer. The estate, proposals and shift clock remain simulated. Coverage pauses collection; stale readings do not start a turn.
+
 The [local launcher](../generations/2/launcher.md) separates desktop entries from the sample shift. `ARTEMIS_REDUCED_MOTION=1` at shell startup skips Start's unfolding and neon strike. Text Editor is declared, not verified installed. The rail prioritizes existing window labels over shortcuts.
 
 ## Generation 1 experiments

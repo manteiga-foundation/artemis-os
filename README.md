@@ -25,6 +25,8 @@ CPU, memory and network activity sit on the left. Applications and session contr
 
 In **AI Simulation**, choose **Memory**, **Processor** or **Uptime**. A white line marks the selected topic. [Watch one complete exchange](docs/glass/exchange.mp4) or [inspect the controls up close](docs/glass/wings.png).
 
+In the candidate, **SIM** marks the sample watch, including its clock. **SYS** uses the Glass collector instead. A dash means no current reading. Reveal the Glass to resume collection. The scripted exchange shows the UTC time of the reading it holds; switching to Processes cancels the turn.
+
 ![The curved Glass surrounds a blue hologram with a memory reading, system charts and application controls.](docs/readme/glass.png)
 
 **02 &nbsp; Windows and the rail**

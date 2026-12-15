@@ -2,11 +2,39 @@
 // what the Glass draws from them. The fixture is three real snapshots of the development VM, two
 // seconds apart, names changed.
 import { test, expect, describe } from 'bun:test';
+import * as Machine from '../../shell/world/machine.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parse, snapshots, step, empty, view, place, relief, apps, ACTIONS, HISTORY, ISLAND, rate, bytes, span, tidy } from '../../shell/world/machine.mjs';
 
 const TEXT = readFileSync(new URL('./fixtures/machine.txt', import.meta.url), 'utf8');
 const SNAPS = snapshots(TEXT);
+
+test('SYS takes only current local samples and never turns a gap into an idle reading', () => {
+  expect(Machine.watch).toBeFunction();
+  const a = parse(SNAPS[0]), b = parse(SNAPS[1]);
+  const first = step(empty(), a), next = step(first, b);
+  const at = (state, time, live = true) => Machine.watch(state, time, live);
+  const values = w => w.rows.map(r => r[1]);
+  expect(at(empty(), a.time).status).toBe('WAITING');
+  expect(values(at(first, a.time))).toEqual(['—', '17%', '—']);
+  const fresh = at(next, b.time);
+  expect(fresh.status).toBe('LOCAL');
+  expect(fresh.utc).toBe(new Date(b.time * 1000).toISOString().slice(11, 19) + ' UTC');
+  expect(fresh.rows[0][1]).toBe(view(next).processor.text);
+  expect(fresh.rows[2][1]).toContain(rate(next.net.down));
+  for (const gap of [at(next, b.time + 7), at(next, b.time - 1), at(next, b.time, false)]) {
+    expect(values(gap)).toEqual(['—', '—', '—']);
+    expect(gap.rows.every(r => r[2] === null)).toBe(true);
+  }
+  expect(at(next, b.time, false).status).toBe('PAUSED');
+  const resumed = step(first, Object.assign({}, b, { time: b.time + 30 }));
+  expect(values(at(resumed, resumed.last.time))[0]).toBe('—');
+  const idle = step(first, Object.assign({}, b, { net: a.net }));
+  expect(values(at(idle, b.time))[2]).toBe('↓0 b/s ↑0 b/s');
+  const missing = step(first, parse(withSection(withSection(SNAPS[1], 'meminfo', 'MemTotal: 100 kB'), 'stat', '')));
+  expect(values(at(missing, b.time)).slice(0, 2)).toEqual(['—', '—']);
+  expect(values(at(step(missing, parse(SNAPS[2])), parse(SNAPS[2]).time))[0]).toBe('—');
+});
 const run = (snaps = SNAPS) => snaps.reduce((s, t) => step(s, parse(t)), empty());
 /** A snapshot's text with one section replaced. */
 const withSection = (text, name, body) => text.replace(new RegExp(`@@ ${name}\\n[^@]*`), `@@ ${name}\n${body}\n`);

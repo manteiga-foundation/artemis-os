@@ -43,6 +43,12 @@ Item {
     // --- The machine ---------------------------------------------------------------------------
     property var state: Machine.empty()
     readonly property var v: Machine.view(state)
+    property real now: Date.now() / 1000
+    readonly property var reading: Machine.watch(state, now, live && active)
+    Timer {
+        interval: 1000; repeat: true; running: g.live && g.active
+        onTriggered: g.now = Date.now() / 1000
+    }
     property var lines: []
     readonly property string collectPath: Qt.resolvedUrl("collect.sh").toString().replace(/^file:\/\//, "")
     Process {
@@ -51,6 +57,7 @@ Item {
         stdout: SplitParser {
             onRead: line => {
                 if (line !== "@@ end") { g.lines.push(line); return; }
+                g.now = Date.now() / 1000;
                 g.state = Machine.step(g.state, Machine.parse(g.lines.join("\n")));
                 g.lines = [];
             }
@@ -197,7 +204,7 @@ Item {
     Exchange {
         id: exchange
         anchors.fill: core
-        k: g.k; machine: g.v
+        k: g.k; machine: g.v; reading: g.reading
         visible: g.simulation && g.v.ready
         running: visible && g.live && g.active && !g.still
     }
@@ -265,12 +272,12 @@ Item {
         }
         Row {
             id: asks
-            visible: !g.simulation || any
+            visible: !g.simulation || any || g.reading.status !== "LOCAL"
             x: 672 - width / 2; y: g.tallY(g.simulation ? 562 : 577); spacing: 6
-            readonly property bool any: g.v.attention.length > 0
+            readonly property bool any: g.reading.status === "LOCAL" && g.v.attention.length > 0
             Rectangle { visible: asks.any; y: 2; width: 5; height: 5; rotation: 45; color: T.alert }
             Txt {
-                text: asks.any ? g.v.attention.map(function (a) { return a.text.toUpperCase(); }).join("  //  ") : "NOTHING NEEDS YOU"
+                text: g.reading.status !== "LOCAL" ? "READINGS " + g.reading.status : asks.any ? g.v.attention.map(function (a) { return a.text.toUpperCase(); }).join("  //  ") : "NO REPORTED ALERTS"
                 font.pixelSize: asks.any ? 8 : 7; font.letterSpacing: 1.6
                 color: asks.any ? T.alert : T.steel.azure
             }
@@ -314,7 +321,8 @@ Item {
             Txt { x: 1; y: 44; width: 260; elide: Text.ElideRight; font.letterSpacing: 0.4; text: g.v.identity.host + "  //  " + g.v.identity.os.toUpperCase() + "  //  KERNEL " + g.v.identity.kernel; font.pixelSize: 9; color: T.steel.sky }
 
             // PROCESSOR: a spoke for each core, the load on each now and over the last minutes.
-            Title { id: cpuTitle; x: 4; y: 66 * g.f; text: "PROCESSOR"; figure: g.v.processor.text }
+            Num { x: 154; y: 23; text: g.reading.status === "LOCAL" ? g.reading.utc : g.reading.status; color: T.ice }
+            Title { id: cpuTitle; x: 4; y: 66 * g.f; text: "PROCESSOR"; figure: g.reading.rows[0][1] }
             Item {
                 id: radar
                 x: 0; y: cpuTitle.y + 26 + (g.f - 1) * 70; width: 150; height: 150
@@ -370,12 +378,13 @@ Item {
             }
 
             // MEMORY AND STORAGE: what is held of what there is.
-            Title { id: memTitle; x: 4; y: 262 * g.f; text: "MEMORY AND STORAGE"; figure: Math.round(g.v.memory.pct) + "%"; tone: T.views.browser.sky }
+            Title { id: memTitle; x: 4; y: 262 * g.f; text: "MEMORY AND STORAGE"; figure: g.reading.rows[1][1]; tone: T.views.browser.sky }
             Column {
                 x: 4; y: memTitle.y + 32; spacing: 7 + (g.f - 1) * 22
                 Repeater {
                     model: {
-                        var rows = [{ icon: "memory", name: "MEMORY", share: g.v.memory.pct, text: g.v.memory.text, tone: g.v.memory.pct >= 92 ? T.alert : T.views.browser.sky }];
+                        var ok = g.reading.valid.memory;
+                        var rows = [{ icon: "memory", name: "MEMORY", share: ok ? g.v.memory.pct : 0, text: ok ? g.v.memory.text : "—", tone: ok && g.v.memory.pct >= 92 ? T.alert : T.views.browser.sky }];
                         if (g.v.swap) rows.push({ icon: "memory", name: "SWAP", share: g.v.swap.pct, text: g.v.swap.text, tone: T.views.browser.azure });
                         var st = g.v.storage;
                         for (var i = 0; i < st.length && rows.length < 6; i++) {
@@ -402,9 +411,9 @@ Item {
             Row {
                 x: 4; y: netTitle.y + 28; spacing: 8
                 Txt { text: "IN"; color: T.sky }
-                Num { width: 88; text: g.v.network.down; font.pixelSize: 12 }
+                Num { width: 88; text: g.reading.valid.network ? g.v.network.down : "—"; font.pixelSize: 12 }
                 Txt { text: "OUT"; color: T.views.page.sky }
-                Num { width: 88; text: g.v.network.up; font.pixelSize: 12 }
+                Num { width: 88; text: g.reading.valid.network ? g.v.network.up : "—"; font.pixelSize: 12 }
             }
             Item {
                 id: flow
@@ -452,7 +461,7 @@ Item {
                     PathSvg { path: "M112,16 L262,16 L262,38 L124,38 Z" }
                 }
             }
-            Txt { x: 124; y: 20; width: 130; horizontalAlignment: Text.AlignRight; text: "UP " + g.v.identity.uptime; font.pixelSize: 11; font.letterSpacing: 1.8; color: T.white }
+            Txt { x: 124; y: 20; width: 130; horizontalAlignment: Text.AlignRight; text: g.reading.valid.uptime ? "UP " + g.v.identity.uptime : "UP —"; font.pixelSize: 11; font.letterSpacing: 1.8; color: T.white }
             Txt {
                 x: 0; y: 44; width: 261; horizontalAlignment: Text.AlignRight; font.pixelSize: 9; font.letterSpacing: 0.4; elide: Text.ElideRight; color: T.steel.sky
                 text: g.v.identity.generation + "  //  FIREWALL " + (g.v.identity.firewall === "active" ? "ON" : "OFF") + "  //  " + g.v.identity.user.toUpperCase()
@@ -590,7 +599,14 @@ Item {
     // answer is worked out here from where each thing is drawn: the pointer is on it when it is
     // inside the four corners it is drawn between.
     property string hot: ""  // "app:<id>" or "action:<id>"
-    onLiveChanged: if (!live) hot = ""
+    onLiveChanged: {
+        now = Date.now() / 1000;
+        if (!live) {
+            hot = "";
+            // A new collector starts a new pair, even after a short cover.
+            state = Object.assign({}, state, { last: null });
+        }
+    }
     function inside(item, x, y) {
         var c = [item.mapToItem(g, 0, 0), item.mapToItem(g, item.width, 0), item.mapToItem(g, item.width, item.height), item.mapToItem(g, 0, item.height)];
         var sign = 0;

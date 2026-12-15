@@ -142,7 +142,8 @@ ShellRoot {
                 minute: root.minute, level: root.world.level, condition: root.world.condition,
                 artemis: root.world.artemis.state, waiting: root.world.waitingOnYou,
                 startOpen: root.startOpen, cardPinned: root.cardPinned,
-                sys: { open: header.sysOpen, rows: header.sysRows.map(function (r) { return r[0] + " " + r[1]; }) },
+                sys: { open: header.sysOpen, status: header.reading.status, utc: header.reading.utc,
+                       rows: header.sysRows.map(function (r) { return r[0] + " " + r[1]; }) },
                 clock: { shown: header.clockHere ? "local" : "utc", text: header.clockText, zone: root.zoneName },
                 glass: glass.report(),
                 rail: Object.assign(rail.report(), {
@@ -195,6 +196,7 @@ ShellRoot {
             active: root.active
             world: root.world
             localClock: World.clockAt(root.minute, root.zoneOffset)
+            reading: glass.reading
             zoneName: root.zoneName
             startOpen: root.startOpen
             onToggleStart: root.startOpen = !root.startOpen
@@ -208,8 +210,8 @@ ShellRoot {
         WlrLayershell.layer: WlrLayer.Top
         anchors { top: true; right: true }
         margins { right: 14 + header.sysGap; top: 2 }
-        implicitWidth: 246
-        implicitHeight: 92
+        implicitWidth: 340
+        implicitHeight: 116
         exclusionMode: ExclusionMode.Normal
         color: "transparent"
         Item {
@@ -219,6 +221,10 @@ ShellRoot {
             Column {
                 x: 16; y: 15
                 spacing: 8
+                Text {
+                    text: "THIS MACHINE  /  " + header.reading.status + "  " + header.reading.utc
+                    font.family: T.mono; font.pixelSize: 11; color: T.ice
+                }
                 Repeater {
                     model: 3
                     Row {
@@ -235,7 +241,8 @@ ShellRoot {
                         }
                         Text {
                             text: line.r[1]
-                            width: 100
+                            width: 190
+                            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9
                             anchors.verticalCenter: parent.verticalCenter
                             renderType: Text.NativeRendering
                             font.family: T.mono; font.pixelSize: 12; font.weight: 500
@@ -245,7 +252,7 @@ ShellRoot {
                             width: 64; height: 3
                             anchors.verticalCenter: parent.verticalCenter
                             Rectangle { anchors.fill: parent; color: T.a(T.azure, 0.3) }
-                            Rectangle { width: Math.max(1, Math.round(parent.width * line.r[2])); height: 3; color: T.mist }
+                            Rectangle { visible: line.r[2] !== null; width: Math.max(1, Math.round(parent.width * line.r[2])); height: 3; color: T.mist }
                         }
                     }
                 }

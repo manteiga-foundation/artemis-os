@@ -387,7 +387,24 @@ class Header(unittest.TestCase):
         self.hold(DEVELOPING)
         state = json.loads(shell("read"))
         self.assertFalse(state["sys"]["open"])
-        self.assertRegex(" | ".join(state["sys"]["rows"]), r"^CPU \d+% \| RAM \d+% \| NET \u2193\d+ \u2191\d+ Mb/s$")
+        # The original gate assumed fixed, simulated integer Mb/s. Check the same
+        # three rows against the local source, including a covered workspace.
+        if state["glass"]["live"]:
+            for _ in range(12):
+                if all('—' not in row for row in state['sys']['rows']):
+                    break
+                time.sleep(0.5)
+                state = json.loads(shell('read'))
+            self.assertEqual(state['sys']['status'], 'LOCAL')
+            self.assertRegex(state['sys']['utc'], r'^\d\d:\d\d:\d\d UTC$')
+            cpu, ram, net = state['sys']['rows']
+            self.assertEqual(cpu, 'CPU %d%%' % state['glass']['processor'])
+            self.assertRegex(ram, r'^RAM \d+%$')
+            rate = r'\d+(?:\.\d+)? [KMG]?b/s'
+            self.assertRegex(net, '^NET ↓' + rate + ' ↑' + rate + '$')
+        else:
+            self.assertEqual(state['sys']['status'], 'PAUSED')
+            self.assertEqual(state['sys']['rows'], ['CPU —', 'RAM —', 'NET —'])
         self.assertNotIn("namespace: artemis-sys,", layers())
         gold = Strip().count(GOLD, tol=12)  # Artemis waiting, the detections on the pulse
         _, right = zone_x(zones(), "system")
