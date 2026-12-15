@@ -4,7 +4,7 @@ Artemis OS is an experimental NixOS desktop for cyber defense. Press **Super + G
 
 [![Stage: preview](https://img.shields.io/badge/stage-preview-294a95?style=flat-square&labelColor=182440)](docs/status.md) [![Base: NixOS](https://img.shields.io/badge/base-NixOS-1034a6?style=flat-square&labelColor=182440)](nixos/desktop.nix) [![Desktop: Hyprland](https://img.shields.io/badge/desktop-Hyprland-005d50?style=flat-square&labelColor=182440)](home/hypr/) [![Shell: Quickshell](https://img.shields.io/badge/shell-Quickshell-4e4690?style=flat-square&labelColor=182440)](shell/)
 
-[![A rotating hologram follows a simulated question about memory, then reveals the full desktop.](docs/readme/artemis.gif)](https://github.com/user-attachments/assets/e670b1f5-c81a-4d48-92f2-6d6175fb9e99)
+![A rotating hologram follows a simulated question about memory, then reveals the full desktop.](docs/readme/artemis.gif)
 
 *The Glass in motion · 14 seconds. Simulated dialogue, live memory reading.* [Download MP4](docs/readme/artemis.mp4)
 
