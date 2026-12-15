@@ -1,0 +1,20 @@
+"""Offline consistency checks. These do not prove a package runs on the guest."""
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class DesktopApps(unittest.TestCase):
+    def test_files_and_terminal_have_distinct_declared_launchers(self):
+        lua = (ROOT / 'home/hypr/hyprland.lua').read_text()
+        programs = dict(re.findall(r'^local (\w+)\s*=\s*"([^"]+)"', lua, re.M))
+        self.assertNotEqual(programs['fileManager'], programs['terminal'])
+        packages = (ROOT / 'nixos/desktop.nix').read_text().split('environment.systemPackages = with pkgs; [')[1].split('];')[0]
+        names = re.sub(r'#.*', '', packages).split()
+        for key, variable, program in [('E', 'fileManager', 'nautilus'), ('Q', 'terminal', 'kitty')]:
+            self.assertEqual(programs[variable], program)
+            self.assertIn(program, names)
+            self.assertIn(f'hl.bind(mainMod .. " + {key}", hl.dsp.exec_cmd({variable}))', lua)
+        self.assertIn('gnome-text-editor', names)

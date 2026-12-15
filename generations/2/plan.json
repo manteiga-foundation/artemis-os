@@ -247,16 +247,27 @@
     {
       "id": "files",
       "goal": "Open local documents from Super+E.",
-      "evidence": [],
-      "changes": [],
+      "evidence": [
+        "release.md"
+      ],
+      "changes": [
+        {
+          "kind": "added",
+          "summary": "The desktop package set includes GNOME Files."
+        },
+        {
+          "kind": "changed",
+          "summary": "Super+E now opens Files instead of a duplicate terminal. Super+Q keeps Kitty."
+        }
+      ],
       "finding": "hyprland.lua uses the terminal for both Q and E.",
       "action": "Compare a local graphical file browser with terminal navigation before changing desktop.nix and E; keep Q.",
       "acceptance": "Open, edit and reopen an offline fixture, compare closure size and permissions.",
       "depends": [
         "discovery"
       ],
-      "status": "active",
-      "next": ""
+      "status": "blocked",
+      "next": "On guest compare closure size and offline note reopening in Files and Text Editor with the Kitty/Vim baseline."
     },
     {
       "id": "delivery",

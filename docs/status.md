@@ -22,6 +22,8 @@ Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual ma
 
 ## Candidate work
 
+The [candidate package selection](../generations/2/release.md) pairs Files on Super+E with Text Editor. Super+Q remains the terminal. The package and shortcut declarations agree; actual guest launches are outstanding.
+
 Numbered pins work by keyboard in Local Apps. The [restore check](../generations/2/recovery.md) covers only the local pin file. The disposable guest is still required for full recovery.
 
 Compare the [three editor lookups](../generations/2/design.md). These are interactive Qt studies on a still backdrop, not a new desktop gallery. The local shelf contracts as results narrow.

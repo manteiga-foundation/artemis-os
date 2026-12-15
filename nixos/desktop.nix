@@ -28,6 +28,7 @@
     kitty            # Hyprland's default terminal
     foot             # lighter terminal, no GL needed
     gnome-text-editor # local notes and handover documents; no account required
+    nautilus         # Files, the local document browser on Super+E
     quickshell       # the Artemis shell (shell/): the Glass, header, Start, command card
     qt6.qtquick3d    # the Glass's hologram (shell/Core.qml); start-shell.sh adds its QML modules
     hyprlandPlugins.hyprbars  # a title bar on every window (home/hypr/artemis.lua loads and styles it)

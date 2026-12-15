@@ -33,6 +33,8 @@ In the candidate, **SIM** marks the sample watch, including its clock. **SYS** u
 
 A thin white edge marks the active window. Hover over a window in the rail to preview it without switching tasks.
 
+The candidate assigns **Super + E** to Files and keeps **Super + Q** for Kitty. Both shortcuts previously opened Kitty.
+
 ![A terminal floats over the process monitor, with both windows visible on the workspace rail.](docs/readme/windows.png)
 
 **03 &nbsp; Start**
