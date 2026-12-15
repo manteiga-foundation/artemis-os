@@ -7,6 +7,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DesktopApps(unittest.TestCase):
+    def test_desktop_dependencies_outside_gnome(self):
+        source = (ROOT / 'nixos/desktop.nix').read_text()
+        self.assertIn('services.gnome.evolution-data-server.enable = true;', source)
+        lua = (ROOT / 'home/hypr/hyprland.lua').read_text()
+        for command in ('playerctl', 'brightnessctl'):
+            self.assertIn('exec_cmd("' + command + ' ', lua)
+            self.assertIn(command, re.sub(r'#.*', '', source).split())
+
     def test_local_workbench_is_part_of_the_desktop(self):
         source = (ROOT / 'nixos/desktop.nix').read_text()
         packages = re.sub(r'#.*', '', source).split()

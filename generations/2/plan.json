@@ -20,6 +20,16 @@
       "next": ""
     },
     {
+      "id": "desktop-dependencies",
+      "goal": "Make Calendar and media shortcuts functional outside a GNOME session.",
+      "status": "active",
+      "finding": "The repeated compositor test dispatched Calendar but no window appeared. Its data service is absent from the system bus activation directories. The existing Lua bindings also refer to missing brightnessctl and playerctl binaries.",
+      "action": "Check pinned desktop dependencies in nixos/desktop.nix. Exercise Calendar from an empty offline home and test shortcut binary availability without changing real hardware settings.",
+      "acceptance": "All 25 grouped programs map expected windows in one fresh session. Media command providers run in the closure and the local calendar backend activates.",
+      "depends": ["menu-links"],
+      "evidence": [], "changes": [], "next": ""
+    },
+    {
       "id": "boot-smoke",
       "goal": "Verify an isolated ARM Linux boot without access to the builder's home or network.",
       "status": "active",

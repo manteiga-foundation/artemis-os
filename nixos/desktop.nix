@@ -7,6 +7,9 @@
   programs.hyprland.enable = true;
   hardware.graphics.enable = true;
 
+  # Calendar needs the local source registry and calendar factory on D-Bus.
+  services.gnome.evolution-data-server.enable = true;
+
   # Login: greetd with a text greeter that starts Hyprland (a custom greeter comes later)
   services.greetd = {
     enable = true;
@@ -43,6 +46,7 @@
     vscodium gitg podman pods qemu virt-manager
     (python3.withPackages (ps: [ ps.jupyterlab ps.ipykernel ]))
     nwg-look wdisplays networkmanagerapplet pavucontrol
+    brightnessctl playerctl # XF86 keys in home/hypr/hyprland.lua
     seahorse gnome-logs btop adwaita-icon-theme
     quickshell       # the Artemis shell (shell/): the Glass, header, Start, command card
     qt6.qtquick3d    # the Glass's hologram (shell/Core.qml); start-shell.sh adds its QML modules

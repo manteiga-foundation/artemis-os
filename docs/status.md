@@ -26,9 +26,9 @@ Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual ma
 
 The current ARM guest is authorized as a builder. The [lab record](../generations/2/apps.md) distinguishes its existing profile from the separate candidate closure. The base Nix policy and bundle now build; no running system was switched.
 
-[Verification](../generations/2/verification.md) covers the source export and offline checks, not a boot. [Resume](../generations/2/handoff.md) with an approved disposable ARM64 NixOS guest.
+[Verification](../generations/2/verification.md) separates the ARM system build, direct kernel boot and private Wayland launcher checks. [Resume](../generations/2/handoff.md) on this branch. The current builder's desktop is not a test target.
 
-The [candidate package selection](../generations/2/release.md) pairs Files on Super+E with Text Editor. Super+Q remains the terminal. The package and shortcut declarations agree; actual guest launches are outstanding.
+The [candidate package selection](../generations/2/release.md) pairs Files on Super+E with Text Editor. Super+Q remains the terminal. Calendar now declares its local data service. The existing media and brightness shortcuts have command providers; hardware behavior still needs checking.
 
 Numbered pins work by keyboard in Local Apps. The [restore check](../generations/2/recovery.md) covers only the local pin file. The disposable guest is still required for full recovery.
 
@@ -36,7 +36,7 @@ Compare the [three editor lookups](../generations/2/design.md). These are intera
 
 [Local readings](../generations/2/watch.md) feed SYS and timestamp each simulated answer. The estate, proposals and shift clock remain simulated. Coverage pauses collection; stale readings do not start a turn.
 
-The [local launcher](../generations/2/launcher.md) separates desktop entries from the sample shift. `ARTEMIS_REDUCED_MOTION=1` at shell startup skips Start's unfolding and neon strike. Text Editor is declared, not verified installed. The rail prioritizes existing window labels over shortcuts.
+The [local launcher](../generations/2/launcher.md) separates desktop entries from the sample shift. `ARTEMIS_REDUCED_MOTION=1` at shell startup skips Start's unfolding and neon strike. The rail prioritizes existing window labels over shortcuts.
 
 ## Generation 1 experiments
 
