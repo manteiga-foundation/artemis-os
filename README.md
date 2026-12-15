@@ -41,7 +41,9 @@ The [candidate workbench](generations/2/apps.md) adds Firefox, Thunderbird, Cale
 
 **03 &nbsp; Start**
 
-**Generation 2 candidate:** Press **Super + A** for local applications, or use **Tab** in Start to switch between the sample shift and local apps. Search by name or desktop ID. Select with Up or Down, then press Enter to launch or Ctrl+P to pin or unpin. Up to four shortcuts appear in Start and, when space allows, beside Glass on the rail. Escape clears the search before closing. The sample catalogue never launches software. The gallery still shows Generation 1.
+**Generation 2 candidate:** Open **Office** or **System** to launch a local application directly. Missing entries say so. Defense, Offense and the suggested actions are still samples. The gallery below shows Generation 1.
+
+Press **Super + A**, choose **Software**, or select **All** on the Glass to browse every local app. Tab switches between Groups and Local Apps. Search by name or desktop ID, select with Up or Down, then press Enter to launch or Ctrl+P to pin or unpin. Up to four shortcuts appear in Start and, when space allows, beside Glass on the rail. Escape clears the search before closing.
 
 In Local Apps, use **Ctrl+1** through **Ctrl+4** to launch a pin directly. The shelf shrinks as search narrows and clears the query on dismissal. [Compare three approaches](generations/2/design.md). The original view below groups tools by task in a sample shift. The catalogue is not a list of installed tools.
 

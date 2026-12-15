@@ -91,5 +91,35 @@ with tempfile.TemporaryDirectory() as tmp:
     key(Qt.Key_Tab)
     key(Qt.Key_1, Qt.ControlModifier)
     assert scene.property('launched') == 'org.gnome.TextEditor', 'Ctrl+1 reopens the first shortcut'
+    def reopen():
+        scene.setProperty('launched', '')
+        menu.setProperty('open', True)
+        QTest.qWait(330)
+
+    def click(name):
+        point = QPoint(*map(int, menu.spot(name).split()))
+        QTest.mouseClick(view, Qt.LeftButton, Qt.NoModifier, point)
+        QTest.qWait(50)
+
+    reopen()
+    click('group:system')
+    click('tool:editor')
+    assert scene.property('launched') == 'org.gnome.TextEditor', 'grouped editor did not launch'
+    reopen()
+    click('recent:terminal')
+    assert scene.property('launched') == 'foot'
+    reopen()
+    for ch in 'editor':
+        key(ch)
+    key(Qt.Key_Return)
+    assert scene.property('launched') == 'org.gnome.TextEditor'
+    reopen()
+    click('group:office')
+    click('tool:mail')
+    assert menu.property('open') and not scene.property('launched')
+    assert 'not installed' in menu.property('hint').lower()
+    click('group:system')
+    click('tool:software')
+    assert menu.property('local') and not menu.property('query')
     view.close()
     print('OK: local search, pin, dispatch, restart, rail click, no match, Escape and unpin')

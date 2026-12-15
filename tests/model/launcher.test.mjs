@@ -8,6 +8,27 @@ const term = { id: 'term', name: 'Terminal', runInTerminal: true, command: ['ter
 const entries = [viewer, editor, term, editor, { id: 'missing', name: 'Not installed', command: [] },
   { id: 'private', name: 'Helper', command: ['helper'], noDisplay: true }];
 
+test('the grouped menu resolves desktop IDs, never labels, fuzzy names or raw commands', () => {
+  expect(Start.destination).toBeFunction();
+  const registry = ['writer', 'calc', 'impress', 'kitty', 'org.gnome.Nautilus', 'firefox', 'codium', 'artemis-meetings'].map(id => ({ id }));
+  for (const [id, desktop] of Object.entries({ documents: 'writer', sheets: 'calc', slides: 'impress',
+    terminal: 'kitty', files: 'org.gnome.Nautilus', browser: 'firefox', editor: 'codium', meetings: 'artemis-meetings' })) {
+    expect(Start.destination(id, registry)).toEqual({ kind: 'app', id: desktop });
+    expect(Start.destination(id, [{ id: desktop + '-other', name: desktop }])).toEqual({ kind: 'missing' });
+  }
+  expect(Start.destination('editor', [editor])).toEqual({ kind: 'app', id: editor.id });
+  expect(Start.destination('software', [])).toEqual({ kind: 'shelf' });
+  for (const id of ['cases', 'containment', 'shutdown', 'toString', '__proto__', 'unknown']) {
+    expect(Start.destination(id, [{ id }])).toEqual({ kind: 'sample' });
+  }
+  for (const g of Start.GROUPS) {
+    for (const tool of g.sections.flatMap(s => s.tools)) {
+      const expected = ['office', 'system'].includes(g.id) ? tool.id === 'software' ? 'shelf' : 'missing' : 'sample';
+      expect(Start.destination(tool.id, []).kind).toBe(expected);
+    }
+  }
+});
+
 test('local search keeps distinct desktop IDs, not hidden, commandless or demo entries', () => {
   expect(Start.localApps).toBeFunction();
   const apps = Start.localApps(entries);

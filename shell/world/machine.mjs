@@ -351,6 +351,16 @@ export function apps(entries) {
   return [...best.values()].sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())).map((e) => ({ id: e.id, name: e.name, icon: e.icon, terminal: !!e.runInTerminal }));
 }
 
+// The wing has two rows of four. A large registry must not displace the
+// terminal or imply a hit target for every desktop entry in Local Apps.
+export function shortcuts(all) {
+  const first = ['kitty', 'org.gnome.Nautilus', 'firefox', 'org.gnome.TextEditor',
+    'thunderbird', 'writer', 'org.gnome.Calculator', 'btop'];
+  const preferred = first.map(id => all.find(a => a.id === id)).filter(Boolean);
+  return preferred.concat(all.filter(a => !first.includes(a.id))).slice(0, 8)
+    .map(a => a.id === 'writer' ? Object.assign({}, a, { name: 'Writer' }) : a);
+}
+
 /**
  * What the operator can do to this machine from the Glass. Each is a command of the machine
  * itself, run as the operator; the ones that end the session are pressed twice.
@@ -407,7 +417,8 @@ export function view(state) {
   // What needs the operator. A healthy machine asks for nothing.
   const attention = [];
   for (const unit of state.failed) attention.push({ id: `failed:${unit}`, text: `${unit} failed` });
-  if (id.firewall !== undefined && id.firewall !== 'active') attention.push({ id: 'firewall', text: 'The firewall is off' });
+  const firewallLabel = id.firewall === 'active' ? 'ON' : id.firewall === 'inactive' ? 'OFF' : 'UNKNOWN';
+  if (firewallLabel === 'OFF') attention.push({ id: 'firewall', text: 'The firewall is off' });
   for (const d of storage) if (d.kind === 'disk' && d.pct >= 90) attention.push({ id: `full:${d.mount}`, text: `${d.mount} is ${Math.round(d.pct)}% full` });
   if (memory.pct >= 92) attention.push({ id: 'memory', text: 'Memory is nearly full' });
 
@@ -448,7 +459,7 @@ export function view(state) {
   const generation = /(\d+)/.exec(id.generation || '');
   return {
     ready,
-    identity: { host: (id.host || '').toUpperCase(), os: (id.os || '').replace(/\s*\(.*\)$/, ''), kernel: id.kernel || '', generation: generation ? `NIXOS GEN ${generation[1]}` : '', firewall: id.firewall || '', user: id.user || '', uptime: span(state.uptime) },
+    identity: { host: (id.host || '').toUpperCase(), os: (id.os || '').replace(/\s*\(.*\)$/, ''), kernel: id.kernel || '', generation: generation ? `NIXOS GEN ${generation[1]}` : '', firewall: id.firewall || '', firewallLabel, user: id.user || '', uptime: span(state.uptime) },
     processor: { cores: state.cores, total: state.total, text: `${Math.round(state.total)}%`, load: state.load.map((v) => v.toFixed(2)).join('  '), history: state.history.total, coreHistory: state.history.cores },
     memory,
     swap,

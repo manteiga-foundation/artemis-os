@@ -30,7 +30,7 @@ Item {
     property string stamp: exchange.turn ? exchange.turn.utc : ""
     property string cpu: header.sysRows[0][1]
     function layout() { return header.zones() }
-    Header { id: header; objectName: "strip"; width: parent.width - 28; active: true; world: H.headerAt(621); reading: watchScene.observation }
+    Header { id: header; objectName: "strip"; width: parent ? parent.width - 28 : 0; active: true; world: H.headerAt(621); reading: watchScene.observation }
     Exchange { id: exchange; visible: parent.showing; k: 1; width: 632; height: 472
         machine: M.view(parent.state); reading: parent.observation; running: false }
 }''', QUrl.fromLocalFile(str(root / 'shell/WatchTest.qml')))

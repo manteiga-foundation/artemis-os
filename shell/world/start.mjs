@@ -85,14 +85,14 @@ export const GROUPS = [
     sections: [
       { name: 'COMMUNICATE', tools: [
         t('mail', 'MAIL', 'Thunderbird', 'Messages in and out'),
-        t('calendar', 'CALENDAR', 'Thunderbird', 'The days ahead'),
+        t('calendar', 'CALENDAR', 'GNOME Calendar', 'The days ahead'),
         t('messages', 'MESSAGES', 'Element', "The team's rooms"),
-        t('meetings', 'MEETINGS', 'Jitsi', 'Calls with sound and picture'),
+        t('meetings', 'MEETINGS', 'Jitsi Web', 'Open meet.jit.si in Firefox; requires a network connection'),
       ] },
       { name: 'WRITE', tools: [
-        t('documents', 'DOCUMENTS', 'LibreOffice', 'Letters, reports and other text'),
-        t('sheets', 'SHEETS', 'LibreOffice', 'Tables and figures'),
-        t('slides', 'SLIDES', 'LibreOffice', 'Presentations'),
+        t('documents', 'DOCUMENTS', 'Writer', 'LibreOffice letters, reports and other text'),
+        t('sheets', 'SHEETS', 'Calc', 'LibreOffice tables and figures'),
+        t('slides', 'SLIDES', 'Impress', 'LibreOffice presentations'),
         t('notes', 'NOTES', 'Joplin', 'Notes that link to one another'),
         t('reader', 'READER', 'Papers', 'Read and sign PDF documents'),
       ] },
@@ -112,18 +112,18 @@ export const GROUPS = [
         t('terminal', 'TERMINAL', 'kitty', 'A command line'),
         t('editor', 'EDITOR', 'VSCodium', 'Code and configuration'),
         t('notebooks', 'NOTEBOOKS', 'Jupyter', 'Queries and analysis kept with their results'),
-        t('containers', 'CONTAINERS', 'Podman', 'Services in boxes'),
-        t('machines', 'MACHINES', 'QEMU', 'Virtual machines for labs and detonation'),
-        t('source', 'SOURCE', 'Git', 'Repositories and their history'),
+        t('containers', 'CONTAINERS', 'Pods', 'Connect to a configured Podman service'),
+        t('machines', 'MACHINES', 'Virt Manager', 'Manage QEMU machines on a configured libvirt connection'),
+        t('source', 'SOURCE', 'gitg', 'Git repositories and their history'),
       ] },
       { name: 'MACHINE', tools: [
-        t('settings', 'SETTINGS', 'Artemis', 'How this desktop looks and behaves'),
+        t('settings', 'SETTINGS', 'nwg-look', 'Application appearance, fonts and cursors'),
         t('connections', 'CONNECTIONS', 'NetworkManager', 'Wired, wireless and private networks'),
-        t('displays', 'DISPLAYS', 'Hyprland', 'Screens, their size and arrangement'),
-        t('sound', 'SOUND', 'PipeWire', 'Outputs, inputs and levels'),
-        t('software', 'SOFTWARE', 'Nix', 'What is installed, and its generations'),
-        t('accounts', 'ACCOUNTS', 'Keys', 'Operators, their keys and what they may do'),
-        t('logs', 'LOGS', 'journal', 'What this machine has recorded about itself'),
+        t('displays', 'DISPLAYS', 'wdisplays', 'Screens, their size and arrangement'),
+        t('sound', 'SOUND', 'pavucontrol', 'PipeWire outputs, inputs and levels'),
+        t('software', 'SOFTWARE', 'Local Apps', 'Browse applications and manage pins'),
+        t('accounts', 'KEYS', 'Seahorse', 'Local keys and keyrings'),
+        t('logs', 'LOGS', 'GNOME Logs', 'Browse the local journal'),
         t('monitor', 'MONITOR', 'btop', 'Processor, memory, disks and network, live'),
       ] },
     ],
@@ -147,7 +147,31 @@ export function byId(id) {
   return BY_ID[id] || null;
 }
 
-// The tools opened last, and the ones open now (emulated: nothing is launched yet).
+// Only explicit desktop IDs can cross from a group to the local registry. A
+// missing application must not fall through to a same-named sample or command.
+const destinations = new Map([
+  ['mail', ['thunderbird']], ['calendar', ['org.gnome.Calendar']], ['messages', ['element-desktop']],
+  ['meetings', ['artemis-meetings']], ['documents', ['writer', 'libreoffice-writer']],
+  ['sheets', ['calc', 'libreoffice-calc']], ['slides', ['impress', 'libreoffice-impress']],
+  ['notes', ['appimagekit-joplin', 'joplin-desktop']], ['reader', ['org.gnome.Papers']],
+  ['browser', ['firefox']], ['files', ['org.gnome.Nautilus']], ['vault', ['org.keepassxc.KeePassXC']],
+  ['terminal', ['kitty', 'foot']], ['editor', ['codium', 'org.gnome.TextEditor']],
+  ['notebooks', ['jupyterlab']], ['containers', ['com.github.marhkb.Pods']],
+  ['machines', ['virt-manager']], ['source', ['org.gnome.gitg']], ['settings', ['nwg-look']],
+  ['connections', ['nm-connection-editor']], ['displays', ['network.cycles.wdisplays']],
+  ['sound', ['org.pulseaudio.pavucontrol']], ['accounts', ['org.gnome.seahorse.Application']],
+  ['logs', ['org.gnome.Logs']], ['monitor', ['btop']],
+]);
+
+export function destination(id, apps) {
+  if (id === 'software') return { kind: 'shelf' };
+  const choices = destinations.get(id);
+  if (!choices) return { kind: 'sample' };
+  const match = choices.find(key => apps.some(a => a.id === key));
+  return match ? { kind: 'app', id: match } : { kind: 'missing' };
+}
+
+// Recent and running marks are part of the sample watch, not usage history.
 export const RECENT = ['terminal', 'cases', 'packets', 'mail'];
 const RUNNING = ['terminal', 'signals', 'cases', 'mail'];
 

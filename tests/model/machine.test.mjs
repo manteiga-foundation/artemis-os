@@ -189,6 +189,14 @@ describe('what the Glass draws', () => {
   test('a healthy machine asks for nothing', () => {
     expect(v.attention).toEqual([]);
   });
+  test('unavailable service status does not assert that the firewall is off', () => {
+    for (const status of ['', 'unknown', 'activating']) {
+      const local = view(run([SNAPS[0].replace('firewall active', 'firewall ' + status)]));
+      expect(local.attention.some(a => a.id === 'firewall')).toBe(false);
+      expect(local.identity.firewallLabel).toBe('UNKNOWN');
+    }
+    expect(v.identity.firewallLabel).toBe('ON');
+  });
   test('what needs the operator: a failed unit, the firewall off, a disk nearly full', () => {
     const bad = SNAPS.slice();
     bad[0] = withSection(bad[0], 'failed', 'nginx.service loaded failed failed Web server');
@@ -300,6 +308,20 @@ describe('applications and actions', () => {
       { id: 'htop', name: 'Htop', icon: 'htop', terminal: true },
       { id: 'kitty', name: 'kitty', icon: 'kitty', terminal: false },
     ]);
+  });
+  test('the Glass reports only visible shortcuts and keeps the terminal reachable in a large registry', () => {
+    expect(Machine.shortcuts).toBeFunction();
+    const many = Array.from({ length: 15 }, (_, i) => ({ id: 'a' + i, name: 'A' + i, icon: 'a' + i }));
+    const all = apps(many.concat(found));
+    const shown = Machine.shortcuts(all);
+    expect(shown).toHaveLength(8);
+    expect(shown[0].id).toBe('kitty');
+    expect(new Set(shown.map(a => a.id)).size).toBe(8);
+    expect(Machine.shortcuts([])).toEqual([]);
+    expect(all[0].id).not.toBe('kitty');
+    const office = { id: 'writer', name: 'LibreOffice Writer' };
+    expect(Machine.shortcuts([office])[0].name).toBe('Writer');
+    expect(office.name).toBe('LibreOffice Writer');
   });
   test('every action is a command of the machine itself; the ones that end the session ask twice', () => {
     expect(new Set(ACTIONS.map((a) => a.id)).size).toBe(ACTIONS.length);

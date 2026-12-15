@@ -5,14 +5,31 @@
     {
       "id": "menu-links",
       "goal": "Open working local applications directly from the grouped menu.",
-      "status": "active",
+      "status": "done",
       "finding": "Start.pick dismisses every group, search and recent row even when a desktop entry is present. The operator authorized the current VM for Generation 2.",
       "action": "Snapshot the current VM and use it as a builder with a separate candidate environment. Resolve Office and System selections against installed desktop IDs. Label missing or simulated actions, never run a sample command. Do not replace the live shell or switch the system profile.",
       "acceptance": "Verify the declared app closure on ARM Linux, exercise grouped rows, search and recent entries, confirm actual app windows in an isolated session and distinguish uninstalled, unsupported and sample items.",
       "depends": [],
+      "evidence": ["apps.md", "windows.json"],
+      "changes": [
+        {"kind":"added", "summary":"Office and System open registered applications directly. Software and the Glass All control open Local Apps."},
+        {"kind":"added", "summary":"The ARM profile adds an office suite, mail, calendar, messaging, web meetings, notes, document and development tools and system clients."},
+        {"kind":"fixed", "summary":"The Glass keeps the terminal visible in large registries and reports only reachable shortcut coordinates."},
+        {"kind":"fixed", "summary":"Missing firewall service status no longer appears as a confirmed outage."}
+      ],
+      "next": ""
+    },
+    {
+      "id": "boot-smoke",
+      "goal": "Verify an isolated ARM Linux boot without access to the builder's home or network.",
+      "status": "active",
+      "finding": "The existing ARM VM lacks /dev/kvm. Its QEMU offers TCG and the pinned NixOS VM module can make a private store image.",
+      "action": "Add a separate lab-only direct kernel boot check under generations/2. Do not add an account or change the target system.",
+      "acceptance": "Observe an independent kernel and init, verify the workbench, shell and greeter service inside the new guest and shut it down. Not an installer or graphical login check.",
+      "depends": ["menu-links"],
       "evidence": [],
       "changes": [],
-      "next": "Build the full candidate path and test grouped launcher dispatch under isolated Wayland."
+      "next": "Check QEMU settings and boot the guest with its own store image."
     },
     {
       "id": "baseline",

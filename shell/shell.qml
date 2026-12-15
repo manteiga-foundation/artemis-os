@@ -3,8 +3,7 @@
 // the header (top), the Start panel it opens, the rail of windows (bottom) with the picture of a
 // window it shows when pointed at, the command card (bottom right, autohide). The
 // Glass shows this machine, read from the machine itself (world/machine.mjs); the header and
-// Start still read the emulated world (world/*.mjs) at one minute of its scenario, which the
-// clock here moves.
+// Start combine a sample shift with local SYS and registered Office/System entries.
 // It runs as the Quickshell config "artemis" (home/hypr/start-shell.sh; scripts/shell.sh from the
 // Mac) and is driven while it runs through the functions of the IpcHandler below:
 //   quickshell ipc -c artemis call artemis moment developing
@@ -43,7 +42,7 @@ ShellRoot {
     }
 
     readonly property var startWorld: StartWorld.startAt(minute)
-    readonly property var localApps: StartWorld.localApps(DesktopEntries.applications.values)
+    readonly property var localApps: glass.launcher.apps
     PinStore { id: shortcuts; apps: root.localApps }
 
     // The machine's own zone: minutes east of UTC and its short name (the clock turns to it).
@@ -106,6 +105,7 @@ ShellRoot {
 
     // Start: `startOpen` is what was asked for; its surfaces stay mapped while the panel folds.
     property bool startOpen: false
+    function browseApps() { startOpen = true; startPanel.switchMode(true); }
     property bool startMapped: false
     onStartOpenChanged: if (startOpen) startMapped = true; else startFold.restart()
     Timer { id: startFold; interval: 200; onTriggered: if (!root.startOpen) root.startMapped = false }
@@ -118,7 +118,7 @@ ShellRoot {
         function width(px: int): void { root.headerWidth = px; }
         function zones(): string { return header.zones(); }
         function start(): bool { root.startOpen = !root.startOpen; return root.startOpen; }
-        function apps(): void { root.startOpen = true; startPanel.switchMode(true); }
+        function apps(): void { root.browseApps(); }
         function pin(on: bool): void { root.cardPinned = on; }
         function group(id: string): void { startPanel.show(id); }
         function still(on: bool): void { root.glassStill = on; }
@@ -178,6 +178,7 @@ ShellRoot {
             live: !root.glassCovered
             footroom: root.railRoom
             still: root.glassStill
+            onBrowseApps: root.browseApps()
         }
     }
 

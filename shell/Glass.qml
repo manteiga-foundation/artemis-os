@@ -14,7 +14,6 @@ import Quickshell
 import Quickshell.Io
 import "Theme.js" as T
 import "world/machine.mjs" as Machine
-import "world/start.mjs" as StartWorld
 import "world/dialogue.mjs" as Dialogue
 
 Item {
@@ -66,19 +65,12 @@ Item {
     }
 
     // The applications installed, and opening one.
-    readonly property var entries: DesktopEntries.applications.values
-    readonly property var apps: Machine.apps(entries.map(function (e) { return { id: e.id, name: e.name, icon: e.icon, noDisplay: e.noDisplay, runInTerminal: e.runInTerminal }; }))
-    property string opened: ""
-    function open(id) {
-        var e = StartWorld.entry(entries, id);
-        if (!e) return;
-        if (e.runInTerminal) {
-            var argv = ["kitty", "--title", e.name, "--"];
-            for (var a = 0; a < e.command.length; a++) argv.push(e.command[a]);
-            Quickshell.execDetached({ command: argv, workingDirectory: e.workingDirectory });
-        } else e.execute();
-        opened = id;
-    }
+    readonly property alias launcher: appLauncher
+    AppLauncher { id: appLauncher }
+    readonly property var apps: Machine.shortcuts(appLauncher.apps)
+    signal browseApps()
+    readonly property string opened: appLauncher.opened
+    function open(id) { appLauncher.open(id); }
 
     // Actions on the machine. One that ends the session is pressed twice: the first press arms
     // it, in gold, for a few seconds.
@@ -464,15 +456,20 @@ Item {
             Txt { x: 124; y: 20; width: 130; horizontalAlignment: Text.AlignRight; text: g.reading.valid.uptime ? "UP " + g.v.identity.uptime : "UP —"; font.pixelSize: 11; font.letterSpacing: 1.8; color: T.white }
             Txt {
                 x: 0; y: 44; width: 261; horizontalAlignment: Text.AlignRight; font.pixelSize: 9; font.letterSpacing: 0.4; elide: Text.ElideRight; color: T.steel.sky
-                text: g.v.identity.generation + "  //  FIREWALL " + (g.v.identity.firewall === "active" ? "ON" : "OFF") + "  //  " + g.v.identity.user.toUpperCase()
+                text: (g.v.identity.generation ? g.v.identity.generation + "  //  " : "") + "FIREWALL " + g.v.identity.firewallLabel + "  //  " + g.v.identity.user.toUpperCase()
             }
 
             // APPLICATIONS: what is installed, a press away.
-            Title { id: appsTitle; x: 6; y: 66 * g.f; text: "APPLICATIONS"; figure: String(g.apps.length) }
+            Title {
+                id: appsTitle; x: 6; y: 66 * g.f; text: "APPLICATIONS"
+                figure: "ALL  /  " + appLauncher.apps.length + "  ↗"
+                tone: g.hot === "allApps" ? T.neon : T.ice
+                Component.onCompleted: g.spots.allApps = appsTitle
+            }
             Grid {
                 x: 6; y: appsTitle.y + 30; columns: 4; columnSpacing: 4; rowSpacing: 7 + (g.f - 1) * 26
                 Repeater {
-                    model: g.apps.slice(0, 8)
+                    model: g.apps
                     Item {
                         id: app
                         required property var modelData
@@ -487,16 +484,18 @@ Item {
                         Image {
                             id: art
                             x: 16; y: 8; width: 28; height: 28
-                            source: "image://icon/" + app.modelData.icon
+                            source: app.modelData.icon ? "image://icon/" + app.modelData.icon : ""
                             sourceSize: Qt.size(96, 96)
                             visible: false
                         }
                         // In the glass's own light at rest; its true colours under the pointer.
                         MultiEffect {
                             anchors.fill: art; source: art
+                            visible: art.status === Image.Ready
                             colorization: app.lit ? 0 : 0.77; colorizationColor: T.frost
                             brightness: app.lit ? 0 : 0.16
                         }
+                        Icon { anchors.fill: art; visible: art.status !== Image.Ready; name: "software"; color: app.lit ? T.white : T.mist }
                         Txt { y: 45; width: 60; horizontalAlignment: Text.AlignHCenter; text: app.modelData.name.toUpperCase(); font.pixelSize: 9; font.letterSpacing: 0.3; elide: Text.ElideRight; color: app.lit ? T.white : T.mist }
 
                     }
@@ -632,6 +631,7 @@ Item {
         onTapped: (at) => {
             var key = g.under(at.position.x, at.position.y);
             if (key.indexOf("app:") === 0) g.open(key.slice(4));
+            else if (key === "allApps") g.browseApps();
             else if (key.indexOf("action:") === 0) g.act(key.slice(7));
             else if (key.indexOf("centre:") === 0) g.selectCentre(key.slice(7));
         }
