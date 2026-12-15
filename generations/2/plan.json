@@ -1,0 +1,225 @@
+{
+  "target": "Generation 2",
+  "base": "68c1547bd8b069462c886691c0e1766d8a16f948",
+  "tasks": [
+    {
+      "id": "baseline",
+      "goal": "Reconstruct this generation from code, previous release records, VM and tests. Separate live, scripted, broken and absent. Capture user journeys and costs before changing anything.",
+      "status": "blocked",
+      "finding": "docs/lab.md describes a reference profile, not installed state.",
+      "action": "Preserve base tests and log guest inventory, launches and costs in baseline.md.",
+      "acceptance": "Snapshot, profile, package list, two scales and covered/idle measurements before guest changes.",
+      "depends": [],
+      "evidence": [
+        "baseline.md"
+      ],
+      "changes": [],
+      "next": "Verify approved disposable ARM64 NixOS guest and isolated SSH alias; run base gates first."
+    },
+    {
+      "id": "os",
+      "goal": "Compare supported NixOS releases and nixpkgs revisions against the actual target. Pin the chosen source. Build and boot the update; preserve stateVersion, check kernel, graphics, login and plugin compatibility.",
+      "status": "blocked",
+      "finding": "candidate.nix uses builder defaults; 26.11 outlasts 26.05.",
+      "action": "Pin release input per baseline.md; integrate home and shell in portable profile separate from lab labels.",
+      "acceptance": "Fresh boot, stateVersion unchanged, graphics, greeter, kernel and hyprbars verified.",
+      "depends": [],
+      "evidence": [],
+      "changes": [],
+      "next": "Obtain isolated Linux Nix builder and boot target; verify the 26.11 archive."
+    },
+    {
+      "id": "updates",
+      "goal": "Diff the resolved package manifests, including apps, fonts, Qt, compositor, shell and dependencies. Test upgrades, configuration compatibility and user profile migration.",
+      "status": "pending",
+      "finding": "desktop.nix does not resolve Qt or compositor paths.",
+      "action": "Evaluate base.json and candidate.json and compare closure, fonts and profiles.",
+      "acceptance": "Account for every name, version and store-path delta and launch after upgrade.",
+      "depends": [
+        "baseline",
+        "os",
+        "new-apps",
+        "files"
+      ],
+      "evidence": [],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "new-apps",
+      "goal": "Find missing everyday and defensive workflows. Add suitable maintained applications declaratively; integrate real desktop entries, icons, search, launch, pinning, rail, removal and offline behavior. Never install a simulated menu wholesale.",
+      "status": "active",
+      "finding": "Start.pick only closes; Glass offers eight slots; desktop.nix lacks graphical editing.",
+      "action": "Declare Text Editor, add local Start mode, search, desktop ID dispatch, pins and rail shortcuts.",
+      "acceptance": "Search, launch offline by key and mouse, pin, restart, reopen, uninstall and reinstall; no stale or demo launch.",
+      "depends": [],
+      "evidence": [],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "defense",
+      "goal": "Improve the watch: local machine first, explicit scope, UTC freshness, gaps, hypotheses, evidence and handover. Distinguish demonstrations from measured data on every surface.",
+      "status": "pending",
+      "finding": "Header.sysRows shows simulated rates over real Glass readings.",
+      "action": "Mark scenarios; derive SYS from timestamped Glass data and mark gaps at handover.",
+      "acceptance": "First, fresh, paused, stale and resumed states distinguish unknown from zero and demo from evidence.",
+      "depends": [],
+      "evidence": [],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "ux",
+      "goal": "Improve Glass, header, Start, rail, windows, application themes, first boot and session flow. Compare visual candidates in context; preserve quiet focus and semantic colour.",
+      "status": "pending",
+      "finding": "docs/plan.md leaves themes and arrival open; start-shell.sh expects populated homes.",
+      "action": "Test dark defaults, first login, Glass confirmation, rail return and window focus.",
+      "acceptance": "Fresh and upgraded homes retain choices; exits cancel and focus returns.",
+      "depends": [
+        "os",
+        "new-apps"
+      ],
+      "evidence": [],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "aesthetic-evolution",
+      "goal": "Pursue beauty beyond usability fixes. Choose a familiar journey, render the baseline, a refinement and a different interaction. Implement the strongest reversible improvement in the candidate. Document the comparison and human choices in design.md as specified in NEXT.md.",
+      "status": "pending",
+      "finding": "Start.qml emphasizes fictional suggestions when seeking a local editor.",
+      "action": "Compare original editor lookup, a local list and a spatial picker in design.md.",
+      "acceptance": "Matched scenes at two scales, motion, contrast, focus and performance evidence; reversible recommendation.",
+      "depends": [],
+      "evidence": [],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "access",
+      "goal": "Check keyboard-only operation, focus recovery, readable scale, contrast, reduced motion, localization, sound and non-colour cues.",
+      "status": "pending",
+      "finding": "Start only supports Enter-first and flickers at opening.",
+      "action": "Add shortcut in hyprland.lua and visible keyboard focus, reduced motion and Escape to Start.",
+      "acceptance": "Keyboard and pointer journeys at 1280 and 1440 with long names and no colour or sound dependency; focus restored.",
+      "depends": [],
+      "evidence": [],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "intelligence",
+      "goal": "Improve explanations, provenance, correction, cancellation and local fallback. Demonstrate provider loss without loss of control. Separate a builder upgrade from a runtime model change.",
+      "status": "pending",
+      "finding": "dialogue.mjs trusts ready after collection stops.",
+      "action": "Gate new turns on current local readings; show UTC and cancellation in Exchange.qml.",
+      "acceptance": "Hold evidence through reply, reject stale turns and change topic or leave without a provider.",
+      "depends": [],
+      "evidence": [],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "privacy",
+      "goal": "Review permissions, persistence, consent and deletion. Keep private operator data out of builds, logs, provider context and release evidence.",
+      "status": "pending",
+      "finding": "Glass.report contains local details; pins introduce persistence.",
+      "action": "Review Glass, stored preferences and gallery; isolate state from Nix and public evidence.",
+      "acceptance": "Verify deletion, no search history or saved commands, no private identifiers in release media.",
+      "depends": [],
+      "evidence": [],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "performance",
+      "goal": "Measure idle, covered, active and resume states under comparable load. Address regressions in response, CPU, GPU, memory, power and storage without losing visual quality.",
+      "status": "pending",
+      "finding": "Glass stops collection under windows; SYS could undo that.",
+      "action": "Measure shell.qml and Glass.qml frame, CPU, GPU, RSS, power and resume deltas at matched load.",
+      "acceptance": "Covered collector and frames stop; fresh data returns; compare costs and storage.",
+      "depends": [
+        "baseline",
+        "defense"
+      ],
+      "evidence": [],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "discovery",
+      "goal": "Identify improvements not listed here from actual friction, upstream changes, the open design plan and previous deferrals. Add concrete tasks and their dependencies before implementing.",
+      "status": "pending",
+      "finding": "hyprland.lua binds Super+E to Kitty; Machine.apps folds unrelated apps by icon.",
+      "action": "Track file manager separately and require distinct IDs for Start.",
+      "acceptance": "File shortcut trade-off recorded and same-icon apps independently selectable in tests.",
+      "depends": [],
+      "evidence": [],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "recovery",
+      "goal": "Exercise installation, update from the base and return to the previous generation in a disposable target. Recover mutable state and user settings separately.",
+      "status": "pending",
+      "finding": "docs/lab.md warns OS rollback excludes home files.",
+      "action": "Rehearse interrupted upgrade and separate home restore in recovery.md.",
+      "acceptance": "Older generation boots and logs in; notes, settings and configs recover by hash.",
+      "depends": [
+        "updates"
+      ],
+      "evidence": [],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "showcase",
+      "goal": "Refresh the Generation N README, lead with the most beautiful working sequence as a new movie and loop, then at least three new screenshots. Verify privacy, accessibility and GitHub rendering.",
+      "status": "pending",
+      "finding": "README gallery records Generation 1 only.",
+      "action": "Film chosen interaction and replace docs/readme media and captions after privacy review.",
+      "acceptance": "New H.264 and loop before three stills, test_showcase passes, desktop/mobile rendering reviewed; upload requires approval.",
+      "depends": [
+        "aesthetic-evolution",
+        "privacy",
+        "ux"
+      ],
+      "evidence": [],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "files",
+      "goal": "Open local documents from Super+E.",
+      "evidence": [],
+      "changes": [],
+      "finding": "hyprland.lua uses the terminal for both Q and E.",
+      "action": "Compare a local graphical file browser with terminal navigation before changing desktop.nix and E; keep Q.",
+      "acceptance": "Open, edit and reopen an offline fixture, compare closure size and permissions.",
+      "depends": [
+        "discovery"
+      ],
+      "status": "pending",
+      "next": ""
+    },
+    {
+      "id": "delivery",
+      "goal": "Produce the boot-tested target artifact, package delta, operator guide, migration and rollback, release notes, review sheet and successor handoff. Identify anything still specific to the lab.",
+      "status": "pending",
+      "finding": "candidate.nix links sources but does not produce a bootable release.",
+      "action": "Record image hash, location, reports and independent gates in generations/2.",
+      "acceptance": "Reviewer reproduces install, suspend, rollback and gates; check passes before and after changelog, no activation.",
+      "depends": [
+        "recovery",
+        "showcase",
+        "access",
+        "performance",
+        "intelligence"
+      ],
+      "evidence": [],
+      "changes": [],
+      "next": ""
+    }
+  ]
+}

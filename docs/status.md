@@ -1,5 +1,7 @@
 # Artemis OS · Generation 1
 
+Generation 2 is an isolated [candidate](../generations/2/plan.json), not a release. The [baseline](../generations/2/baseline.md) separates source and fixture observations from guest checks still required. The gallery below describes Generation 1.
+
 `GENERATION` tracks complete Artemis builds. The small generation number in the original Glass captures is the VM's NixOS system profile, not the Artemis release. The source now labels that counter `NIXOS GEN`.
 
 Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual machine. This is the first public source snapshot. The earlier design studies, local branches and short commit IDs mentioned in the design plan and genome refer to the private workshop. The public history starts here.
