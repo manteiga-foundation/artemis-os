@@ -1,0 +1,18 @@
+@prefix a: <urn:artemis:os:> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Validate explicit types, without inferring authority from the use of a predicate.
+a:ReadingShape a sh:NodeShape ;
+  sh:targetClass a:Observation ;
+  sh:property [ sh:path a:about ; sh:class a:Asset ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:source ; sh:datatype xsd:string ; sh:pattern "\\S" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:at ; sh:datatype xsd:dateTime ; sh:pattern "(Z|[+]00:00)$" ; sh:minCount 1 ; sh:maxCount 1 ] ;
+  sh:property [ sh:path a:origin ; sh:in ("measured" "simulated") ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+a:IncidentShape a sh:NodeShape ;
+  sh:targetClass a:Incident ;
+  sh:property [ sh:path a:confirmedBy ; sh:minCount 1 ; sh:class a:Operator ;
+                sh:not [ sh:class a:Model ] ] ;
+  sh:property [ sh:path a:evidence ; sh:minCount 1 ; sh:class a:Observation ;
+                sh:node [ sh:property [ sh:path a:origin ; sh:hasValue "measured" ] ] ] .

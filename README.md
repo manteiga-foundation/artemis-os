@@ -1,0 +1,85 @@
+# Artemis OS · Generation&nbsp;1
+
+Artemis OS is an experimental NixOS desktop for cyber defense. Press **Super + G** to reveal the Glass, a live view of your machine beneath your windows. Press it again to return to your work.
+
+[![Stage: preview](https://img.shields.io/badge/stage-preview-294a95?style=flat-square&labelColor=182440)](docs/status.md) [![Base: NixOS](https://img.shields.io/badge/base-NixOS-1034a6?style=flat-square&labelColor=182440)](nixos/desktop.nix) [![Desktop: Hyprland](https://img.shields.io/badge/desktop-Hyprland-005d50?style=flat-square&labelColor=182440)](home/hypr/) [![Shell: Quickshell](https://img.shields.io/badge/shell-Quickshell-4e4690?style=flat-square&labelColor=182440)](shell/)
+
+[![A rotating hologram follows a simulated question about memory, then reveals the full desktop.](docs/readme/artemis.gif)](https://github.com/user-attachments/assets/e670b1f5-c81a-4d48-92f2-6d6175fb9e99)
+
+*The Glass in motion · 14 seconds. Simulated dialogue, live memory reading.* [Download MP4](docs/readme/artemis.mp4)
+
+<details>
+<summary>Play the full-resolution video on GitHub</summary>
+
+https://github.com/user-attachments/assets/e670b1f5-c81a-4d48-92f2-6d6175fb9e99
+
+</details>
+
+<p align="center"><a href="#the-desktop">Desktop</a> &nbsp; · &nbsp; <a href="#how-artemis-evolves">Generations</a> &nbsp; · &nbsp; <a href="#try-the-project">Quick start</a> &nbsp; · &nbsp; <a href="docs/plan.md">Design plan</a> &nbsp; · &nbsp; <a href="CONTRIBUTING.md">Contribute</a></p>
+
+## The desktop
+
+**01 &nbsp; The Glass**
+
+CPU, memory and network activity sit on the left. Applications and session controls sit on the right. Switch to **Processes** to explore the live process tree in 3D.
+
+![The curved Glass surrounds a blue hologram with a memory reading, system charts and application controls.](docs/readme/glass.png)
+
+**02 &nbsp; Windows and the rail**
+
+A thin white edge marks the active window. Hover over a window in the rail to preview it without switching tasks.
+
+![A terminal floats over the process monitor, with both windows visible on the workspace rail.](docs/readme/windows.png)
+
+**03 &nbsp; Start**
+
+The menu groups tools by task. This view and the header use a sample shift. The catalogue shows the design in progress, not a list of installed tools.
+
+![The Start panel shows the defense category with search, suggested actions and a sample case.](docs/readme/start.png)
+
+## How Artemis evolves
+
+The desktop began with a design question: how much can a person learn about a machine without leaving their work?
+
+The [Artemis Genome](genome/README.md) keeps the reasons behind each design choice alongside the code. For example, the active window needs to stand out without casting light over the work inside it. A future compositor can solve that problem differently.
+
+Give a coding agent this repository and one instruction:
+
+> **Build the next generation**
+
+The [build guide](NEXT.md) directs the agent to inspect the current system, plan changes and test a candidate in isolation. Each full generation gets a new number, a new film and a new gallery. A maintainer reviews the result before adoption. Small fixes stay in the same generation.
+
+## Try the project
+
+**Generation 1 is a source preview.** There is no installable ISO yet. The desktop runs in a NixOS lab. The AI conversation is scripted and calls no model.
+
+With Git, Python 3.9 or later and [Bun](https://bun.sh/), you can inspect the genome and run the desktop logic tests without changing your system:
+
+```sh
+git clone https://github.com/manteiga-foundation/artemis-os.git
+cd artemis-os
+python3 genome/genome.py context
+bun test tests/model
+python3 -m unittest discover -s tests -p 'test_gen*.py'
+```
+
+For the Nix build, follow the [lab guide](docs/lab.md). The [current status](docs/status.md) separates live features from prototypes and lists the next experiments.
+
+| Explore | Start here |
+| --- | --- |
+| Curved display and 3D scene | [Glass.qml](shell/Glass.qml) · [Core.qml](shell/Core.qml) · [Exchange.qml](shell/Exchange.qml) |
+| Machine readings and window state | [Desktop models](shell/world/) · [Tests](tests/model/) |
+| Appearance and interaction | [Theme](shell/Theme.js) · [Window controls](home/hypr/windows.lua) |
+| Design decisions and continuity | [Decision history](genome/decisions.json) · [Ontology](genome/ontology.jsonld) |
+
+## Contribute
+
+Which part of the desktop would you change first? [Join the design discussion](https://github.com/manteiga-foundation/artemis-os/issues/1) or read the [contribution guide](CONTRIBUTING.md). For sensitive reports, use [private reporting](SECURITY.md).
+
+## Credits and license
+
+[Manteiga Foundation](https://github.com/manteiga-foundation) · [MIT license](LICENSE). Third-party works retain their own licenses.
+
+- The [Artemis console](https://github.com/manteiga-foundation/artemis) contributed the mark and visual language. The curved bezel adapts the Quantum Ready Labs display.
+- [Game-icons.net](https://game-icons.net/) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)) and [Font Awesome Free](https://fontawesome.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), via `react-icons`. The [icon script](scripts/icons.py) adapts the outlines for Qt Quick.
+- [Titillium Web](shell/fonts/TitilliumWeb-OFL.txt) and [JetBrains Mono](shell/fonts/JetBrainsMono-OFL.txt) via Fontsource, SIL Open Font License. Window controls use hyprbars and Symbols Nerd Font.

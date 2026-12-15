@@ -1,0 +1,20 @@
+{
+  "read": ["NEXT.md", "AGENTS.md", "genome/README.md", "genome/constitution.json", "genome/ontology.jsonld", "genome/shapes.ttl", "genome/decisions.json", "genome/protocol.md", "README.md", "docs/status.md", "docs/plan.md"],
+  "tasks": [
+    {"id":"baseline", "goal":"Reconstruct this generation from code, previous release records, VM and tests. Separate live, scripted, broken and absent. Capture user journeys and costs before changing anything."},
+    {"id":"os", "goal":"Compare supported NixOS releases and nixpkgs revisions against the actual target. Pin the chosen source. Build and boot the update; preserve stateVersion, check kernel, graphics, login and plugin compatibility."},
+    {"id":"updates", "goal":"Diff the resolved package manifests, including apps, fonts, Qt, compositor, shell and dependencies. Test upgrades, configuration compatibility and user profile migration."},
+    {"id":"new-apps", "goal":"Find missing everyday and defensive workflows. Add suitable maintained applications declaratively; integrate real desktop entries, icons, search, launch, pinning, rail, removal and offline behavior. Never install a simulated menu wholesale."},
+    {"id":"defense", "goal":"Improve the watch: local machine first, explicit scope, UTC freshness, gaps, hypotheses, evidence and handover. Distinguish demonstrations from measured data on every surface."},
+    {"id":"ux", "goal":"Improve Glass, header, Start, rail, windows, application themes, first boot and session flow. Compare visual candidates in context; preserve quiet focus and semantic colour."},
+    {"id":"aesthetic-evolution", "goal":"Pursue beauty beyond usability fixes. Choose a familiar journey, render the baseline, a refinement and a different interaction. Implement the strongest reversible improvement in the candidate. Document the comparison and human choices in design.md as specified in NEXT.md."},
+    {"id":"access", "goal":"Check keyboard-only operation, focus recovery, readable scale, contrast, reduced motion, localization, sound and non-colour cues."},
+    {"id":"intelligence", "goal":"Improve explanations, provenance, correction, cancellation and local fallback. Demonstrate provider loss without loss of control. Separate a builder upgrade from a runtime model change."},
+    {"id":"privacy", "goal":"Review permissions, persistence, consent and deletion. Keep private operator data out of builds, logs, provider context and release evidence."},
+    {"id":"performance", "goal":"Measure idle, covered, active and resume states under comparable load. Address regressions in response, CPU, GPU, memory, power and storage without losing visual quality."},
+    {"id":"discovery", "goal":"Identify improvements not listed here from actual friction, upstream changes, the open design plan and previous deferrals. Add concrete tasks and their dependencies before implementing."},
+    {"id":"recovery", "goal":"Exercise installation, update from the base and return to the previous generation in a disposable target. Recover mutable state and user settings separately."},
+    {"id":"showcase", "goal":"Refresh the Generation N README, lead with the most beautiful working sequence as a new movie and loop, then at least three new screenshots. Verify privacy, accessibility and GitHub rendering."},
+    {"id":"delivery", "goal":"Produce the boot-tested target artifact, package delta, operator guide, migration and rollback, release notes, review sheet and successor handoff. Identify anything still specific to the lab."}
+  ]
+}

@@ -1,0 +1,273 @@
+// The Start panel's world: the catalog of tools by group and section, what Artemis suggests at a
+// minute of the scenario, and a search across the tools, the estate and the cases.
+// A tool is named by what it does; the engine under it is the second word.
+import { makeEstate } from './estate.mjs';
+import { headerAt } from './header.mjs';
+import { SCENARIO } from './scenario.mjs';
+
+function t(id, name, engine, about) {
+  return { id, name, engine, about };
+}
+
+export const GROUPS = [
+  {
+    id: 'defense',
+    name: 'DEFENSE',
+    purpose: 'Watch the estate, investigate, respond, keep its posture',
+    sections: [
+      { name: 'WATCH', tools: [
+        t('signals', 'SIGNALS', 'Wazuh', 'Everything the estate reports, searchable'),
+        t('detections', 'DETECTIONS', 'Sigma', 'The rules that turn signals into detections'),
+        t('network', 'NETWORK', 'Zeek', 'Traffic between assets, and what is unusual in it'),
+        t('endpoints', 'ENDPOINTS', 'osquery', 'Ask every machine a question'),
+        t('intel', 'INTEL', 'MISP', 'What is known about current threats'),
+      ] },
+      { name: 'INVESTIGATE', tools: [
+        t('hunt', 'HUNT', 'Velociraptor', 'Look for a behaviour across the estate'),
+        t('timeline', 'TIMELINE', 'Timesketch', 'Events from many sources on one line of time'),
+        t('packets', 'PACKETS', 'Wireshark', 'Capture and read network traffic'),
+        t('memory', 'MEMORY', 'Volatility', 'Read the memory image of a machine'),
+        t('disk', 'DISK', 'Autopsy', 'Read the image of a disk'),
+        t('specimens', 'SPECIMENS', 'CAPE', 'Run a suspicious file in isolation and watch it'),
+        t('reverse', 'REVERSE', 'Ghidra', 'Take a program apart'),
+      ] },
+      { name: 'RESPOND', tools: [
+        t('cases', 'CASES', 'DFIR-IRIS', 'Incidents under work, their trails and evidence'),
+        t('playbooks', 'PLAYBOOKS', 'Shuffle', 'Checklists for known situations'),
+        t('containment', 'CONTAINMENT', 'Artemis', 'Isolate, sign out, block: previewed, then committed'),
+        t('evidence', 'EVIDENCE', 'Locker', 'What was collected, sealed and signed'),
+      ] },
+      { name: 'POSTURE', tools: [
+        t('exposure', 'EXPOSURE', 'Artemis', 'What the estate shows to the internet'),
+        t('weaknesses', 'WEAKNESSES', 'Greenbone', 'Known weaknesses, asset by asset'),
+        t('identities', 'IDENTITIES', 'BloodHound', 'Who can reach what, and through whom'),
+        t('cloud', 'CLOUD', 'Prowler', 'Cloud accounts against their baselines'),
+        t('baselines', 'BASELINES', 'OpenSCAP', 'Machines against their hardening baselines'),
+      ] },
+    ],
+  },
+  {
+    id: 'offense',
+    name: 'OFFENSE',
+    purpose: "Authorised tests of the estate's own defences, inside an engagement",
+    sections: [
+      { name: 'DISCOVER', tools: [
+        t('hosts', 'HOSTS', 'Nmap', 'What answers on a network, and with what'),
+        t('names', 'NAMES', 'Amass', 'The names and addresses that belong to the estate'),
+      ] },
+      { name: 'WEB', tools: [
+        t('console', 'WEB CONSOLE', 'Artemis console', "A web application's pages, flows and traffic"),
+        t('webchecks', 'WEB CHECKS', 'Nuclei', 'Known weaknesses in web services'),
+        t('content', 'CONTENT', 'ffuf', 'Pages and files a site does not link to'),
+      ] },
+      { name: 'IDENTITY', tools: [
+        t('paths', 'PATHS', 'BloodHound', "Routes from one account to the directory's keys"),
+        t('protocols', 'PROTOCOLS', 'Impacket', "Speak the directory's own protocols"),
+        t('sweep', 'SWEEP', 'NetExec', 'One credential against many machines'),
+        t('passwords', 'PASSWORD AUDIT', 'Hashcat', "How long the estate's passwords would hold"),
+      ] },
+      { name: 'PROVE', tools: [
+        t('validate', 'VALIDATE', 'Metasploit', 'Prove that a weakness can be used'),
+        t('emulate', 'EMULATE', 'Sliver', 'Act as a known adversary does, to test detection'),
+        t('wireless', 'WIRELESS', 'Aircrack-ng', "The estate's radio networks"),
+        t('exercise', 'PHISHING EXERCISE', 'Gophish', 'Send a practice message, count who reports it'),
+      ] },
+      { name: 'REPORT', tools: [
+        t('findings', 'FINDINGS', 'Artemis', 'What was found, each with its evidence'),
+        t('report', 'REPORT', 'Writer', "The engagement's report"),
+      ] },
+    ],
+  },
+  {
+    id: 'office',
+    name: 'OFFICE',
+    purpose: 'Mail, documents and the rest of the working day',
+    sections: [
+      { name: 'COMMUNICATE', tools: [
+        t('mail', 'MAIL', 'Thunderbird', 'Messages in and out'),
+        t('calendar', 'CALENDAR', 'Thunderbird', 'The days ahead'),
+        t('messages', 'MESSAGES', 'Element', "The team's rooms"),
+        t('meetings', 'MEETINGS', 'Jitsi', 'Calls with sound and picture'),
+      ] },
+      { name: 'WRITE', tools: [
+        t('documents', 'DOCUMENTS', 'LibreOffice', 'Letters, reports and other text'),
+        t('sheets', 'SHEETS', 'LibreOffice', 'Tables and figures'),
+        t('slides', 'SLIDES', 'LibreOffice', 'Presentations'),
+        t('notes', 'NOTES', 'Joplin', 'Notes that link to one another'),
+        t('reader', 'READER', 'Papers', 'Read and sign PDF documents'),
+      ] },
+      { name: 'ORGANISE', tools: [
+        t('browser', 'BROWSER', 'Firefox', 'Pages on the web'),
+        t('files', 'FILES', 'Nautilus', 'Folders and files on this machine and the shares'),
+        t('vault', 'VAULT', 'KeePassXC', 'Passwords and keys, locked'),
+      ] },
+    ],
+  },
+  {
+    id: 'system',
+    name: 'SYSTEM',
+    purpose: 'The workbench and the machine itself',
+    sections: [
+      { name: 'WORKBENCH', tools: [
+        t('terminal', 'TERMINAL', 'kitty', 'A command line'),
+        t('editor', 'EDITOR', 'VSCodium', 'Code and configuration'),
+        t('notebooks', 'NOTEBOOKS', 'Jupyter', 'Queries and analysis kept with their results'),
+        t('containers', 'CONTAINERS', 'Podman', 'Services in boxes'),
+        t('machines', 'MACHINES', 'QEMU', 'Virtual machines for labs and detonation'),
+        t('source', 'SOURCE', 'Git', 'Repositories and their history'),
+      ] },
+      { name: 'MACHINE', tools: [
+        t('settings', 'SETTINGS', 'Artemis', 'How this desktop looks and behaves'),
+        t('connections', 'CONNECTIONS', 'NetworkManager', 'Wired, wireless and private networks'),
+        t('displays', 'DISPLAYS', 'Hyprland', 'Screens, their size and arrangement'),
+        t('sound', 'SOUND', 'PipeWire', 'Outputs, inputs and levels'),
+        t('software', 'SOFTWARE', 'Nix', 'What is installed, and its generations'),
+        t('accounts', 'ACCOUNTS', 'Keys', 'Operators, their keys and what they may do'),
+        t('logs', 'LOGS', 'journal', 'What this machine has recorded about itself'),
+        t('monitor', 'MONITOR', 'btop', 'Processor, memory, disks and network, live'),
+      ] },
+    ],
+  },
+];
+
+const BY_ID = {};
+for (const g of GROUPS) {
+  g.count = 0;
+  for (const s of g.sections) {
+    for (const tool of s.tools) {
+      tool.group = g.id;
+      tool.section = s.name;
+      BY_ID[tool.id] = tool;
+      g.count++;
+    }
+  }
+}
+
+export function byId(id) {
+  return BY_ID[id] || null;
+}
+
+// The tools opened last, and the ones open now (emulated: nothing is launched yet).
+export const RECENT = ['terminal', 'cases', 'packets', 'mail'];
+const RUNNING = ['terminal', 'signals', 'cases', 'mail'];
+
+// The engagement the offense tools work within: who allowed it, on what, until when.
+export const ENGAGEMENT = { id: 'ENG-0007', name: 'Internal assessment', scope: '10.20.0.0/16', until: '19 DEC' };
+
+// A group's sections as two columns: sections whole and in order, split where the longer column
+// is shortest (a heading counts as a line).
+export function columns(groupId) {
+  const g = GROUPS.find((x) => x.id === groupId);
+  const lines = g.sections.map((s) => s.tools.length + 1);
+  const total = lines.reduce((a, b) => a + b, 0);
+  let best = lines.length;
+  let bestLong = total;
+  let left = 0;
+  for (let k = 1; k < lines.length; k++) {
+    left += lines[k - 1];
+    const long = Math.max(left, total - left);
+    if (long < bestLong) {
+      bestLong = long;
+      best = k;
+    }
+  }
+  return [g.sections.slice(0, best), g.sections.slice(best)];
+}
+
+function two(n) {
+  return n < 10 ? '0' + n : String(n);
+}
+
+// What the panel holds at a minute: Artemis's three suggestions (what the moment needs, each with
+// its reason; `asks` when it waits on the operator), the counts beside tools, what is open.
+export function startAt(minute) {
+  const h = headerAt(minute);
+  const past = SCENARIO.events.filter((e) => e.at <= minute);
+  const opened = past.filter((e) => e.kind === 'case' && e.act === 'open');
+  const accepted = past.some((e) => e.kind === 'operator' && e.act === 'accept');
+  const contained = past.some((e) => e.kind === 'state' && e.act === 'contained');
+  const live = opened.length && !contained ? opened[opened.length - 1] : null;
+  const silent = h.coverage.total - h.coverage.reporting;
+
+  const picks = [];
+  if (h.waitingOnYou > 0) {
+    picks.push({ tool: 'containment', reason: h.waitingOnYou === 1 ? '1 proposal waits on you' : h.waitingOnYou + ' proposals wait on you', asks: true });
+  }
+  if (live && accepted) {
+    picks.push({ tool: 'cases', reason: live.id + ': containment under way' });
+    picks.push({ tool: 'hunt', reason: h.artemis.line });
+    picks.push({ tool: 'timeline', reason: past.length + ' events since ' + two(Math.floor(past[0].at / 60)) + ':' + two(past[0].at % 60) });
+  } else if (live) {
+    picks.push({ tool: 'cases', reason: live.id + ' opened ' + (minute - live.at) + ' min ago' });
+    picks.push({ tool: 'identities', reason: h.identitiesAtRisk + ' identities at risk' });
+  } else if (h.detections1h > 0) {
+    picks.push({ tool: 'detections', reason: h.detections1h + ' in the last hour' });
+  }
+  // A quiet estate: its posture.
+  picks.push({ tool: 'exposure', reason: h.exposure + ' services face the internet' });
+  picks.push({ tool: 'endpoints', reason: silent + ' sensors are silent' });
+  picks.push({ tool: 'cases', reason: h.cases + ' open, ' + h.myCases + ' yours' });
+  const suggestions = [];
+  for (const p of picks) {
+    if (suggestions.length < 3 && !suggestions.some((x) => x.tool === p.tool)) suggestions.push({ tool: p.tool, reason: p.reason, asks: !!p.asks });
+  }
+
+  const badges = {
+    cases: { text: String(h.cases), asks: false },
+    detections: { text: String(h.detections24h), asks: false },
+    exposure: { text: String(h.exposure), asks: false },
+    identities: { text: String(h.identitiesAtRisk), asks: false },
+    endpoints: { text: h.coverage.reporting + '/' + h.coverage.total, asks: false },
+  };
+  if (h.waitingOnYou > 0) badges.containment = { text: String(h.waitingOnYou), asks: true };
+
+  return {
+    suggestions,
+    badges,
+    running: RUNNING,
+    recent: RECENT,
+    engagement: ENGAGEMENT,
+    operator: { watch: h.watch.name, time: h.watch.text },
+  };
+}
+
+const estate = makeEstate();
+
+// Search as consultation: tools (every word found in the name, the engine, the line about it,
+// the section or the group; a name that starts with the query first), then the estate's assets
+// and the cases, what the scenario has in play first.
+export function search(query, minute) {
+  const q = String(query || '').trim().toLowerCase();
+  const out = { query: q, tools: [], assets: [], cases: [] };
+  if (!q) return out;
+  const words = q.split(/\s+/);
+  const scored = [];
+  let n = 0;
+  for (const g of GROUPS) {
+    for (const s of g.sections) {
+      for (const tool of s.tools) {
+        n++;
+        const name = tool.name.toLowerCase();
+        const engine = tool.engine.toLowerCase();
+        const hay = name + ' ' + engine + ' ' + tool.about.toLowerCase() + ' ' + s.name.toLowerCase() + ' ' + g.name.toLowerCase();
+        if (!words.every((w) => hay.indexOf(w) >= 0)) continue;
+        const rank = name.indexOf(q) === 0 ? 0 : name.indexOf(q) > 0 ? 1 : engine.indexOf(q) >= 0 ? 2 : 3;
+        scored.push({ rank, n, tool });
+      }
+    }
+  }
+  scored.sort((a, b) => a.rank - b.rank || a.n - b.n);
+  out.tools = scored.slice(0, 7).map((x) => x.tool);
+  if (q.length >= 2) {
+    const past = SCENARIO.events.filter((e) => e.at <= minute);
+    const inPlay = past.map((e) => e.asset).filter(Boolean);
+    const hits = estate.assets.filter((a) => a.id.toLowerCase().indexOf(q) >= 0 || a.name.toLowerCase().indexOf(q) >= 0);
+    hits.sort((a, b) => (inPlay.indexOf(b.id) >= 0) - (inPlay.indexOf(a.id) >= 0));
+    out.assets = hits.slice(0, 3).map((a) => ({ id: a.id, kind: a.kind, name: a.name, team: a.team }));
+    out.cases = past
+      .filter((e) => e.kind === 'case' && (e.id.toLowerCase().indexOf(q) >= 0 || e.text.toLowerCase().indexOf(q) >= 0))
+      .slice(0, 2)
+      .map((e) => ({ id: e.id, text: e.text }));
+  }
+  return out;
+}

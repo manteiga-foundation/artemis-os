@@ -1,0 +1,44 @@
+[
+  {
+    "id": "instrument", "principle": "defense", "source": "docs/plan.md §1; 7844b34",
+    "choice": "El Glass es el instrumento de la guardia. En la primera etapa muestra la propia máquina: centro tridimensional, lecturas a la izquierda y acciones a la derecha.",
+    "alternative": "Hacer depender el escritorio de un inventario externo o convertirlo en un fondo decorativo.",
+    "reason": "El operador debe poder orientarse desde el primer arranque, antes de conectar la organización.",
+    "check": "Sin proveedor de IA ni fuente externa, abrir el Glass y volver a la ventana anterior sin perder la tarea."
+  },
+  {
+    "id": "exchange", "principle": "evidence", "source": "2cfae5e; shell/world/dialogue.mjs",
+    "choice": "AI SIMULATION identifica el diálogo guionizado. Cada turno usa una lectura local tomada al inicio. El encabezado y Start aún representan un escenario en esta revisión.",
+    "alternative": "Interpretar todo lo que aparece en una misma pantalla como telemetría actual o respuesta de un modelo.",
+    "reason": "Una cifra real no convierte un guion en una conversación real, ni un escenario en un incidente.",
+    "check": "Dejar que el ala de memoria cambie durante una respuesta. La explicación conserva el instante de la lectura original."
+  },
+  {
+    "id": "attention", "principle": "beauty", "source": "2b159ac; c18c0f5; shell/Theme.js",
+    "choice": "En el estado operativo, oro pide atención, rojo hostil indica confirmación y violeta identifica a Artemis. En Start, azul, cinabrio, verde y acero clasifican herramientas. El blanco ilumina los bordes.",
+    "alternative": "Una sola gama azul con oro decorativo o interpretar el cinabrio de una categoría como alarma.",
+    "reason": "El significado depende de la superficie. Una categoría no debe parecer un incidente ni competir con una decisión pendiente.",
+    "check": "Comparar calma, atención e incidente confirmado con Start abierto. Añadir texto o forma: el color por sí solo no basta."
+  },
+  {
+    "id": "halo", "principle": "beauty", "source": "79ef191; home/hypr/artemis.lua",
+    "choice": "Marco activo blanco a azul, halo exterior 0x1c. Ventanas flotantes, foco al pulsar; mosaico disponible.",
+    "alternative": "Halo exterior 0x72 y después 0x26. El mantenedor pidió suavizarlo en ambas revisiones.",
+    "reason": "Distinguir la ventana activa sin que el resplandor domine el trabajo. La intención se conserva aunque cambie el compositor.",
+    "check": "Comparar ventanas solapadas, claras y oscuras, con la misma escala. Someter la elección visual al mantenedor."
+  },
+  {
+    "id": "shell", "principle": "continuity", "source": "docs/status.md §Spike: shell technology; 2b159ac",
+    "choice": "NixOS, Hyprland y Quickshell. Tipos Titillium Web y JetBrains Mono en el escritorio; Fira Code en terminal. Marcos recortados y bisel curvo.",
+    "alternative": "Una capa web permanente para dibujar todo el escritorio.",
+    "reason": "El ensayo de la cabecera mostró menor consumo de memoria en Quickshell con una apariencia próxima a la consola. Es una elección de implementación, no la definición de Artemis.",
+    "check": "Medir alternativas con la misma carga y comparar capturas de la misma escena antes de recomendar una sustitución."
+  },
+  {
+    "id": "session", "principle": "agency", "source": "README.md; shell/Glass.qml",
+    "choice": "Cerrar sesión, reiniciar y apagar requieren una segunda pulsación en el Glass.",
+    "alternative": "Ejecutar al primer contacto o deducir consentimiento de una conversación.",
+    "reason": "Una acción de sesión puede interrumpir la guardia y perder trabajo. La persona debe reconocer la consecuencia antes de confirmarla.",
+    "check": "En una sesión de prueba, armar y cancelar cada control sin ejecutar la acción."
+  }
+]

@@ -1,0 +1,43 @@
+# Desktop for the Artemis-style Linux spike: Hyprland, a plain login, fonts and tools.
+# Imported from configuration.nix. Kept separate so the base system stays as installed.
+{ config, pkgs, ... }:
+
+{
+  # Compositor
+  programs.hyprland.enable = true;
+  hardware.graphics.enable = true;
+
+  # Login: greetd with a text greeter that starts Hyprland (a custom greeter comes later)
+  services.greetd = {
+    enable = true;
+    settings.default_session = {
+      command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --asterisks --cmd Hyprland";
+      user = "greeter";
+    };
+  };
+
+  # Fonts the Artemis console uses, plus symbols
+  fonts.packages = with pkgs; [
+    montserrat
+    fira-code
+    nerd-fonts.symbols-only
+    noto-fonts
+  ];
+
+  environment.systemPackages = with pkgs; [
+    kitty            # Hyprland's default terminal
+    foot             # lighter terminal, no GL needed
+    quickshell       # the Artemis shell (shell/): the Glass, header, Start, command card
+    qt6.qtquick3d    # the Glass's hologram (shell/Core.qml); start-shell.sh adds its QML modules
+    hyprlandPlugins.hyprbars  # a title bar on every window (home/hypr/artemis.lua loads and styles it)
+    wofi             # temporary launcher until the shell is built
+    wlrctl           # a virtual pointer: how the checks in tests/ hover and click
+    grim slurp       # screenshots (how Hermes sees the desktop)
+    wl-clipboard
+    mesa-demos       # eglinfo / glxinfo to measure GPU vs software rendering
+    pciutils
+  ];
+
+  # Wayland hints for apps
+  environment.sessionVariables.NIXOS_OZONE_WL = "1";
+}

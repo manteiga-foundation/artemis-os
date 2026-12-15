@@ -1,0 +1,5 @@
+*.txt text eol=lf
+*.woff binary
+*.mp4 binary
+*.gif binary
+*.png binary

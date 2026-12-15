@@ -1,0 +1,6 @@
+{
+  "baseline": "79ef191",
+  "scopes": ["idle-cost", "visual-language"],
+  "objective": "Reducir el coste del Glass en reposo cambiando el halo visible de la ventana activa.",
+  "recovery": "Recuperar la generación anterior y restaurar la configuración del compositor desde la copia previa. No migrar datos personales."
+}

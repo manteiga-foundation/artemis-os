@@ -1,0 +1,406 @@
+//@ pragma NativeTextRendering
+// Artemis Cyber Defense: the shell. Surfaces: the Glass (the desktop itself, under every window),
+// the header (top), the Start panel it opens, the rail of windows (bottom) with the picture of a
+// window it shows when pointed at, the command card (bottom right, autohide). The
+// Glass shows this machine, read from the machine itself (world/machine.mjs); the header and
+// Start still read the emulated world (world/*.mjs) at one minute of its scenario, which the
+// clock here moves.
+// It runs as the Quickshell config "artemis" (home/hypr/start-shell.sh; scripts/shell.sh from the
+// Mac) and is driven while it runs through the functions of the IpcHandler below:
+//   quickshell ipc -c artemis call artemis moment developing
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import Quickshell.Wayland
+import "Theme.js" as T
+import "world/header.mjs" as World
+import "world/scenario.mjs" as Scenario
+import "world/start.mjs" as StartWorld
+import "world/windows.mjs" as Windows
+
+ShellRoot {
+    id: root
+    property bool active: false
+
+    FontLoader { source: "fonts/titillium-web-latin-300-normal.woff" }
+    FontLoader { source: "fonts/titillium-web-latin-400-normal.woff" }
+    FontLoader { source: "fonts/titillium-web-latin-600-normal.woff" }
+    FontLoader { source: "fonts/titillium-web-latin-700-normal.woff" }
+    FontLoader { source: "fonts/jetbrains-mono-latin-400-normal.woff" }
+    FontLoader { source: "fonts/jetbrains-mono-latin-500-normal.woff" }
+
+    Timer { interval: 150; running: true; onTriggered: root.active = true }
+
+    // The world's clock: minutes since midnight. Playing, one scenario minute passes each second
+    // and the morning starts over when it ends; a named moment holds it still.
+    property int minute: Scenario.SCENARIO.start + 40
+    property int speed: 1
+    readonly property var world: World.headerAt(minute)
+    Timer {
+        interval: 1000; repeat: true; running: root.speed > 0
+        onTriggered: root.minute = root.minute + root.speed > Scenario.SCENARIO.end ? Scenario.SCENARIO.start + 40 : root.minute + root.speed
+    }
+
+    readonly property var startWorld: StartWorld.startAt(minute)
+
+    // The machine's own zone: minutes east of UTC and its short name (the clock turns to it).
+    readonly property int zoneOffset: -new Date().getTimezoneOffset()
+    readonly property string zoneName: Qt.formatDateTime(new Date(), "t")
+
+    property int headerWidth: 0 // the header's width under test (0: the screen's)
+
+    // The Glass. It lives while nothing covers it and rests under any window.
+    property bool glassStill: false // its swing held (sheets, checks)
+    property int glassW: 0          // its size under test (0: the screen's)
+    property int glassH: 0
+    readonly property bool glassCovered: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.toplevels.values.length > 0 : false
+
+    // The windows, as the compositor tells of them (each one's entry of `hyprctl clients`), asked
+    // anew a moment after anything happens on the desktop; what the rail shows of them.
+    readonly property var clients: Hyprland.toplevels.values.map(function (t) { return t.lastIpcObject; }).filter(function (o) { return o && o.address; })
+    readonly property string windowInUse: Hyprland.activeToplevel ? "0x" + Hyprland.activeToplevel.address : ""
+    readonly property var railView: Windows.rail(clients, Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 0, windowInUse)
+    Connections { target: Hyprland; function onRawEvent(event) { windowsAsk.restart(); } }
+    Timer { id: windowsAsk; interval: 40; running: true; onTriggered: Hyprland.refreshToplevels() }
+    // An order to the compositor: a line of Lua (world/windows.mjs `lua`).
+    function order(code) { Quickshell.execDetached(["hyprctl", "eval", code]); }
+
+    // A window's icon is its application's, where an installed one answers for its class.
+    readonly property var appEntries: DesktopEntries.applications.values.map(function (e) { return { id: e.id, icon: e.icon, startupClass: e.startupClass }; })
+    readonly property var railIcons: {
+        var out = {};
+        for (var i = 0; i < clients.length; i++) {
+            var cls = clients[i]["class"] || "";
+            if (cls in out) continue;
+            var name = Windows.icon(cls, appEntries) || cls;
+            out[cls] = name && Quickshell.iconPath(name, true) ? name : "";
+        }
+        return out;
+    }
+
+    // The picture of a window, above its place on the rail: it opens when the pointer has rested
+    // there a moment, follows the pointer along the rail, and folds once the pointer is on
+    // neither the rail's windows nor the picture.
+    readonly property int railRoom: 48     // the rail's band: its height and the space under it
+    property string railPreview: ""        // the window shown
+    property bool overPreview: false
+    readonly property var previewInfo: railPreview ? Windows.preview(railView, railPreview) : null
+    readonly property var previewClient: clients.find(function (c) { return c.address === root.railPreview; }) || null
+    readonly property var previewWindow: {
+        var t = Hyprland.toplevels.values.find(function (x) { return "0x" + x.address === root.railPreview; });
+        return t ? t.wayland : null;
+    }
+    readonly property real previewX: {
+        var it = rail.items.find(function (i) { return i.address === root.railPreview; });
+        var mid = it ? rail.x + it.x + (it.w - rail.gap) / 2 : railWin.width / 2;
+        return Math.round(Math.max(8, Math.min(railWin.width - preview.width - 8, mid - preview.width / 2)));
+    }
+    onRailViewChanged: if (railPreview && !Windows.preview(railView, railPreview)) railPreview = "" // its window is gone
+    onRailPreviewChanged: if (!railPreview) overPreview = false
+    onOverPreviewChanged: overPreview ? previewFold.stop() : previewFold.restart()
+    Timer { id: previewOpen; interval: 380; onTriggered: if (rail.pointed) root.railPreview = rail.pointed }
+    Timer { id: previewFold; interval: 400; onTriggered: if (!rail.pointed && !root.overPreview) root.railPreview = "" }
+
+    // Start: `startOpen` is what was asked for; its surfaces stay mapped while the panel folds.
+    property bool startOpen: false
+    property bool startMapped: false
+    onStartOpenChanged: if (startOpen) startMapped = true; else startFold.restart()
+    Timer { id: startFold; interval: 200; onTriggered: if (!root.startOpen) root.startMapped = false }
+
+    IpcHandler {
+        target: "artemis"
+        function moment(name: string): string { root.speed = 0; root.minute = Scenario.MOMENTS[name]; return root.world.condition; }
+        function minute(n: int): string { root.speed = 0; root.minute = n; return root.world.condition; }
+        function play(perSecond: int): void { root.speed = perSecond; }
+        function width(px: int): void { root.headerWidth = px; }
+        function zones(): string { return header.zones(); }
+        function start(): bool { root.startOpen = !root.startOpen; return root.startOpen; }
+        function pin(on: bool): void { root.cardPinned = on; }
+        function group(id: string): void { startPanel.show(id); }
+        function still(on: bool): void { root.glassStill = on; }
+        function glassDry(on: bool): void { glass.dry = on; }
+        function glassMode(name: string): void { glass.selectCentre(name); }
+        function glassSize(w: int, h: int): void { root.glassW = w; root.glassH = h; }
+        function glassSpot(key: string): string { return glass.spot(key); }
+        function spot(key: string): string { return startPanel.spot(key); }
+        // Where something on the rail is on screen: glass, workspace:<id>, window:<address>, or,
+        // on the picture of a window, preview:<action>.
+        function railSpot(key: string): string {
+            var onPicture = key.indexOf("preview:") === 0;
+            var p = onPicture ? preview.spot(key.slice(8)) : rail.spot(key);
+            if (!p) return "";
+            var top = railWin.screen.height - root.railRoom;
+            return onPicture ? Math.round(root.previewX + p[0]) + " " + Math.round(top - preview.height + p[1])
+                             : Math.round(rail.x + p[0]) + " " + Math.round(top + p[1]);
+        }
+        function read(): string {
+            return JSON.stringify({
+                minute: root.minute, level: root.world.level, condition: root.world.condition,
+                artemis: root.world.artemis.state, waiting: root.world.waitingOnYou,
+                startOpen: root.startOpen, cardPinned: root.cardPinned,
+                sys: { open: header.sysOpen, rows: header.sysRows.map(function (r) { return r[0] + " " + r[1]; }) },
+                clock: { shown: header.clockHere ? "local" : "utc", text: header.clockText, zone: root.zoneName },
+                glass: glass.report(),
+                rail: Object.assign(rail.report(), {
+                    box: [rail.x, railWin.screen.height - root.railRoom, rail.width, rail.height],
+                    preview: root.railPreview, pictured: preview.hasPicture,
+                    picture: root.railPreview ? [root.previewX + preview.picX, railWin.screen.height - root.railRoom - preview.height + preview.picY, preview.picW, preview.picH] : []
+                }),
+                start: {
+                    open: root.startOpen, band: startPanel.bandText, size: [startPanel.fullW, startPanel.fullH],
+                    group: startPanel.group, query: startPanel.query, chosen: startPanel.chosen,
+                    tools: startPanel.found.tools.map(function (t) { return t.id; }),
+                    assets: startPanel.found.assets.map(function (a) { return a.id; }),
+                    cases: startPanel.found.cases.map(function (c) { return c.id; }),
+                    suggestions: root.startWorld.suggestions.map(function (x) { return x.tool; })
+                }
+            });
+        }
+    }
+
+    // The Glass: the background layer, the whole screen (the header draws over its top edge).
+    PanelWindow {
+        WlrLayershell.namespace: "artemis-glass"
+        WlrLayershell.layer: WlrLayer.Background
+        anchors { top: true; bottom: true; left: true; right: true }
+        exclusionMode: ExclusionMode.Ignore
+        color: T.bg
+        Glass {
+            id: glass
+            width: root.glassW > 0 ? root.glassW : parent.width
+            height: root.glassH > 0 ? root.glassH : parent.height
+            active: root.active
+            live: !root.glassCovered
+            footroom: root.railRoom
+            still: root.glassStill
+        }
+    }
+
+    PanelWindow {
+        WlrLayershell.namespace: "artemis-header"
+        WlrLayershell.layer: WlrLayer.Top
+        anchors { top: true; left: true; right: true }
+        implicitHeight: 51
+        exclusionMode: ExclusionMode.Normal
+        exclusiveZone: 44
+        color: "transparent"
+        Header {
+            id: header
+            x: 14; y: 8
+            width: root.headerWidth > 0 ? root.headerWidth - 28 : parent.width - 28
+            active: root.active
+            world: root.world
+            localClock: World.clockAt(root.minute, root.zoneOffset)
+            zoneName: root.zoneName
+            startOpen: root.startOpen
+            onToggleStart: root.startOpen = !root.startOpen
+        }
+    }
+
+    // The machine's figures, hung under its cell in the header while the pointer is on it.
+    PanelWindow {
+        visible: header.sysOpen
+        WlrLayershell.namespace: "artemis-sys"
+        WlrLayershell.layer: WlrLayer.Top
+        anchors { top: true; right: true }
+        margins { right: 14 + header.sysGap; top: 2 }
+        implicitWidth: 246
+        implicitHeight: 92
+        exclusionMode: ExclusionMode.Normal
+        color: "transparent"
+        Item {
+            anchors.fill: parent
+            Chamfer { anchors.fill: parent; cut: 10; fill: T.a(T.deep, 0.97); border: T.a(T.azure, 0.8) }
+            Rectangle { x: parent.width - 32; y: 0; width: 32; height: 2; color: T.mist }
+            Column {
+                x: 16; y: 15
+                spacing: 8
+                Repeater {
+                    model: 3
+                    Row {
+                        id: line
+                        readonly property var r: header.sysRows[index]
+                        spacing: 10
+                        Text {
+                            text: line.r[0]
+                            width: 30
+                            anchors.verticalCenter: parent.verticalCenter
+                            renderType: Text.NativeRendering
+                            font.family: T.font; font.pixelSize: 10; font.weight: 600; font.letterSpacing: 1.6
+                            color: T.azure
+                        }
+                        Text {
+                            text: line.r[1]
+                            width: 100
+                            anchors.verticalCenter: parent.verticalCenter
+                            renderType: Text.NativeRendering
+                            font.family: T.mono; font.pixelSize: 12; font.weight: 500
+                            color: T.white
+                        }
+                        Item {
+                            width: 64; height: 3
+                            anchors.verticalCenter: parent.verticalCenter
+                            Rectangle { anchors.fill: parent; color: T.a(T.azure, 0.3) }
+                            Rectangle { width: Math.max(1, Math.round(parent.width * line.r[2])); height: 3; color: T.mist }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Start, the panel the header's button opens (Start.qml). While it is open a surface under it
+    // covers the desktop below the header, so a click anywhere else closes it; the panel itself is
+    // on the overlay layer, above that surface, and holds the keyboard.
+    PanelWindow {
+        visible: root.startMapped
+        WlrLayershell.namespace: "artemis-start-away"
+        WlrLayershell.layer: WlrLayer.Top
+        anchors { top: true; bottom: true; left: true; right: true }
+        exclusionMode: ExclusionMode.Normal
+        color: Qt.rgba(0, 0, 0, 1 / 255)
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: root.startOpen = false }
+    }
+    PanelWindow {
+        visible: root.startMapped
+        WlrLayershell.namespace: "artemis-start"
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: root.startOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        anchors { top: true; left: true }
+        margins { left: 14; top: 2 }
+        implicitWidth: startPanel.fullW
+        implicitHeight: startPanel.fullH
+        exclusionMode: ExclusionMode.Normal
+        color: "transparent"
+        Start {
+            id: startPanel
+            anchors.fill: parent
+            open: root.startOpen
+            world: root.startWorld
+            minute: root.minute
+            onClose: root.startOpen = false
+        }
+    }
+
+    // The rail: the windows, along the bottom of the screen (Rail.qml). Its surface spans the
+    // screen so the rail keeps its middle as it grows, and takes the pointer only where the rail
+    // is drawn; it stops short of the command card's corner at either end.
+    PanelWindow {
+        id: railWin
+        WlrLayershell.namespace: "artemis-rail"
+        WlrLayershell.layer: WlrLayer.Top
+        anchors { bottom: true; left: true; right: true }
+        implicitHeight: root.railRoom
+        exclusionMode: ExclusionMode.Normal
+        exclusiveZone: 42
+        color: "transparent"
+        mask: Region { item: rail }
+        Rail {
+            id: rail
+            x: Math.round((parent.width - width) / 2)
+            avail: parent.width - 620
+            view: root.railView
+            icons: root.railIcons
+            active: root.active
+            onOrder: function (code) { root.order(code); }
+            onPressed: { previewOpen.stop(); root.railPreview = ""; }
+            onPointedChanged: {
+                if (pointed) {
+                    previewFold.stop();
+                    if (root.railPreview) root.railPreview = pointed; else previewOpen.restart();
+                } else {
+                    previewOpen.stop();
+                    previewFold.restart();
+                }
+            }
+        }
+    }
+    PanelWindow {
+        visible: root.railPreview !== "" && root.previewInfo !== null
+        WlrLayershell.namespace: "artemis-rail-preview"
+        WlrLayershell.layer: WlrLayer.Top
+        anchors { bottom: true; left: true }
+        margins { left: root.previewX; bottom: root.railRoom }
+        implicitWidth: preview.width
+        implicitHeight: preview.height
+        exclusionMode: ExclusionMode.Ignore
+        color: "transparent"
+        Item {
+            anchors.fill: parent
+            HoverHandler {
+                onHoveredChanged: root.overPreview = hovered
+                onPointChanged: if (hovered) root.overPreview = true
+            }
+            RailPreview {
+                id: preview
+                info: root.previewInfo
+                source: root.previewWindow
+                size: root.previewClient ? root.previewClient.size : [16, 10]
+                onAct: function (id) { root.order(Windows.lua[id](root.railPreview)); }
+            }
+        }
+    }
+
+    // The command card hides itself: touching the bottom edge under its corner reveals it until
+    // the pointer has been off it for 0.6 s. Hidden, its surface is unmapped: it covers no window
+    // and takes no clicks. Pinned (`pin true` over IPC; no control on screen yet) it stays shown.
+    property bool cardPinned: false
+    property bool cardShown: cardPinned
+    property bool cardMapped: cardPinned
+    function showCard() {
+        cardMapped = true;
+        cardShown = true;
+        cardHide.restart(); // folds again if the pointer never moves onto the card
+    }
+    onCardPinnedChanged: if (cardPinned) showCard(); else cardShown = false
+    onCardShownChanged: if (!cardShown) cardUnmap.restart()
+    Timer { id: cardHide; interval: 600; onTriggered: if (!root.cardPinned && !cardHover.hovered) root.cardShown = false }
+    Timer { id: cardUnmap; interval: 400; onTriggered: if (!root.cardShown) root.cardMapped = false }
+
+    // The edge that reveals it: 288 x 16 at the bottom right, inside the 20 px gap under the windows.
+    // It stays mapped under the card: hiding it while the pointer was on it left its hover state
+    // stuck ("still inside"), so it never fired again. Any movement over it reveals the card.
+    PanelWindow {
+        WlrLayershell.namespace: "artemis-card-edge"
+        WlrLayershell.layer: WlrLayer.Top
+        anchors { bottom: true; right: true }
+        implicitWidth: 288
+        implicitHeight: 16
+        exclusionMode: ExclusionMode.Ignore
+        color: Qt.rgba(0, 0, 0, 1 / 255) // invisible, but a surface with content to take the pointer
+        MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.NoButton
+            onEntered: root.showCard()
+            onPositionChanged: root.showCard()
+        }
+    }
+
+    PanelWindow {
+        visible: root.cardMapped
+        WlrLayershell.namespace: "artemis-card"
+        WlrLayershell.layer: WlrLayer.Top
+        anchors { bottom: true; right: true }
+        implicitWidth: 288
+        implicitHeight: 341
+        exclusionMode: ExclusionMode.Ignore
+        color: "transparent"
+        Item {
+            anchors.fill: parent
+            // Passive, so it sees the pointer over the card's own controls too. Any movement keeps
+            // the card; leaving starts the fold, and the fold never hides it while hovered.
+            HoverHandler {
+                id: cardHover
+                function keep() {
+                    cardHide.stop();
+                    root.cardShown = true;
+                }
+                onHoveredChanged: hovered ? keep() : cardHide.restart()
+                onPointChanged: if (hovered) keep()
+            }
+            CommandCard { x: 8; y: 8; active: root.active && root.cardShown }
+        }
+    }
+}

@@ -1,0 +1,24 @@
+#!/bin/sh
+# Start the Artemis shell (Quickshell, its config in ~/.config/quickshell/artemis), one instance.
+#   start-shell.sh            at login (hyprland.lua): does nothing when it already runs
+#   start-shell.sh restart    after a deploy
+# Its log: ~/.cache/artemis-shell.log
+# The pattern is anchored on the binary's own path: a bare name would also match any command
+# line that mentions it (this script's, an ssh session's).
+P='^[^ ]*quickshell[^ ]* '
+if [ "${1:-}" = restart ]; then
+    pkill -f "$P"
+    while pgrep -f "$P" > /dev/null; do sleep 0.1; done
+fi
+pgrep -f "$P" > /dev/null && exit 0
+mkdir -p "$HOME/.cache" "$HOME/.local/share/fonts"
+# The shell's fonts, seen by everything else that draws text in them (the title bars).
+ln -sfn "$HOME/.config/quickshell/artemis/fonts" "$HOME/.local/share/fonts/artemis"
+# Qt Quick 3D (the Glass's hologram) is the system's (nixos/desktop.nix); its QML modules are not
+# on Quickshell's own import path.
+export QML_IMPORT_PATH=/run/current-system/sw/lib/qt-6/qml
+# Hyprland marks what it starts so its first window opens on the workspace it was started from.
+# The shell has no window of its own, so the first application opened from it would take that
+# mark and open on the workspace of the login, not the one in view.
+unset HL_INITIAL_WORKSPACE_TOKEN
+exec quickshell -c artemis > "$HOME/.cache/artemis-shell.log" 2>&1
