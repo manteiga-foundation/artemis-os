@@ -22,6 +22,8 @@ Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual ma
 
 ## Candidate work
 
+[Verification](../generations/2/verification.md) covers the source export and offline checks, not a boot. [Resume](../generations/2/handoff.md) with an approved disposable ARM64 NixOS guest.
+
 The [candidate package selection](../generations/2/release.md) pairs Files on Super+E with Text Editor. Super+Q remains the terminal. The package and shortcut declarations agree; actual guest launches are outstanding.
 
 Numbered pins work by keyboard in Local Apps. The [restore check](../generations/2/recovery.md) covers only the local pin file. The disposable guest is still required for full recovery.
