@@ -23,6 +23,8 @@ https://github.com/user-attachments/assets/e670b1f5-c81a-4d48-92f2-6d6175fb9e99
 
 CPU, memory and network activity sit on the left. Applications and session controls sit on the right. Switch to **Processes** to explore the live process tree in 3D.
 
+In **AI Simulation**, choose **Memory**, **Processor** or **Uptime**. A white line marks the selected topic. [Watch one complete exchange](docs/glass/exchange.mp4) or [inspect the controls up close](docs/glass/wings.png).
+
 ![The curved Glass surrounds a blue hologram with a memory reading, system charts and application controls.](docs/readme/glass.png)
 
 **02 &nbsp; Windows and the rail**
@@ -34,6 +36,8 @@ A thin white edge marks the active window. Hover over a window in the rail to pr
 **03 &nbsp; Start**
 
 The menu groups tools by task. This view and the header use a sample shift. The catalogue shows the design in progress, not a list of installed tools.
+
+A square marks an open tool in the sample shift. Hover over a tool to see its description below the list. [Compare all four menu groups](docs/start/groups.png).
 
 ![The Start panel shows the defense category with search, suggested actions and a sample case.](docs/readme/start.png)
 

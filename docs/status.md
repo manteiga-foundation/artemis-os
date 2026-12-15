@@ -11,6 +11,13 @@ Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual ma
 - Hyprland provides floating windows and optional tiling. The rail previews, minimizes and restores windows. Press Super+G to see the Glass or return to work, Super+Q for Kitty, Super+V to toggle tiling, Super+F to maximize, Super+N to minimize and Super+Shift+N to restore.
 - The lab captures came from NixOS on ARM64 in Parallels. The screenshots mask local identifiers. The public reference configuration uses example filesystem labels and has no preconfigured login or remote access. It builds a lab bundle, not an installer. It has not been boot-tested as a standalone distribution.
 
+## Reading the interface
+
+- [The Glass](readme/glass.png) and [its three panels](glass/wings.png): the white edge marks the selected view and topic. The moving diamond shows the current step of the [scripted exchange](glass/exchange.mp4). The mesh dims on smaller screens so the overlapping lines stay distinct.
+- [Interaction details](glass/details.png): point at a process to hold its label in place. On the Glass, pressing Sign Out, Restart or Shut Down once displays **PRESS AGAIN**. A second press confirms the action. The last capture shows the desktop at 1280 × 800.
+- [Start](start/groups.png): the selected group has a lit icon. The vertical ARTEMIS OS lettering stays white, with each shadow layer at 52% opacity. A square marks an open tool in the scenario. The key below the list gives way to tool descriptions on hover or instructions during search.
+- [Clock](start/clock.png): hover over the UTC time to see the same moment in the machine's time zone.
+
 ## Next experiments
 
 1. Launch installed applications from Start and pin them to the rail. Distinguish a catalogue entry from an installed app.
