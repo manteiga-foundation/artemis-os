@@ -3,8 +3,7 @@
 // the header (top), the Start panel it opens, the rail of windows (bottom) with the picture of a
 // window it shows when pointed at, the command card (bottom right, autohide). The
 // Glass shows this machine, read from the machine itself (world/machine.mjs); the header and
-// Start still read the emulated world (world/*.mjs) at one minute of its scenario, which the
-// clock here moves.
+// Start combine a sample shift with local SYS and registered Office/System entries.
 // It runs as the Quickshell config "artemis" (home/hypr/start-shell.sh; scripts/shell.sh from the
 // Mac) and is driven while it runs through the functions of the IpcHandler below:
 //   quickshell ipc -c artemis call artemis moment developing
@@ -43,6 +42,8 @@ ShellRoot {
     }
 
     readonly property var startWorld: StartWorld.startAt(minute)
+    readonly property var localApps: glass.launcher.apps
+    PinStore { id: shortcuts; apps: root.localApps }
 
     // The machine's own zone: minutes east of UTC and its short name (the clock turns to it).
     readonly property int zoneOffset: -new Date().getTimezoneOffset()
@@ -104,6 +105,7 @@ ShellRoot {
 
     // Start: `startOpen` is what was asked for; its surfaces stay mapped while the panel folds.
     property bool startOpen: false
+    function browseApps() { startOpen = true; startPanel.switchMode(true); }
     property bool startMapped: false
     onStartOpenChanged: if (startOpen) startMapped = true; else startFold.restart()
     Timer { id: startFold; interval: 200; onTriggered: if (!root.startOpen) root.startMapped = false }
@@ -116,6 +118,7 @@ ShellRoot {
         function width(px: int): void { root.headerWidth = px; }
         function zones(): string { return header.zones(); }
         function start(): bool { root.startOpen = !root.startOpen; return root.startOpen; }
+        function apps(): void { root.browseApps(); }
         function pin(on: bool): void { root.cardPinned = on; }
         function group(id: string): void { startPanel.show(id); }
         function still(on: bool): void { root.glassStill = on; }
@@ -139,7 +142,8 @@ ShellRoot {
                 minute: root.minute, level: root.world.level, condition: root.world.condition,
                 artemis: root.world.artemis.state, waiting: root.world.waitingOnYou,
                 startOpen: root.startOpen, cardPinned: root.cardPinned,
-                sys: { open: header.sysOpen, rows: header.sysRows.map(function (r) { return r[0] + " " + r[1]; }) },
+                sys: { open: header.sysOpen, status: header.reading.status, utc: header.reading.utc,
+                       rows: header.sysRows.map(function (r) { return r[0] + " " + r[1]; }) },
                 clock: { shown: header.clockHere ? "local" : "utc", text: header.clockText, zone: root.zoneName },
                 glass: glass.report(),
                 rail: Object.assign(rail.report(), {
@@ -149,7 +153,7 @@ ShellRoot {
                 }),
                 start: {
                     open: root.startOpen, band: startPanel.bandText, size: [startPanel.fullW, startPanel.fullH],
-                    group: startPanel.group, query: startPanel.query, chosen: startPanel.chosen,
+                    group: startPanel.group, query: startPanel.local ? "" : startPanel.query, chosen: startPanel.chosen,
                     tools: startPanel.found.tools.map(function (t) { return t.id; }),
                     assets: startPanel.found.assets.map(function (a) { return a.id; }),
                     cases: startPanel.found.cases.map(function (c) { return c.id; }),
@@ -174,6 +178,7 @@ ShellRoot {
             live: !root.glassCovered
             footroom: root.railRoom
             still: root.glassStill
+            onBrowseApps: root.browseApps()
         }
     }
 
@@ -192,9 +197,22 @@ ShellRoot {
             active: root.active
             world: root.world
             localClock: World.clockAt(root.minute, root.zoneOffset)
+            reading: glass.reading
             zoneName: root.zoneName
             startOpen: root.startOpen
             onToggleStart: root.startOpen = !root.startOpen
+            onOpenTool: tool => {
+                var target = StartWorld.destination(tool, root.localApps);
+                if (target.kind === "app") {
+                    root.startOpen = false;
+                    glass.open(target.id);
+                } else {
+                    root.startOpen = true;
+                    startPanel.switchMode(false);
+                    startPanel.show("system");
+                    startPanel.pick(tool);
+                }
+            }
         }
     }
 
@@ -205,8 +223,8 @@ ShellRoot {
         WlrLayershell.layer: WlrLayer.Top
         anchors { top: true; right: true }
         margins { right: 14 + header.sysGap; top: 2 }
-        implicitWidth: 246
-        implicitHeight: 92
+        implicitWidth: 340
+        implicitHeight: 116
         exclusionMode: ExclusionMode.Normal
         color: "transparent"
         Item {
@@ -216,6 +234,10 @@ ShellRoot {
             Column {
                 x: 16; y: 15
                 spacing: 8
+                Text {
+                    text: "THIS MACHINE  /  " + header.reading.status + "  " + header.reading.utc
+                    font.family: T.mono; font.pixelSize: 11; color: T.ice
+                }
                 Repeater {
                     model: 3
                     Row {
@@ -232,7 +254,8 @@ ShellRoot {
                         }
                         Text {
                             text: line.r[1]
-                            width: 100
+                            width: 190
+                            fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9
                             anchors.verticalCenter: parent.verticalCenter
                             renderType: Text.NativeRendering
                             font.family: T.mono; font.pixelSize: 12; font.weight: 500
@@ -242,7 +265,7 @@ ShellRoot {
                             width: 64; height: 3
                             anchors.verticalCenter: parent.verticalCenter
                             Rectangle { anchors.fill: parent; color: T.a(T.azure, 0.3) }
-                            Rectangle { width: Math.max(1, Math.round(parent.width * line.r[2])); height: 3; color: T.mist }
+                            Rectangle { visible: line.r[2] !== null; width: Math.max(1, Math.round(parent.width * line.r[2])); height: 3; color: T.mist }
                         }
                     }
                 }
@@ -278,6 +301,12 @@ ShellRoot {
             anchors.fill: parent
             open: root.startOpen
             world: root.startWorld
+            apps: root.localApps
+            pinned: shortcuts.pinned
+            reducedMotion: Quickshell.env("ARTEMIS_REDUCED_MOTION") === "1"
+            onLaunch: id => glass.open(id)
+            onTogglePin: id => shortcuts.toggle(id)
+            onSessionRequest: action => glass.sessionAction(action)
             minute: root.minute
             onClose: root.startOpen = false
         }
@@ -302,6 +331,8 @@ ShellRoot {
             avail: parent.width - 620
             view: root.railView
             icons: root.railIcons
+            pinned: shortcuts.pinned
+            onLaunch: id => glass.open(id)
             active: root.active
             onOrder: function (code) { root.order(code); }
             onPressed: { previewOpen.stop(); root.railPreview = ""; }

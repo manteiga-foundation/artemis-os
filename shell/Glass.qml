@@ -42,6 +42,12 @@ Item {
     // --- The machine ---------------------------------------------------------------------------
     property var state: Machine.empty()
     readonly property var v: Machine.view(state)
+    property real now: Date.now() / 1000
+    readonly property var reading: Machine.watch(state, now, live && active)
+    Timer {
+        interval: 1000; repeat: true; running: g.live && g.active
+        onTriggered: g.now = Date.now() / 1000
+    }
     property var lines: []
     readonly property string collectPath: Qt.resolvedUrl("collect.sh").toString().replace(/^file:\/\//, "")
     Process {
@@ -50,6 +56,7 @@ Item {
         stdout: SplitParser {
             onRead: line => {
                 if (line !== "@@ end") { g.lines.push(line); return; }
+                g.now = Date.now() / 1000;
                 g.state = Machine.step(g.state, Machine.parse(g.lines.join("\n")));
                 g.lines = [];
             }
@@ -58,22 +65,12 @@ Item {
     }
 
     // The applications installed, and opening one.
-    readonly property var entries: DesktopEntries.applications.values
-    readonly property var apps: Machine.apps(entries.map(function (e) { return { id: e.id, name: e.name, icon: e.icon, noDisplay: e.noDisplay, runInTerminal: e.runInTerminal }; }))
-    property string opened: ""
-    function open(id) {
-        for (var i = 0; i < entries.length; i++) {
-            var e = entries[i];
-            if (e.id !== id) continue;
-            if (e.runInTerminal) {
-                var argv = ["kitty", "--title", e.name];
-                for (var a = 0; a < e.command.length; a++) argv.push(e.command[a]);
-                Quickshell.execDetached(argv);
-            } else e.execute();
-            opened = id;
-            return;
-        }
-    }
+    readonly property alias launcher: appLauncher
+    AppLauncher { id: appLauncher }
+    readonly property var apps: Machine.shortcuts(appLauncher.apps)
+    signal browseApps()
+    readonly property string opened: appLauncher.opened
+    function open(id) { appLauncher.open(id); }
 
     // Actions on the machine. One that ends the session is pressed twice: the first press arms
     // it, in gold, for a few seconds.
@@ -85,9 +82,19 @@ Item {
         var a = Machine.ACTIONS.find(function (x) { return x.id === id; });
         if (!a) return;
         if (a.confirm && armed !== id) { armed = id; disarm.restart(); return; }
+        if (a.confirm) { sessionAction(id); return; }
         armed = "";
         done = id;
-        if (!(dry && a.confirm)) Quickshell.execDetached(a.command);
+        Quickshell.execDetached(a.command);
+    }
+    // Start and the Glass confirm independently. Never inherit a first click
+    // from the other surface; only the fixed session commands are eligible.
+    function sessionAction(id) {
+        var a = Machine.ACTIONS.find(function (x) { return x.confirm && x.id === id; });
+        if (!a && id !== "lock") return;
+        armed = "";
+        done = id;
+        if (!dry) Quickshell.execDetached(a ? a.command : ["hyprlock"]);
     }
 
     // Where something is, for the checks: a process, a door or a peer in the hologram, an
@@ -199,7 +206,7 @@ Item {
     Exchange {
         id: exchange
         anchors.fill: core
-        k: g.k; machine: g.v
+        k: g.k; machine: g.v; reading: g.reading
         visible: g.simulation && g.v.ready
         running: visible && g.live && g.active && !g.still
     }
@@ -267,12 +274,12 @@ Item {
         }
         Row {
             id: asks
-            visible: !g.simulation || any
+            visible: !g.simulation || any || g.reading.status !== "LOCAL"
             x: 672 - width / 2; y: g.tallY(g.simulation ? 562 : 577); spacing: 6
-            readonly property bool any: g.v.attention.length > 0
+            readonly property bool any: g.reading.status === "LOCAL" && g.v.attention.length > 0
             Rectangle { visible: asks.any; y: 2; width: 5; height: 5; rotation: 45; color: T.alert }
             Txt {
-                text: asks.any ? g.v.attention.map(function (a) { return a.text.toUpperCase(); }).join("  //  ") : "NOTHING NEEDS YOU"
+                text: g.reading.status !== "LOCAL" ? "READINGS " + g.reading.status : asks.any ? g.v.attention.map(function (a) { return a.text.toUpperCase(); }).join("  //  ") : "NO REPORTED ALERTS"
                 font.pixelSize: asks.any ? 8 : 7; font.letterSpacing: 1.6
                 color: asks.any ? T.alert : T.steel.azure
             }
@@ -316,7 +323,8 @@ Item {
             Txt { x: 1; y: 44; width: 260; elide: Text.ElideRight; font.letterSpacing: 0.4; text: g.v.identity.host + "  //  " + g.v.identity.os.toUpperCase() + "  //  KERNEL " + g.v.identity.kernel; font.pixelSize: 9; color: T.steel.sky }
 
             // PROCESSOR: a spoke for each core, the load on each now and over the last minutes.
-            Title { id: cpuTitle; x: 4; y: 66 * g.f; text: "PROCESSOR"; figure: g.v.processor.text }
+            Num { x: 154; y: 23; text: g.reading.status === "LOCAL" ? g.reading.utc : g.reading.status; color: T.ice }
+            Title { id: cpuTitle; x: 4; y: 66 * g.f; text: "PROCESSOR"; figure: g.reading.rows[0][1] }
             Item {
                 id: radar
                 x: 0; y: cpuTitle.y + 26 + (g.f - 1) * 70; width: 150; height: 150
@@ -372,12 +380,13 @@ Item {
             }
 
             // MEMORY AND STORAGE: what is held of what there is.
-            Title { id: memTitle; x: 4; y: 262 * g.f; text: "MEMORY AND STORAGE"; figure: Math.round(g.v.memory.pct) + "%"; tone: T.views.browser.sky }
+            Title { id: memTitle; x: 4; y: 262 * g.f; text: "MEMORY AND STORAGE"; figure: g.reading.rows[1][1]; tone: T.views.browser.sky }
             Column {
                 x: 4; y: memTitle.y + 32; spacing: 7 + (g.f - 1) * 22
                 Repeater {
                     model: {
-                        var rows = [{ icon: "memory", name: "MEMORY", share: g.v.memory.pct, text: g.v.memory.text, tone: g.v.memory.pct >= 92 ? T.alert : T.views.browser.sky }];
+                        var ok = g.reading.valid.memory;
+                        var rows = [{ icon: "memory", name: "MEMORY", share: ok ? g.v.memory.pct : 0, text: ok ? g.v.memory.text : "—", tone: ok && g.v.memory.pct >= 92 ? T.alert : T.views.browser.sky }];
                         if (g.v.swap) rows.push({ icon: "memory", name: "SWAP", share: g.v.swap.pct, text: g.v.swap.text, tone: T.views.browser.azure });
                         var st = g.v.storage;
                         for (var i = 0; i < st.length && rows.length < 6; i++) {
@@ -404,9 +413,9 @@ Item {
             Row {
                 x: 4; y: netTitle.y + 28; spacing: 8
                 Txt { text: "IN"; color: T.sky }
-                Num { width: 88; text: g.v.network.down; font.pixelSize: 12 }
+                Num { width: 88; text: g.reading.valid.network ? g.v.network.down : "—"; font.pixelSize: 12 }
                 Txt { text: "OUT"; color: T.views.page.sky }
-                Num { width: 88; text: g.v.network.up; font.pixelSize: 12 }
+                Num { width: 88; text: g.reading.valid.network ? g.v.network.up : "—"; font.pixelSize: 12 }
             }
             Item {
                 id: flow
@@ -454,18 +463,23 @@ Item {
                     PathSvg { path: "M112,16 L262,16 L262,38 L124,38 Z" }
                 }
             }
-            Txt { x: 124; y: 20; width: 130; horizontalAlignment: Text.AlignRight; text: "UP " + g.v.identity.uptime; font.pixelSize: 11; font.letterSpacing: 1.8; color: T.white }
+            Txt { x: 124; y: 20; width: 130; horizontalAlignment: Text.AlignRight; text: g.reading.valid.uptime ? "UP " + g.v.identity.uptime : "UP —"; font.pixelSize: 11; font.letterSpacing: 1.8; color: T.white }
             Txt {
                 x: 0; y: 44; width: 261; horizontalAlignment: Text.AlignRight; font.pixelSize: 9; font.letterSpacing: 0.4; elide: Text.ElideRight; color: T.steel.sky
-                text: g.v.identity.generation + "  //  FIREWALL " + (g.v.identity.firewall === "active" ? "ON" : "OFF") + "  //  " + g.v.identity.user.toUpperCase()
+                text: (g.v.identity.generation ? g.v.identity.generation + "  //  " : "") + "FIREWALL " + g.v.identity.firewallLabel + "  //  " + g.v.identity.user.toUpperCase()
             }
 
             // APPLICATIONS: what is installed, a press away.
-            Title { id: appsTitle; x: 6; y: 66 * g.f; text: "APPLICATIONS"; figure: String(g.apps.length) }
+            Title {
+                id: appsTitle; x: 6; y: 66 * g.f; text: "APPLICATIONS"
+                figure: "ALL  /  " + appLauncher.apps.length + "  ↗"
+                tone: g.hot === "allApps" ? T.neon : T.ice
+                Component.onCompleted: g.spots.allApps = appsTitle
+            }
             Grid {
                 x: 6; y: appsTitle.y + 30; columns: 4; columnSpacing: 4; rowSpacing: 7 + (g.f - 1) * 26
                 Repeater {
-                    model: g.apps.slice(0, 8)
+                    model: g.apps
                     Item {
                         id: app
                         required property var modelData
@@ -480,16 +494,18 @@ Item {
                         Image {
                             id: art
                             x: 16; y: 8; width: 28; height: 28
-                            source: "image://icon/" + app.modelData.icon
+                            source: app.modelData.icon ? "image://icon/" + app.modelData.icon : ""
                             sourceSize: Qt.size(96, 96)
                             visible: false
                         }
                         // In the glass's own light at rest; its true colours under the pointer.
                         MultiEffect {
                             anchors.fill: art; source: art
+                            visible: art.status === Image.Ready
                             colorization: app.lit ? 0 : 0.77; colorizationColor: T.frost
                             brightness: app.lit ? 0 : 0.16
                         }
+                        Icon { anchors.fill: art; visible: art.status !== Image.Ready; name: "software"; color: app.lit ? T.white : T.mist }
                         Txt { y: 45; width: 60; horizontalAlignment: Text.AlignHCenter; text: app.modelData.name.toUpperCase(); font.pixelSize: 9; font.letterSpacing: 0.3; elide: Text.ElideRight; color: app.lit ? T.white : T.mist }
 
                     }
@@ -592,7 +608,14 @@ Item {
     // answer is worked out here from where each thing is drawn: the pointer is on it when it is
     // inside the four corners it is drawn between.
     property string hot: ""  // "app:<id>" or "action:<id>"
-    onLiveChanged: if (!live) hot = ""
+    onLiveChanged: {
+        now = Date.now() / 1000;
+        if (!live) {
+            hot = "";
+            // A new collector starts a new pair, even after a short cover.
+            state = Object.assign({}, state, { last: null });
+        }
+    }
     function inside(item, x, y) {
         var c = [item.mapToItem(g, 0, 0), item.mapToItem(g, item.width, 0), item.mapToItem(g, item.width, item.height), item.mapToItem(g, 0, item.height)];
         var sign = 0;
@@ -618,6 +641,7 @@ Item {
         onTapped: (at) => {
             var key = g.under(at.position.x, at.position.y);
             if (key.indexOf("app:") === 0) g.open(key.slice(4));
+            else if (key === "allApps") g.browseApps();
             else if (key.indexOf("action:") === 0) g.act(key.slice(7));
             else if (key.indexOf("centre:") === 0) g.selectCentre(key.slice(7));
         }

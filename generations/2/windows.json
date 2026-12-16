@@ -1,0 +1,155 @@
+{
+  "office:browser": {
+    "desktopId": "firefox",
+    "mappedAppIds": [
+      "firefox"
+    ]
+  },
+  "office:calendar": {
+    "desktopId": "org.gnome.Calendar",
+    "mappedAppIds": [
+      "org.gnome.Calendar"
+    ]
+  },
+  "office:documents": {
+    "desktopId": "writer",
+    "mappedAppIds": [
+      "libreoffice-writer",
+      "soffice"
+    ]
+  },
+  "office:files": {
+    "desktopId": "org.gnome.Nautilus",
+    "mappedAppIds": [
+      "org.gnome.Nautilus"
+    ]
+  },
+  "office:mail": {
+    "desktopId": "thunderbird",
+    "mappedAppIds": [
+      "thunderbird"
+    ]
+  },
+  "office:meetings": {
+    "desktopId": "artemis-meetings",
+    "mappedAppIds": [
+      "firefox"
+    ]
+  },
+  "office:messages": {
+    "desktopId": "element-desktop",
+    "mappedAppIds": [
+      "electron"
+    ]
+  },
+  "office:notes": {
+    "desktopId": "appimagekit-joplin",
+    "mappedAppIds": [
+      "appimagekit-joplin"
+    ]
+  },
+  "office:reader": {
+    "desktopId": "org.gnome.Papers",
+    "mappedAppIds": [
+      "org.gnome.Papers"
+    ]
+  },
+  "office:sheets": {
+    "desktopId": "calc",
+    "mappedAppIds": [
+      "libreoffice-calc",
+      "soffice"
+    ]
+  },
+  "office:slides": {
+    "desktopId": "impress",
+    "mappedAppIds": [
+      "libreoffice-impress",
+      "soffice"
+    ]
+  },
+  "office:vault": {
+    "desktopId": "org.keepassxc.KeePassXC",
+    "mappedAppIds": [
+      "org.keepassxc.KeePassXC"
+    ]
+  },
+  "system:accounts": {
+    "desktopId": "org.gnome.seahorse.Application",
+    "mappedAppIds": [
+      "org.gnome.seahorse.Application"
+    ]
+  },
+  "system:connections": {
+    "desktopId": "nm-connection-editor",
+    "mappedAppIds": [
+      "nm-connection-editor"
+    ]
+  },
+  "system:containers": {
+    "desktopId": "com.github.marhkb.Pods",
+    "mappedAppIds": [
+      "com.github.marhkb.Pods"
+    ]
+  },
+  "system:displays": {
+    "desktopId": "network.cycles.wdisplays",
+    "mappedAppIds": [
+      "wdisplays"
+    ]
+  },
+  "system:editor": {
+    "desktopId": "codium",
+    "mappedAppIds": [
+      "codium"
+    ]
+  },
+  "system:logs": {
+    "desktopId": "org.gnome.Logs",
+    "mappedAppIds": [
+      "org.gnome.Logs"
+    ]
+  },
+  "system:machines": {
+    "desktopId": "virt-manager",
+    "mappedAppIds": [
+      ".virt-manager-wrapped"
+    ]
+  },
+  "system:monitor": {
+    "desktopId": "btop",
+    "mappedAppIds": [
+      "kitty"
+    ]
+  },
+  "system:notebooks": {
+    "desktopId": "jupyterlab",
+    "mappedAppIds": [
+      "kitty"
+    ]
+  },
+  "system:settings": {
+    "desktopId": "nwg-look",
+    "mappedAppIds": [
+      "nwg-look"
+    ]
+  },
+  "system:sound": {
+    "desktopId": "org.pulseaudio.pavucontrol",
+    "mappedAppIds": [
+      "org.pulseaudio.pavucontrol"
+    ]
+  },
+  "system:source": {
+    "desktopId": "org.gnome.gitg",
+    "mappedAppIds": [
+      "org.gnome.gitg"
+    ]
+  },
+  "system:terminal": {
+    "desktopId": "kitty",
+    "mappedAppIds": [
+      "kitty"
+    ]
+  }
+}

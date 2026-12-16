@@ -6,6 +6,17 @@ import * as Dialogue from '../../shell/world/dialogue.mjs';
 const samples = snapshots(readFileSync(new URL('./fixtures/machine.txt', import.meta.url), 'utf8'));
 const machine = view(samples.reduce((s, t) => step(s, parse(t)), empty()));
 
+test('turns retain the time of the local sample and refuse stale or missing evidence', () => {
+  const source = { status: 'LOCAL', utc: '14:25:03 UTC', valid: { memory: true, processor: false, uptime: true } };
+  const turn = Dialogue.begin('memory', machine, source);
+  expect(turn.utc).toBe('14:25:03 UTC');
+  expect(Dialogue.begin('processor', machine, source)).toBeNull();
+  source.status = 'STALE';
+  source.utc = '14:25:20 UTC';
+  expect(Dialogue.begin('memory', machine, source)).toBeNull();
+  expect(turn.utc).toBe('14:25:03 UTC');
+});
+
 test('a simulated turn carries a prompt, context, a tool round trip and a streamed answer from one snapshot', () => {
   const turn = Dialogue.begin('memory', machine);
   const at = ms => Dialogue.frame(turn, ms);

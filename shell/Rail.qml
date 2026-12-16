@@ -15,10 +15,12 @@ Item {
     property real avail: 1340       // the room it may take
     property var icons: ({})        // a window class -> its icon's name ("" when it has none)
     property bool active: true
+    property var pinned: []
+    signal launch(string id)
     signal order(string code)       // a line for the compositor
     signal pressed()
 
-    readonly property var m: W.measure(view, avail)
+    readonly property var m: W.measure(view, avail, pinned)
     readonly property var items: W.place(view, m)
     readonly property int gap: 4    // the clear space at the end of each thing's width
     width: m.width
@@ -36,6 +38,7 @@ Item {
         return null;
     }
     function keyOf(it) {
+        if (it.kind === "pin") return "pin:" + it.app.id;
         return it.kind === "key" ? "glass" : it.kind === "tab" ? "workspace:" + it.id : it.kind === "heldtab" ? "held" : "window:" + it.address;
     }
     readonly property string hotKey: hot ? keyOf(hot) : ""
@@ -45,6 +48,7 @@ Item {
         var it = hot;
         if (!it || it.kind === "heldtab") return;
         if (it.kind === "key") order(W.lua.glass());
+        else if (it.kind === "pin") launch(it.app.id);
         else if (it.kind === "tab") order(W.lua.workspace(it.id));
         else order(W.lua.press(it.address));
         pressed();
@@ -81,7 +85,7 @@ Item {
         property string app
         property bool lit: false
         property color tone: T.mist
-        readonly property string name: rail.icons[app] || ""
+        property string name: rail.icons[app] || ""
         width: 16; height: 16
         Image {
             id: art
@@ -92,11 +96,11 @@ Item {
         }
         MultiEffect {
             anchors.fill: art; source: art
-            visible: ai.name !== ""
+            visible: art.status === Image.Ready
             colorization: ai.lit ? 0 : 0.85; colorizationColor: ai.tone
             brightness: ai.lit ? 0 : 0.2
         }
-        Icon { anchors.fill: parent; visible: ai.name === ""; name: "software"; color: ai.lit ? T.white : ai.tone }
+        Icon { anchors.fill: parent; visible: art.status !== Image.Ready; name: "software"; color: ai.lit ? T.white : ai.tone }
     }
 
     Chamfer { anchors.fill: parent; cut: 10; fill: T.a(T.bg2, 0.92); border: T.a(T.azure, 0.5) }
@@ -131,6 +135,18 @@ Item {
                     color: rail.view.glass || it.lit ? T.white : T.mist
                 }
                 Tube { visible: rail.view.glass; x: 6; y: 5; width: parent.width - 6 }
+            }
+
+            // A shortcut has no window address, preview or focus tube.
+            Item {
+                visible: it.d.kind === "pin"
+                width: it.w; height: parent.height
+                Accessible.role: Accessible.Button
+                Accessible.name: visible ? "Launch " + it.d.app.name : ""
+                Accessible.onPressAction: if (visible) rail.launch(it.d.app.id)
+                Rectangle { y: 6; width: parent.width; height: 28; color: T.a(T.royal, it.lit ? 0.42 : 0.14) }
+                AppIcon { anchors.centerIn: parent; name: it.d.kind === "pin" ? it.d.app.icon : ""; lit: it.lit }
+                Rectangle { x: 14; y: 30; width: 4; height: 2; color: T.ice }
             }
 
             // A workspace's number, before its windows.
@@ -171,7 +187,7 @@ Item {
                 }
                 AppIcon {
                     x: it.d.kind === "tile" ? Math.round((parent.width - 16) / 2) : 9; y: 12
-                    app: it.d.app || ""
+                    app: win.visible ? it.d.app : ""
                     lit: win.inUse || it.lit
                     tone: win.held ? T.steel.sky : T.mist
                 }

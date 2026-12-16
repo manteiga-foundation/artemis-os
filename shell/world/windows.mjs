@@ -77,16 +77,19 @@ export function rail(clients, active, focused) {
  * carry their titles while there is room for it (each gives up width alike, down to SLATE_MIN);
  * windows elsewhere are tiles. Without room for titles everything is a tile.
  */
-export function measure(view, avail) {
+export function measure(view, avail, pinned = []) {
   const count = (here) => view.groups.filter((g) => g.here === here).reduce((n, g) => n + g.windows.length, 0);
   const titled = count(true) + view.held.length;
   const tiles = count(false);
-  const fixed = 2 * PAD + KEY + TAB * (view.groups.length + (view.held.length ? 1 : 0)) + TILE * tiles;
+  const base = 2 * PAD + KEY + TAB * (view.groups.length + (view.held.length ? 1 : 0)) + TILE * tiles;
+  const minimum = base + titled * (base + titled * SLATE_MIN <= avail ? SLATE_MIN : TILE);
+  const pins = pinned.slice(0, Math.max(0, Math.floor((avail - minimum) / TILE)));
+  const fixed = base + pins.length * TILE;
   const each = titled ? Math.floor((avail - fixed) / titled) : SLATE_MAX;
   const titles = each >= SLATE_MIN;
   const slate = titles ? Math.min(SLATE_MAX, each) : TILE;
   const width = fixed + slate * titled;
-  return { titles, slate, width, fits: width <= avail };
+  return { titles, slate, width, fits: width <= avail, pins };
 }
 
 /**
@@ -102,6 +105,7 @@ export function place(view, m) {
     x += w;
   };
   put({ kind: 'key' }, KEY);
+  for (const app of m.pins) put({ kind: 'pin', app }, TILE);
   for (const g of view.groups) {
     put({ kind: 'tab', id: g.id, here: g.here }, TAB);
     const titled = g.here && m.titles;

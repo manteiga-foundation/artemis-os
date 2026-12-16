@@ -1,5 +1,7 @@
 # Lab guide
 
+To try the desktop without changing an installed system, follow the [Generation 2 ARM64 live ISO guide](live.md). The bundle below is a different, build-only target.
+
 Use a disposable Linux environment. You can run the unit tests without a desktop. For the Nix build, use a NixOS builder with `<nixpkgs>` available. The reference build used NixOS 26.11 on ARM64. Choose a matching, trusted Nixpkgs source; the default search path is not a lock file.
 
 ```sh

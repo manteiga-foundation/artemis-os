@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Shapes
 import "Theme.js" as T
+import "world/machine.mjs" as Machine
 
 Item {
     id: h
@@ -13,6 +14,7 @@ Item {
     property var world
     property bool startOpen: false
     signal toggleStart()
+    signal openTool(string tool)
 
     // The same moment in the machine's own zone: the clock turns to it under the pointer.
     property var localClock: world.clock
@@ -44,13 +46,9 @@ Item {
         return k === "detections" && h.world.detections1h > 0 ? "+" + h.world.detections1h : "";
     }
     readonly property var stateWords: ({ watching: "WATCHING", hunting: "HUNTING", thinking: "THINKING", acting: "ACTING", waiting: "WAITING ON YOU" })
-    // The machine itself, each row a caption, a figure and a share of full scale: processor,
-    // memory, and its link in megabits a second (in, out; full scale 100 in).
-    readonly property var sysRows: [
-        ["CPU", world.sys.cpu + "%", world.sys.cpu / 100],
-        ["RAM", world.sys.mem + "%", world.sys.mem / 100],
-        ["NET", "\u2193" + world.sys.net.down + " \u2191" + world.sys.net.up + " Mb/s", Math.min(1, world.sys.net.down / 100)]
-    ]
+    // Only SYS leaves the sample shift. Never substitute the scenario on a gap.
+    property var reading: Machine.watch(Machine.empty(), 0, false)
+    readonly property var sysRows: reading.rows
     // The pointer is on the machine's cell: the shell hangs the figures under it, `sysGap` from
     // the header's right edge.
     readonly property bool sysOpen: sys.open
@@ -224,10 +222,18 @@ Item {
     component IconButton: Item {
         id: ib
         property string icon
+        required property string tool
+        required property string label
+        Accessible.role: Accessible.Button
+        Accessible.name: label
+        Accessible.onPressAction: h.openTool(tool)
         width: 22; height: 22
         Chamfer { anchors.fill: parent; fill: im.containsMouse ? T.a(T.royal, 0.4) : T.a(T.base, 0.2); border: T.a(T.azure, 0.5) }
         Icon { name: ib.icon; width: 13; height: 13; anchors.centerIn: parent; color: im.containsMouse ? T.white : T.sky }
-        MouseArea { id: im; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor }
+        MouseArea {
+            id: im; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+            onClicked: h.openTool(ib.tool)
+        }
     }
 
     RowLayout {
@@ -301,8 +307,12 @@ Item {
             }
             Row {
                 id: place
-                spacing: 9
+                spacing: h.compact >= 4 ? 5 : 9
                 anchors.verticalCenter: parent.verticalCenter
+                Text {
+                    text: "SIM"; color: T.steel.sky; anchors.verticalCenter: parent.verticalCenter
+                    font.family: T.mono; font.pixelSize: 10; font.letterSpacing: 1
+                }
                 // Five pips, lit up to the level.
                 Row {
                     spacing: 3
@@ -515,8 +525,8 @@ Item {
             id: system
             spacing: 8
             Layout.alignment: Qt.AlignVCenter
-            IconButton { icon: "speaker"; anchors.verticalCenter: parent.verticalCenter }
-            IconButton { icon: "cog"; anchors.verticalCenter: parent.verticalCenter }
+            IconButton { icon: "speaker"; label: "Sound"; tool: "sound"; anchors.verticalCenter: parent.verticalCenter }
+            IconButton { icon: "cog"; label: "Appearance settings"; tool: "settings"; anchors.verticalCenter: parent.verticalCenter }
 
             // The machine: three small meters (processor, memory, network). With the pointer on
             // it the shell hangs the figures under it, so nothing in the strip is covered.
@@ -551,7 +561,7 @@ Item {
                             Item {
                                 width: 3; height: 12
                                 Rectangle { anchors.fill: parent; color: T.a(T.azure, 0.3) }
-                                Rectangle { width: 3; height: Math.max(1, Math.round(12 * h.sysRows[index][2])); y: 12 - height; color: T.mist }
+                                Rectangle { visible: h.sysRows[index][2] !== null; width: 3; height: Math.max(1, Math.round(12 * h.sysRows[index][2])); y: 12 - height; color: T.mist }
                             }
                         }
                     }

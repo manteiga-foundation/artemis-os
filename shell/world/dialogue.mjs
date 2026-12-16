@@ -4,21 +4,22 @@ export const duration = 14000;
 
 export const topics = ['memory', 'processor', 'uptime'];
 
-export function begin(topic, machine) {
-  if (!machine.ready) return null;
+export function begin(topic, machine, source) {
+  if (!machine.ready || (source && (source.status !== 'LOCAL' || !source.valid[topic]))) return null;
+  const utc = source ? source.utc : '';
   if (topic === 'memory') {
     const result = machine.memory.text;
-    return { topic, question: 'How much memory am I using?', tool: 'Memory', result,
+    return { topic, utc, question: 'How much memory am I using?', tool: 'Memory', result,
       answer: `Memory in use: ${result}.` };
   }
   if (topic === 'processor') {
     const result = machine.processor.text;
-    return { topic, question: 'How busy is the processor?', tool: 'Processor', result,
+    return { topic, utc, question: 'How busy is the processor?', tool: 'Processor', result,
       answer: `The processor was ${result} busy when you asked.` };
   }
   if (topic === 'uptime') {
     const result = machine.identity.uptime;
-    return { topic, question: 'How long has this machine been running?', tool: 'Uptime', result,
+    return { topic, utc, question: 'How long has this machine been running?', tool: 'Uptime', result,
       answer: `Time since startup: ${result}.` };
   }
   return null;

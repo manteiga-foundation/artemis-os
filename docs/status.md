@@ -1,12 +1,12 @@
-# Artemis OS · Generation 1
+# Artemis OS · Generation 2 live preview
 
-The [Generation 2 ARM64 live preview](https://github.com/manteiga-foundation/artemis-os/releases/tag/generation-2-live) boots in a UEFI VM without a hard disk. See the [download and verification guide](https://github.com/manteiga-foundation/artemis-os/blob/generation-2-live/docs/live.md) and [boot evidence](https://github.com/manteiga-foundation/artemis-os/blob/generation-2-live/generations/2/verification.md). It is not an installer or a stable generation. The rest of this page covers the Generation 1 source on main.
+The default branch contains the [Generation 2 live preview](https://github.com/manteiga-foundation/artemis-os/releases/tag/generation-2-live). The ARM64 ISO booted in a diskless UEFI VM, listed 38 applications and opened Calculator. See the [download guide](live.md), [boot evidence](../generations/2/verification.md) and [remaining work](../generations/2/plan.json). This preview is not a disk installer or a stable release. The reference gallery below shows the [Generation 1 baseline](../generations/2/baseline.md).
 
 `GENERATION` tracks complete Artemis builds. The small generation number in the original Glass captures is the VM's NixOS system profile, not the Artemis release. The source now labels that counter `NIXOS GEN`.
 
-Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual machine. This is the first public source snapshot. The earlier design studies, local branches and short commit IDs mentioned in the design plan and genome refer to the private workshop. The public history starts here.
+Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual machine. The earlier design studies, local branches and short commit IDs mentioned in the design plan and genome refer to the private workshop. Public history starts with Generation 1.
 
-## On the desktop
+## Generation 1 reference desktop
 
 - The Glass reads local CPU, memory, storage, network, processes and sessions. Its central view switches between a live process scene and a scripted conversation. The script takes one real reading per turn. It calls no AI provider.
 - The header and Start use an emulated watch. Search filters the catalogue. Start does not install or launch the listed tools. Application controls on the Glass use the machine's own apps.
@@ -20,7 +20,31 @@ Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual ma
 - [Start](start/groups.png): the selected group has a lit icon. The vertical ARTEMIS OS lettering stays white, with each shadow layer at 52% opacity. A square marks an open tool in the scenario. The key below the list gives way to tool descriptions on hover or instructions during search.
 - [Clock](start/clock.png): hover over the UTC time to see the same moment in the machine's time zone.
 
-## Next experiments
+## Candidate work
+
+The [ARM checkpoint](../generations/2/verification.md) passed direct boot, Nix registration, greeter service and poweroff. All 25 grouped application routes mapped matching windows in one private Wayland session. [Launch checks](../generations/2/apps.md) include a pinned Calculator across shell restart and an offline note reopened from Files. These are not a graphical Hyprland boot or an upgrade rehearsal.
+
+Start uses Hyprlock and separately confirmed session exits. The isolated desktop test records requests in dry mode, never ending the builder's session. The desktop declares system-wide document defaults rather than writing a user's preferences.
+
+The header speaker and cog use the same Sound and Settings entries as Start. If an entry is missing, the System group explains why. The private shell check is `TEST_DESKTOP=1 bash tests/wayland/run.sh BUNDLE PIN`; omit the variable for the grouped launcher suite.
+
+[Office and System](../generations/2/apps.md) now open registered applications from Start. The Glass keeps eight shortcuts and a link to all entries. Unavailable firewall state reads UNKNOWN rather than OFF. The [window record](../generations/2/windows.json) covers isolated Wayland launches, not service connectivity.
+
+The [builder record](../generations/2/apps.md) describes the original baseline. A separately requested desktop update subsequently integrated the desktop module and shell on the existing guest. The live ISO was built from the public source with a separate temporary account. It neither copies nor activates the builder profile.
+
+[Verification](../generations/2/verification.md) separates the ARM system build, direct kernel boot and private Wayland launcher checks. [Resume](../generations/2/handoff.md) on this branch. The current builder's desktop is not a test target.
+
+The [candidate package selection](../generations/2/release.md) pairs Files on Super+E with Text Editor. Super+Q remains the terminal. Calendar now declares its local data service. The existing media and brightness shortcuts have command providers; hardware behavior still needs checking.
+
+Numbered pins work by keyboard in Local Apps. The [restore check](../generations/2/recovery.md) covers only the local pin file. The disposable guest is still required for full recovery.
+
+Compare the [three editor lookups](../generations/2/design.md). These are interactive Qt studies on a still backdrop, not a new desktop gallery. The local shelf contracts as results narrow.
+
+[Local readings](../generations/2/watch.md) feed SYS and timestamp each simulated answer. The estate, proposals and shift clock remain simulated. Coverage pauses collection; stale readings do not start a turn.
+
+The [local launcher](../generations/2/launcher.md) separates desktop entries from the sample shift. `ARTEMIS_REDUCED_MOTION=1` at shell startup skips Start's unfolding and neon strike. The rail prioritizes existing window labels over shortcuts.
+
+## Generation 1 experiments
 
 1. Launch installed applications from Start and pin them to the rail. Distinguish a catalogue entry from an installed app.
 2. Replace the header's scenario with local readings. Show stale or missing data without calling it zero.

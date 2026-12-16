@@ -10,6 +10,8 @@ import "world/dialogue.mjs" as Dialogue
 Item {
     id: exchange
     required property var machine
+    required property var reading
+    property string requested: "memory"
     required property real k
     required property bool running
     property int frames: 0
@@ -27,17 +29,22 @@ Item {
     // closer together, so let more of the background show between crossings.
     readonly property real wireAlpha: Math.min(0.85, 0.39 + 0.18 * zoom)
     function ask(topic) {
-        var next = Dialogue.begin(topic, machine);
-        if (!next) return;
+        requested = topic;
         elapsed = 0;
-        turn = next;
+        turn = visible && reading && machine ? Dialogue.begin(topic, machine, reading) : null;
     }
     function report() {
-        return turn ? { topic: turn.topic, question: question.text, route: event.route,
+        return turn ? { topic: turn.topic, utc: turn.utc, question: question.text, route: event.route,
                         result: turn.result, answer: event.answer, detail: detail.text } : {};
     }
-    onMachineChanged: if (!turn && machine.ready) ask(Dialogue.topics[0])
-    Component.onCompleted: if (!turn) ask(Dialogue.topics[0])
+    function refresh() {
+        if (!visible || !reading || reading.status !== "LOCAL") turn = null;
+        else if (!turn) ask(requested);
+    }
+    // The view and freshness are bindings on the same snapshot. Read both after propagation.
+    onReadingChanged: Qt.callLater(refresh)
+    onVisibleChanged: Qt.callLater(refresh)
+    Component.onCompleted: refresh()
     Timer {
         id: tick
         interval: 33; repeat: true; running: exchange.running && exchange.turn !== null
@@ -228,7 +235,7 @@ Item {
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 9 * exchange.k; spacing: 3 * exchange.k
-        Caption { anchors.horizontalCenter: parent.horizontalCenter; text: "YOU  //  " + (exchange.turn ? exchange.turn.tool.toUpperCase() : ""); color: T.player }
+        Caption { anchors.horizontalCenter: parent.horizontalCenter; text: exchange.turn ? "YOU  //  " + exchange.turn.tool.toUpperCase() + "  //  " + exchange.turn.utc : "WAITING FOR LOCAL DATA"; color: T.player }
         Caption {
             id: question
             anchors.horizontalCenter: parent.horizontalCenter; text: exchange.turn ? exchange.turn.question : ""

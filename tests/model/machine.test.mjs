@@ -2,11 +2,39 @@
 // what the Glass draws from them. The fixture is three real snapshots of the development VM, two
 // seconds apart, names changed.
 import { test, expect, describe } from 'bun:test';
+import * as Machine from '../../shell/world/machine.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { parse, snapshots, step, empty, view, place, relief, apps, ACTIONS, HISTORY, ISLAND, rate, bytes, span, tidy } from '../../shell/world/machine.mjs';
 
 const TEXT = readFileSync(new URL('./fixtures/machine.txt', import.meta.url), 'utf8');
 const SNAPS = snapshots(TEXT);
+
+test('SYS takes only current local samples and never turns a gap into an idle reading', () => {
+  expect(Machine.watch).toBeFunction();
+  const a = parse(SNAPS[0]), b = parse(SNAPS[1]);
+  const first = step(empty(), a), next = step(first, b);
+  const at = (state, time, live = true) => Machine.watch(state, time, live);
+  const values = w => w.rows.map(r => r[1]);
+  expect(at(empty(), a.time).status).toBe('WAITING');
+  expect(values(at(first, a.time))).toEqual(['—', '17%', '—']);
+  const fresh = at(next, b.time);
+  expect(fresh.status).toBe('LOCAL');
+  expect(fresh.utc).toBe(new Date(b.time * 1000).toISOString().slice(11, 19) + ' UTC');
+  expect(fresh.rows[0][1]).toBe(view(next).processor.text);
+  expect(fresh.rows[2][1]).toContain(rate(next.net.down));
+  for (const gap of [at(next, b.time + 7), at(next, b.time - 1), at(next, b.time, false)]) {
+    expect(values(gap)).toEqual(['—', '—', '—']);
+    expect(gap.rows.every(r => r[2] === null)).toBe(true);
+  }
+  expect(at(next, b.time, false).status).toBe('PAUSED');
+  const resumed = step(first, Object.assign({}, b, { time: b.time + 30 }));
+  expect(values(at(resumed, resumed.last.time))[0]).toBe('—');
+  const idle = step(first, Object.assign({}, b, { net: a.net }));
+  expect(values(at(idle, b.time))[2]).toBe('↓0 b/s ↑0 b/s');
+  const missing = step(first, parse(withSection(withSection(SNAPS[1], 'meminfo', 'MemTotal: 100 kB'), 'stat', '')));
+  expect(values(at(missing, b.time)).slice(0, 2)).toEqual(['—', '—']);
+  expect(values(at(step(missing, parse(SNAPS[2])), parse(SNAPS[2]).time))[0]).toBe('—');
+});
 const run = (snaps = SNAPS) => snaps.reduce((s, t) => step(s, parse(t)), empty());
 /** A snapshot's text with one section replaced. */
 const withSection = (text, name, body) => text.replace(new RegExp(`@@ ${name}\\n[^@]*`), `@@ ${name}\n${body}\n`);
@@ -161,6 +189,14 @@ describe('what the Glass draws', () => {
   test('a healthy machine asks for nothing', () => {
     expect(v.attention).toEqual([]);
   });
+  test('unavailable service status does not assert that the firewall is off', () => {
+    for (const status of ['', 'unknown', 'activating']) {
+      const local = view(run([SNAPS[0].replace('firewall active', 'firewall ' + status)]));
+      expect(local.attention.some(a => a.id === 'firewall')).toBe(false);
+      expect(local.identity.firewallLabel).toBe('UNKNOWN');
+    }
+    expect(v.identity.firewallLabel).toBe('ON');
+  });
   test('what needs the operator: a failed unit, the firewall off, a disk nearly full', () => {
     const bad = SNAPS.slice();
     bad[0] = withSection(bad[0], 'failed', 'nginx.service loaded failed failed Web server');
@@ -272,6 +308,20 @@ describe('applications and actions', () => {
       { id: 'htop', name: 'Htop', icon: 'htop', terminal: true },
       { id: 'kitty', name: 'kitty', icon: 'kitty', terminal: false },
     ]);
+  });
+  test('the Glass reports only visible shortcuts and keeps the terminal reachable in a large registry', () => {
+    expect(Machine.shortcuts).toBeFunction();
+    const many = Array.from({ length: 15 }, (_, i) => ({ id: 'a' + i, name: 'A' + i, icon: 'a' + i }));
+    const all = apps(many.concat(found));
+    const shown = Machine.shortcuts(all);
+    expect(shown).toHaveLength(8);
+    expect(shown[0].id).toBe('kitty');
+    expect(new Set(shown.map(a => a.id)).size).toBe(8);
+    expect(Machine.shortcuts([])).toEqual([]);
+    expect(all[0].id).not.toBe('kitty');
+    const office = { id: 'writer', name: 'LibreOffice Writer' };
+    expect(Machine.shortcuts([office])[0].name).toBe('Writer');
+    expect(office.name).toBe('LibreOffice Writer');
   });
   test('every action is a command of the machine itself; the ones that end the session ask twice', () => {
     expect(new Set(ACTIONS.map((a) => a.id)).size).toBe(ACTIONS.length);

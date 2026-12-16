@@ -7,6 +7,8 @@
 
 /** Snapshots of history kept: two minutes at one every two seconds. */
 export const HISTORY = 60;
+// Three missed two-second samples. Don't compute rates over a covered interval.
+const MAX_AGE = 6;
 /** The radius of the hologram's island, in its own units. */
 export const ISLAND = 300;
 
@@ -104,6 +106,8 @@ export function parse(text) {
 
   snap.load = fields((s.load || ['0 0 0'])[0]).slice(0, 3).map(Number);
   snap.uptime = Math.floor(Number(fields((s.uptime || ['0'])[0])[0]));
+  snap.memoryRead = Number.isFinite(mem.MemAvailable) && mem.MemAvailable >= 0 && mem.MemAvailable <= mem.MemTotal && mem.MemTotal > 0;
+  snap.uptimeRead = !!(s.uptime && s.uptime.length && Number.isFinite(snap.uptime) && snap.uptime >= 0);
 
   // /proc/<pid>/stat: "pid (name) state ppid ...". The name may hold spaces and brackets.
   snap.procs = (s.procs || []).map((line) => {
@@ -175,7 +179,7 @@ export function step(state, snap) {
   for (const slow of ['disks', 'sessions', 'failed', 'identity']) if (snap[slow]) next[slow] = snap[slow];
 
   const cores = snap.cpus.slice(1);
-  const sameCores = prev && prev.cpus.length === snap.cpus.length;
+  const sameCores = prev && snap.cpus.length > 0 && prev.cpus.length === snap.cpus.length;
   next.cores = cores.map((c, i) => (sameCores ? share(c, prev.cpus[i + 1]) : 0));
   next.total = sameCores ? share(snap.cpus[0], prev.cpus[0]) : 0;
 
@@ -183,6 +187,15 @@ export function step(state, snap) {
   const sum = (list, key) => list.reduce((a, i) => a + i[key], 0);
   const flow = (key) => (dt > 0 ? Math.max(0, (sum(snap.net, key) - sum(prev.net, key)) / dt) : 0);
   next.net = { name: snap.net.map((i) => i.name).join(' '), down: flow('rx'), up: flow('tx') };
+  const paired = dt > 0 && dt <= MAX_AGE;
+  next.valid = {
+    memory: snap.memoryRead, uptime: snap.uptimeRead,
+    processor: !!(paired && sameCores && snap.cpus[0].total > prev.cpus[0].total && snap.cpus[0].busy >= prev.cpus[0].busy && Number.isFinite(next.total)),
+    network: !!(paired && snap.net.length && snap.net.length === prev.net.length && snap.net.every((n, i) => {
+      const p = prev.net[i];
+      return n.name === p.name && n.rx >= p.rx && n.tx >= p.tx && Number.isFinite(n.rx) && Number.isFinite(n.tx);
+    })),
+  };
 
   // A process's share of one core: the ticks it took over the ticks one core had.
   const perCore = sameCores && cores.length ? (snap.cpus[0].total - prev.cpus[0].total) / cores.length : 0;
@@ -209,6 +222,22 @@ export function step(state, snap) {
     next.history = { total: pushed(h.total, next.total), cores: pushed(h.cores, next.cores), down: pushed(h.down, next.net.down), up: pushed(h.up, next.net.up) };
   }
   return next;
+}
+
+export function watch(state, now, live) {
+  const stamp = state.last && state.last.time;
+  const known = Number.isFinite(stamp) && stamp > 0 && stamp < 8640000000000;
+  const age = now - stamp;
+  const status = !live ? 'PAUSED' : !known ? 'WAITING' : age >= 0 && age <= MAX_AGE ? 'LOCAL' : 'STALE';
+  const utc = known ? new Date(stamp * 1000).toISOString().slice(11, 19) + ' UTC' : '';
+  const valid = status === 'LOCAL' ? state.valid : {};
+  const ram = valid.memory ? 1 - state.mem.available / state.mem.total : 0;
+  const percent = (label, ok, fraction) => [label, ok ? Math.round(100 * fraction) + '%' : '—', ok ? fraction : null];
+  return { status, utc, valid, rows: [
+    percent('CPU', valid.processor, state.total / 100),
+    percent('RAM', valid.memory, ram),
+    ['NET', valid.network ? `↓${rate(state.net.down)} ↑${rate(state.net.up)}` : '—', valid.network ? Math.min(1, state.net.down / 12500000) : null],
+  ] };
 }
 
 // ---------------------------------------------------------------- the hologram: the process tree as an island
@@ -322,6 +351,16 @@ export function apps(entries) {
   return [...best.values()].sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())).map((e) => ({ id: e.id, name: e.name, icon: e.icon, terminal: !!e.runInTerminal }));
 }
 
+// The wing has two rows of four. A large registry must not displace the
+// terminal or imply a hit target for every desktop entry in Local Apps.
+export function shortcuts(all) {
+  const first = ['kitty', 'org.gnome.Nautilus', 'firefox', 'org.gnome.TextEditor',
+    'thunderbird', 'writer', 'org.gnome.Calculator', 'btop'];
+  const preferred = first.map(id => all.find(a => a.id === id)).filter(Boolean);
+  return preferred.concat(all.filter(a => !first.includes(a.id))).slice(0, 8)
+    .map(a => a.id === 'writer' ? Object.assign({}, a, { name: 'Writer' }) : a);
+}
+
 /**
  * What the operator can do to this machine from the Glass. Each is a command of the machine
  * itself, run as the operator; the ones that end the session are pressed twice.
@@ -378,7 +417,8 @@ export function view(state) {
   // What needs the operator. A healthy machine asks for nothing.
   const attention = [];
   for (const unit of state.failed) attention.push({ id: `failed:${unit}`, text: `${unit} failed` });
-  if (id.firewall !== undefined && id.firewall !== 'active') attention.push({ id: 'firewall', text: 'The firewall is off' });
+  const firewallLabel = id.firewall === 'active' ? 'ON' : id.firewall === 'inactive' ? 'OFF' : 'UNKNOWN';
+  if (firewallLabel === 'OFF') attention.push({ id: 'firewall', text: 'The firewall is off' });
   for (const d of storage) if (d.kind === 'disk' && d.pct >= 90) attention.push({ id: `full:${d.mount}`, text: `${d.mount} is ${Math.round(d.pct)}% full` });
   if (memory.pct >= 92) attention.push({ id: 'memory', text: 'Memory is nearly full' });
 
@@ -419,7 +459,7 @@ export function view(state) {
   const generation = /(\d+)/.exec(id.generation || '');
   return {
     ready,
-    identity: { host: (id.host || '').toUpperCase(), os: (id.os || '').replace(/\s*\(.*\)$/, ''), kernel: id.kernel || '', generation: generation ? `NIXOS GEN ${generation[1]}` : '', firewall: id.firewall || '', user: id.user || '', uptime: span(state.uptime) },
+    identity: { host: (id.host || '').toUpperCase(), os: (id.os || '').replace(/\s*\(.*\)$/, ''), kernel: id.kernel || '', generation: generation ? `NIXOS GEN ${generation[1]}` : '', firewall: id.firewall || '', firewallLabel, user: id.user || '', uptime: span(state.uptime) },
     processor: { cores: state.cores, total: state.total, text: `${Math.round(state.total)}%`, load: state.load.map((v) => v.toFixed(2)).join('  '), history: state.history.total, coreHistory: state.history.cores },
     memory,
     swap,
