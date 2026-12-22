@@ -428,15 +428,19 @@ ShellRoot {
         }
     }
 
-    // The level a key just changed, for a moment, above the rail.
+    // The level a key just changed, for a moment.
     function showLevel(what, share) { levelBar.what = what; levelBar.share = share; levelBar.shown = true; levelRest.restart(); }
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
     readonly property var speaker: Pipewire.defaultAudioSink ? Pipewire.defaultAudioSink.audio : null
     readonly property string loudness: speaker ? (speaker.muted ? "silent " : "sound ") + Math.round(100 * speaker.volume) : ""
     property string loudnessWas: ""
+    // An output reports several figures while it settles, at sign-in or when it is plugged in.
+    property bool heard: false
+    onSpeakerChanged: { heard = false; hearing.restart(); }
+    Timer { id: hearing; interval: 3000; running: true; onTriggered: root.heard = root.speaker !== null }
     onLoudnessChanged: {
         // The first figure is the state found, not a change somebody made.
-        if (loudness && loudnessWas && loudness !== loudnessWas) showLevel(speaker.muted ? "silent" : "sound", speaker.volume);
+        if (heard && loudness && loudnessWas && loudness !== loudnessWas) showLevel(speaker.muted ? "silent" : "sound", speaker.volume);
         if (loudness && !loudness.endsWith("NaN")) loudnessWas = loudness;
     }
     Timer { id: levelRest; interval: 1300; onTriggered: levelBar.shown = false }
@@ -445,7 +449,7 @@ ShellRoot {
         WlrLayershell.namespace: "artemis-level"
         WlrLayershell.layer: WlrLayer.Overlay
         anchors { bottom: true }
-        margins { bottom: root.railRoom + 22 }
+        margins { bottom: root.railRoom + 176 } // above the desktop's row and its sentence
         implicitWidth: levelBar.width
         implicitHeight: levelBar.height
         exclusionMode: ExclusionMode.Ignore
