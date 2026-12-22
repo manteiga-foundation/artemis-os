@@ -1,8 +1,27 @@
-# Desktop for the Artemis-style Linux spike: Hyprland, a plain login, fonts and tools.
-# Imported from configuration.nix. Kept separate so the base system stays as installed.
-{ config, pkgs, ... }:
+# The Artemis desktop: compositor, shell, applications and their defaults. Import this file from a
+# machine's own configuration.nix; it names no disk, account or host.
+#
+# The desktop's files ship in the system closure (/etc/xdg), so a NixOS rollback brings the matching
+# shell back with it. A file of the same name under ~/.config takes precedence, one program at a
+# time: that is where scripts/deploy.sh writes during development.
+{ pkgs, ... }:
 
+let
+  shellFonts = pkgs.runCommand "artemis-shell-fonts" { } ''
+    mkdir -p $out/share/fonts/artemis
+    cp ${../shell/fonts}/*.woff $out/share/fonts/artemis/
+  '';
+in
 {
+  imports = [ ./appearance.nix ./arrival.nix ./defense.nix ];
+
+  environment.etc = {
+    "xdg/hypr".source = ../home/hypr;
+    "xdg/kitty".source = ../home/kitty;
+    "xdg/foot".source = ../home/foot;
+    "xdg/quickshell/artemis".source = ../shell;
+  };
+
   # Compositor
   programs.hyprland.enable = true;
   programs.hyprlock.enable = true;
@@ -18,21 +37,13 @@
     "application/pdf" = "org.gnome.Papers.desktop";
   };
 
-  # Login: greetd with a text greeter that starts Hyprland (a custom greeter comes later)
-  services.greetd = {
-    enable = true;
-    settings.default_session = {
-      command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --asterisks --cmd Hyprland";
-      user = "greeter";
-    };
-  };
-
   # Fonts the Artemis console uses, plus symbols
   fonts.packages = with pkgs; [
     montserrat
     fira-code
     nerd-fonts.symbols-only
     noto-fonts
+    shellFonts
   ];
 
   environment.systemPackages = with pkgs; [
@@ -55,11 +66,12 @@
     (python3.withPackages (ps: [ ps.jupyterlab ps.ipykernel ]))
     nwg-look wdisplays networkmanagerapplet pavucontrol
     brightnessctl playerctl # XF86 keys in home/hypr/hyprland.lua
-    seahorse gnome-logs btop adwaita-icon-theme
+    seahorse gnome-logs btop htop adwaita-icon-theme
+    libnotify        # notify-send: anything can speak to the shell's notices
     quickshell       # the Artemis shell (shell/): the Glass, header, Start, command card
     qt6.qtquick3d    # the Glass's hologram (shell/Core.qml); start-shell.sh adds its QML modules
     hyprlandPlugins.hyprbars  # a title bar on every window (home/hypr/artemis.lua loads and styles it)
-    wofi             # temporary launcher until the shell is built
+    wofi             # Super+R: a launcher that does not depend on the shell
     wlrctl           # a virtual pointer: how the checks in tests/ hover and click
     grim slurp       # screenshots (how Hermes sees the desktop)
     wl-clipboard

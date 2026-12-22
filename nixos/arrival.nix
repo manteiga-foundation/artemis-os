@@ -1,0 +1,96 @@
+# From power to desktop: the splash, the greeter, the session and the lock.
+{ config, lib, pkgs, ... }:
+
+let
+  splash = pkgs.runCommand "artemis-splash" { } ''
+    dir=$out/share/plymouth/themes/artemis
+    mkdir -p $dir
+    cp ${./splash}/* $dir/
+    substituteInPlace $dir/artemis.plymouth --replace-fail @dir@ $dir
+  '';
+
+  # What the greeter starts. A home without its own application colours gets links to the system's:
+  # they follow an upgrade and a rollback, and a file put in their place is left alone.
+  session = pkgs.writeShellScriptBin "artemis-session" ''
+    config="''${XDG_CONFIG_HOME:-$HOME/.config}"
+    link() {
+      [ -e "$config/$2" ] || [ -L "$config/$2" ] && return
+      mkdir -p "$(dirname "$config/$2")" && ln -s "/etc/artemis/$1" "$config/$2"
+    }
+    link gtk-3.0/gtk.css gtk-3.0/gtk.css
+    link gtk-4.0/gtk.css gtk-4.0/gtk.css
+    link qt6ct/qt6ct.conf qt6ct/qt6ct.conf
+    [ "''${1:-}" = prepare ] && exit 0
+    exec Hyprland
+  '';
+
+  # The graphical greeter, and the text one when it has not drawn within the time allowed. A machine
+  # must never be left without a way to sign in because a shader or a driver failed.
+  greeter = pkgs.writeShellScript "artemis-greeter" ''
+    text() { exec ${lib.getExe pkgs.tuigreet} --time --remember --asterisks --cmd artemis-session; }
+    [ -e /etc/artemis/text-greeter ] && text
+    export HOME=$(mktemp -d "''${XDG_RUNTIME_DIR:-/tmp}/greeter.XXXXXX")
+    export XDG_CONFIG_HOME=$HOME XDG_CACHE_HOME=$HOME XDG_DATA_HOME=$HOME XDG_STATE_HOME=$HOME
+    export ARTEMIS_GREETER_READY=$HOME/ready
+    export QML_IMPORT_PATH=/run/current-system/sw/lib/qt-6/qml
+    export PATH=${lib.makeBinPath [ config.programs.hyprland.package pkgs.quickshell pkgs.coreutils ]}:$PATH
+    Hyprland -c /etc/xdg/hypr/greeter.lua > "$HOME/hyprland.log" 2>&1 &
+    screen=$!
+    for _ in $(seq ${toString (config.artemis.greeterPatience * 5)}); do
+      [ -e "$ARTEMIS_GREETER_READY" ] && break
+      kill -0 $screen 2>/dev/null || break
+      sleep 0.2
+    done
+    if [ -e "$ARTEMIS_GREETER_READY" ]; then
+      wait $screen
+      # Ended without starting a session: something went wrong after it drew.
+      [ -e "$HOME/started" ] && exit 0
+    else
+      kill $screen 2>/dev/null
+      wait $screen
+    fi
+    echo "artemis-greeter: no graphical greeter, using text" >&2
+    text
+  '';
+in
+{
+  options.artemis = {
+    lockWhenIdle = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Lock the session after ten idle minutes. Sleep always locks.";
+    };
+    greeterPatience = lib.mkOption {
+      type = lib.types.ints.between 5 120;
+      default = 25;
+      description = "Seconds the graphical greeter has to draw before the text greeter takes over.";
+    };
+  };
+
+  config = {
+    boot = {
+      plymouth = {
+        enable = true;
+        theme = "artemis";
+        themePackages = [ splash ];
+      };
+      # Quiet, not mute: errors still print, and Escape shows the messages behind the splash.
+      kernelParams = [ "quiet" "udev.log_level=3" ];
+      consoleLogLevel = 3;
+      initrd.verbose = false;
+    };
+
+    services.greetd = {
+      enable = true;
+      settings.default_session = {
+        command = "${greeter}";
+        user = "greeter";
+      };
+    };
+    # The last name used, and nothing else.
+    systemd.tmpfiles.rules = [ "d /var/cache/artemis-greeter 0700 greeter greeter - -" ];
+
+    environment.systemPackages = [ session ];
+    environment.etc."artemis/lock-when-idle".text = if config.artemis.lockWhenIdle then "on\n" else "off\n";
+  };
+}

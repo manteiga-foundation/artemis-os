@@ -70,6 +70,16 @@ function M.press(sel)
     return true
 end
 
+-- Into a window from the Glass: a held one comes back, any other is brought forward. Unlike a press
+-- on the rail it never minimises.
+function M.enter(sel)
+    local w = pick(sel)
+    if not w then return false end
+    if M.is_held(w) then return M.restore(w) end
+    hl.dispatch(hl.dsp.focus({ window = w }))
+    return true
+end
+
 function M.maximize(sel)
     local w = pick(sel)
     if not w then return false end
@@ -94,6 +104,23 @@ function M.glass()
         hl.dispatch(hl.dsp.focus({ workspace = "empty" }))
     end
     return true
+end
+
+-- On the Glass the arrow keys turn the ring of open work and Return enters the window in front;
+-- among windows the arrows move between them as before.
+local function on_glass()
+    local here = hl.get_active_workspace()
+    return here ~= nil and here.windows == 0
+end
+local function tell(call)
+    hl.dispatch(hl.dsp.exec_cmd("quickshell ipc -c artemis call artemis " .. call))
+end
+function M.side(direction)
+    if on_glass() then tell("work " .. (direction == "left" and "previous" or "next"))
+    else hl.dispatch(hl.dsp.focus({ direction = direction })) end
+end
+function M.go()
+    if on_glass() then tell("work enter") end
 end
 
 -- Give ordinary application windows a free frame. Leave dialogs, special
@@ -144,6 +171,9 @@ function M.apply(mod)
     hl.bind(mod .. " + SHIFT + N", function () M.restore_last() end, { description = "Bring back the last window minimised" })
     hl.bind(mod .. " + F", function () M.maximize() end, { description = "Maximise the window, or put it back" })
     hl.bind(mod .. " + G", function () M.glass() end, { description = "To the Glass, and back to the windows" })
+    hl.bind(mod .. " + left", function () M.side("left") end, { description = "The window to the left; on the Glass, the previous one" })
+    hl.bind(mod .. " + right", function () M.side("right") end, { description = "The window to the right; on the Glass, the next one" })
+    hl.bind(mod .. " + Return", function () M.go() end, { description = "On the Glass, into the window in front" })
     hl.on("window.minimize", function (w) if w then M.minimize(w) end end)
 end
 

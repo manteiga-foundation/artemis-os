@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Artemis
+Description=The Artemis mark in white neon on night
+ModuleName=script
+
+[script]
+ImageDir=@dir@
+ScriptFile=@dir@/artemis.script

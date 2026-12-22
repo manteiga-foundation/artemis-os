@@ -42,7 +42,7 @@ _artemis_welcome() {
     printf '  %s%s%s\n\n' "$blue" "$rule" "$reset"
 }
 if [[ -t 1 ]]; then
-    _artemis_welcome
+    [[ ${ARTEMIS_WELCOME:-} == off ]] || _artemis_welcome
     if [[ -z ${NO_COLOR:-} && $TERM != dumb ]]; then
         PS1='  \[\e[38;2;159;182;255m\]◆ \u@\h  \[\e[38;2;143;207;179m\]\w  \[\e[38;2;224;184;92m\]\$\[\e[0m\] '
     fi

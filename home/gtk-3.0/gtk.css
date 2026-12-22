@@ -1,0 +1,37 @@
+/* The console's night palette for GTK 3 applications (adw-gtk3 reads these names).
+   Colours: shell/Theme.js. Linked to ~/.config/gtk-3.0 at sign-in when a home has no sheet of its own. */
+@define-color accent_color #a9bdf7;
+@define-color accent_bg_color #2a4fc4;
+@define-color accent_fg_color #ffffff;
+@define-color destructive_color #e0565f;
+@define-color destructive_bg_color #b12431;
+@define-color destructive_fg_color #ffffff;
+@define-color success_color #43b48a;
+@define-color success_bg_color #007743;
+@define-color success_fg_color #ffffff;
+@define-color warning_color #e0b85c;
+@define-color warning_bg_color #e0b85c;
+@define-color warning_fg_color #0b1220;
+@define-color error_color #ff5a6a;
+@define-color error_bg_color #b12431;
+@define-color error_fg_color #ffffff;
+@define-color window_bg_color #0b1220;
+@define-color window_fg_color #d6e0fc;
+@define-color view_bg_color #070d1a;
+@define-color view_fg_color #d6e0fc;
+@define-color headerbar_bg_color #071441;
+@define-color headerbar_fg_color #eef3ff;
+@define-color headerbar_backdrop_color #0b1220;
+@define-color sidebar_bg_color #091229;
+@define-color sidebar_fg_color #d6e0fc;
+@define-color sidebar_backdrop_color #0b1220;
+@define-color card_bg_color #0e1a3a;
+@define-color card_fg_color #d6e0fc;
+@define-color popover_bg_color #0a1634;
+@define-color popover_fg_color #d6e0fc;
+@define-color dialog_bg_color #0b1533;
+@define-color dialog_fg_color #d6e0fc;
+
+/* Square corners: the console's frames are chamfered, never rounded. */
+decoration, window, .titlebar, .background { border-radius: 0; }
+decoration { box-shadow: none; }

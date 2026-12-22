@@ -7,8 +7,8 @@
 
 /** Snapshots of history kept: two minutes at one every two seconds. */
 export const HISTORY = 60;
-// Three missed two-second samples. Don't compute rates over a covered interval.
-const MAX_AGE = 6;
+// Three missed samples at the collector's own pace: two seconds in view, slower under a window.
+const patience = (every) => 3 * Math.max(2, every || 2);
 /** The radius of the hologram's island, in its own units. */
 export const ISLAND = 300;
 
@@ -84,7 +84,7 @@ const fields = (line) => line.trim().split(/\s+/);
 /** One snapshot's text as numbers. Sections it does not carry are left out. */
 export function parse(text) {
   const s = sections(text);
-  const snap = { time: Number((s.time || ['0'])[0]), self: Number((s.self || ['0'])[0]) };
+  const snap = { time: Number((s.time || ['0'])[0]), self: Number((s.self || ['0'])[0]), every: Number((s.every || ['2'])[0]) || 2 };
 
   snap.cpus = (s.stat || []).map((line) => {
     const n = fields(line).slice(1).map(Number);
@@ -143,6 +143,20 @@ export function parse(text) {
       return { id: f[0], user: f[2], seat: f[3] === '-' ? '' : f[3], kind: f[5], tty: f[6] === '-' ? '' : f[6] };
     });
   if (s.failed) snap.failed = s.failed.map((line) => fields(line)[0]);
+  // The journal arrives already counted: entries and errors a minute (minutes since 1970), and the
+  // moments of refused sign-ins. No message, name or address of a sender leaves the collector.
+  if (s.journal) {
+    const j = { readable: false, since: 0, minutes: {}, errors: {}, refused: [] };
+    for (const line of s.journal) {
+      const f = fields(line);
+      if (f[0] === 'readable') j.readable = f[1] === 'yes';
+      else if (f[0] === 'since') j.since = Number(f[1]) || 0;
+      else if (f[0] === 'm') j.minutes[f[1]] = Number(f[2]);
+      else if (f[0] === 'e') j.errors[f[1]] = Number(f[2]);
+      else if (f[0] === 'r') j.refused.push(Number(f[1]));
+    }
+    snap.journal = j;
+  }
   if (s.identity) {
     snap.identity = {};
     for (const line of s.identity) {
@@ -158,7 +172,7 @@ export function parse(text) {
 
 /** Nothing known yet. */
 export function empty() {
-  return { n: 0, last: null, cores: [], total: 0, net: { name: '', down: 0, up: 0 }, procs: [], kernel: 0, mem: null, load: [0, 0, 0], uptime: 0, listen: [], peers: [], disks: [], sessions: [], failed: [], identity: null, history: { total: [], cores: [], down: [], up: [] } };
+  return { n: 0, last: null, cores: [], total: 0, net: { name: '', down: 0, up: 0 }, procs: [], kernel: 0, mem: null, load: [0, 0, 0], uptime: 0, listen: [], peers: [], disks: [], sessions: [], failed: [], identity: null, journal: null, history: { total: [], cores: [], down: [], up: [] } };
 }
 
 const share = (now, before) => {
@@ -170,13 +184,13 @@ const pushed = (list, v) => list.concat([v]).slice(-HISTORY);
 /** The state after one more snapshot. What the snapshot does not carry stays as it was. */
 export function step(state, snap) {
   const prev = state.last;
-  const next = Object.assign({}, state, { n: state.n + 1, last: { time: snap.time, cpus: snap.cpus, net: snap.net, ticks: new Map(snap.procs.map((p) => [p.pid, p.ticks])) } });
+  const next = Object.assign({}, state, { n: state.n + 1, last: { time: snap.time, every: snap.every, cpus: snap.cpus, net: snap.net, ticks: new Map(snap.procs.map((p) => [p.pid, p.ticks])) } });
   next.mem = snap.mem;
   next.load = snap.load;
   next.uptime = snap.uptime;
   next.listen = snap.listen;
   next.peers = snap.peers;
-  for (const slow of ['disks', 'sessions', 'failed', 'identity']) if (snap[slow]) next[slow] = snap[slow];
+  for (const slow of ['disks', 'sessions', 'failed', 'identity', 'journal']) if (snap[slow]) next[slow] = snap[slow];
 
   const cores = snap.cpus.slice(1);
   const sameCores = prev && snap.cpus.length > 0 && prev.cpus.length === snap.cpus.length;
@@ -187,7 +201,7 @@ export function step(state, snap) {
   const sum = (list, key) => list.reduce((a, i) => a + i[key], 0);
   const flow = (key) => (dt > 0 ? Math.max(0, (sum(snap.net, key) - sum(prev.net, key)) / dt) : 0);
   next.net = { name: snap.net.map((i) => i.name).join(' '), down: flow('rx'), up: flow('tx') };
-  const paired = dt > 0 && dt <= MAX_AGE;
+  const paired = dt > 0 && dt <= patience(Math.max(snap.every || 2, (prev && prev.every) || 2));
   next.valid = {
     memory: snap.memoryRead, uptime: snap.uptimeRead,
     processor: !!(paired && sameCores && snap.cpus[0].total > prev.cpus[0].total && snap.cpus[0].busy >= prev.cpus[0].busy && Number.isFinite(next.total)),
@@ -228,7 +242,7 @@ export function watch(state, now, live) {
   const stamp = state.last && state.last.time;
   const known = Number.isFinite(stamp) && stamp > 0 && stamp < 8640000000000;
   const age = now - stamp;
-  const status = !live ? 'PAUSED' : !known ? 'WAITING' : age >= 0 && age <= MAX_AGE ? 'LOCAL' : 'STALE';
+  const status = !live ? 'PAUSED' : !known ? 'WAITING' : age >= 0 && age <= patience(state.last.every) ? 'LOCAL' : 'STALE';
   const utc = known ? new Date(stamp * 1000).toISOString().slice(11, 19) + ' UTC' : '';
   const valid = status === 'LOCAL' ? state.valid : {};
   const ram = valid.memory ? 1 - state.mem.available / state.mem.total : 0;
@@ -327,6 +341,8 @@ export function relief(nodes, size) {
 // ---------------------------------------------------------------- what the Glass draws
 
 const PSEUDO = new Set(['tmpfs', 'devtmpfs', 'efivarfs', 'overlay', 'squashfs', 'ramfs', 'proc', 'sysfs', 'devpts', 'cgroup2', 'bpf', 'tracefs', 'debugfs', 'securityfs', 'pstore', 'configfs', 'fusectl', 'hugetlbfs', 'mqueue', 'autofs', 'binfmt_misc', 'nsfs']);
+// Read-only media are full by design; that is not a disk running out of room.
+const SEALED = new Set(['iso9660', 'udf', 'erofs', 'squashfs']);
 const isShare = (type) => /^(fuse\.|nfs|cifs|smb|9p|virtiofs|sshfs)/.test(type);
 const WIDTH = { all: 0, address: 1, link: 2, local: 3 };
 const REACH = { all: 'ALL INTERFACES', address: 'ONE ADDRESS', link: 'THIS LINK ONLY', local: 'THIS MACHINE ONLY' };
@@ -388,7 +404,7 @@ export function view(state) {
 
   const storage = state.disks
     .filter((d) => !PSEUDO.has(d.type) && d.size > 0)
-    .map((d) => ({ mount: d.mount, kind: isShare(d.type) ? 'share' : 'disk', pct: pct(d.used, d.size), text: `${bytes(d.used)} / ${bytes(d.size)} GB` }))
+    .map((d) => ({ mount: d.mount, kind: isShare(d.type) ? 'share' : 'disk', sealed: SEALED.has(d.type), pct: pct(d.used, d.size), text: `${bytes(d.used)} / ${bytes(d.size)} GB` }))
     .sort((a, b) => Number(a.kind === 'share') - Number(b.kind === 'share') || a.mount.localeCompare(b.mount));
 
   // Doors: one per port and protocol, as wide as the widest address it listens on.
@@ -419,7 +435,7 @@ export function view(state) {
   for (const unit of state.failed) attention.push({ id: `failed:${unit}`, text: `${unit} failed` });
   const firewallLabel = id.firewall === 'active' ? 'ON' : id.firewall === 'inactive' ? 'OFF' : 'UNKNOWN';
   if (firewallLabel === 'OFF') attention.push({ id: 'firewall', text: 'The firewall is off' });
-  for (const d of storage) if (d.kind === 'disk' && d.pct >= 90) attention.push({ id: `full:${d.mount}`, text: `${d.mount} is ${Math.round(d.pct)}% full` });
+  for (const d of storage) if (d.kind === 'disk' && !d.sealed && d.pct >= 90) attention.push({ id: `full:${d.mount}`, text: `${d.mount} is ${Math.round(d.pct)}% full` });
   if (memory.pct >= 92) attention.push({ id: 'memory', text: 'Memory is nearly full' });
 
   const nodes = place(state.procs).map((n) => Object.assign({}, n, { kind: n.user === id.user ? 'yours' : 'system' }));

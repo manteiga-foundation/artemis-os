@@ -1,0 +1,85 @@
+# The boot splash: the wordmark strikes like the tube on Start's band, then a line of light opens from
+# the middle as the system comes up. Pictures: scripts/splash.py. No sound, no spinner; Escape shows
+# the messages underneath.
+Window.SetBackgroundTopColor(0.008, 0.024, 0.102);
+Window.SetBackgroundBottomColor(0.008, 0.024, 0.102);
+
+w = Window.GetWidth();
+h = Window.GetHeight();
+cx = Window.GetX() + w / 2;
+cy = Window.GetY() + h / 2;
+
+fun put(image, x, y, z) {
+    s = Sprite(image);
+    s.SetPosition(x - image.GetWidth() / 2, y - image.GetHeight() / 2, z);
+    return s;
+}
+mark = put(Image("mark.png"), cx, cy - 92, 10);
+word = put(Image("word.png"), cx, cy, 10);
+line = put(Image("line.png"), cx, cy + 86, 10);
+
+span = Math.Min(420, w * 0.5);
+track.image = Image("track.png").Scale(span, 1);
+track.sprite = put(track.image, cx, cy + 58, 5);
+light.source = Image("light.png");
+light.sprite = Sprite();
+shown = 0;
+target = 0;
+ticks = 0;
+
+# A tube's flicker, then steady: 50 steps a second.
+strike[0] = 0.25; strike[1] = 0.9; strike[2] = 0.15; strike[3] = 0.7; strike[4] = 1;
+fun refresh() {
+    ticks++;
+    i = Math.Int(ticks / 4);
+    glow = 1;
+    if (i < 4) glow = strike[i];
+    word.SetOpacity(glow);
+    mark.SetOpacity(glow);
+    line.SetOpacity(Math.Min(1, ticks / 40));
+    if (target > shown) shown = shown + (target - shown) * 0.08;
+    width = Math.Int(span * shown);
+    if (width > 1) {
+        bar = light.source.Scale(width, 2);
+        light.sprite.SetImage(bar);
+        light.sprite.SetPosition(cx - width / 2, cy + 57, 6);
+    }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun progress(time, share) {
+    if (share > target) target = share;
+}
+Plymouth.SetBootProgressFunction(progress);
+
+# An encrypted disk asks here. The letters are never shown, only how many.
+ask = 0;
+fun password(prompt, bullets) {
+    if (!ask) {
+        ask = 1;
+        field = put(Image("field.png"), cx, cy + 150, 20);
+        said = put(Image("ask.png"), cx, cy + 112, 20);
+        dot = Image("dot.png");
+    }
+    field.SetOpacity(1);
+    said.SetOpacity(1);
+    for (n = 0; n < 24; n++) {
+        if (n < bullets) {
+            dots[n] = Sprite(dot);
+            dots[n].SetPosition(cx - 140 + n * 12, cy + 147, 21);
+        } else if (dots[n]) dots[n].SetOpacity(0);
+    }
+}
+Plymouth.SetDisplayPasswordFunction(password);
+fun normal() {
+    if (ask) {
+        field.SetOpacity(0);
+        said.SetOpacity(0);
+        for (n = 0; n < 24; n++) if (dots[n]) dots[n].SetOpacity(0);
+    }
+}
+Plymouth.SetDisplayNormalFunction(normal);
+fun quit() {
+    target = 1;
+}
+Plymouth.SetQuitFunction(quit);

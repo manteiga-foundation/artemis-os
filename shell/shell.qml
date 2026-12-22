@@ -1,9 +1,10 @@
 //@ pragma NativeTextRendering
 // Artemis Cyber Defense: the shell. Surfaces: the Glass (the desktop itself, under every window),
 // the header (top), the Start panel it opens, the rail of windows (bottom) with the picture of a
-// window it shows when pointed at, the command card (bottom right, autohide). The
-// Glass shows this machine, read from the machine itself (world/machine.mjs); the header and
-// Start combine a sample shift with local SYS and registered Office/System entries.
+// window it shows when pointed at, the command card (bottom right, autohide), the reasons under the
+// condition, notices, the level a key just changed and a request for administrator access. The Glass
+// shows this machine, read from the machine itself (world/machine.mjs); so do the header and Start
+// (world/local.mjs), until the operator rehearses the sample shift.
 // It runs as the Quickshell config "artemis" (home/hypr/start-shell.sh; scripts/shell.sh from the
 // Mac) and is driven while it runs through the functions of the IpcHandler below:
 //   quickshell ipc -c artemis call artemis moment developing
@@ -11,9 +12,14 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Services.Notifications
+import Quickshell.Services.Pipewire
+import Quickshell.Services.Polkit
 import Quickshell.Wayland
 import "Theme.js" as T
 import "world/header.mjs" as World
+import "world/local.mjs" as Local
+import "world/notices.mjs" as Announced
 import "world/scenario.mjs" as Scenario
 import "world/start.mjs" as StartWorld
 import "world/windows.mjs" as Windows
@@ -31,17 +37,25 @@ ShellRoot {
 
     Timer { interval: 150; running: true; onTriggered: root.active = true }
 
-    // The world's clock: minutes since midnight. Playing, one scenario minute passes each second
+    // What the header and Start speak of: this machine on watch, or the sample shift. The sample is
+    // entered on purpose (the panel under the condition, or `moment` and `minute` over IPC).
+    property bool rehearsing: false
+    WatchStore { id: expected }
+    readonly property var localWorld: Local.watchAt(glass.state, glass.brief, glass.reading, expected.doors, glass.now)
+    readonly property var shift: rehearsing ? World.headerAt(minute) : localWorld
+
+    // The sample's clock: minutes since midnight. Playing, one scenario minute passes each second
     // and the morning starts over when it ends; a named moment holds it still.
     property int minute: Scenario.SCENARIO.start + 40
     property int speed: 1
-    readonly property var world: World.headerAt(minute)
+    readonly property var world: shift
     Timer {
-        interval: 1000; repeat: true; running: root.speed > 0
+        interval: 1000; repeat: true; running: root.rehearsing && root.speed > 0
         onTriggered: root.minute = root.minute + root.speed > Scenario.SCENARIO.end ? Scenario.SCENARIO.start + 40 : root.minute + root.speed
     }
 
-    readonly property var startWorld: StartWorld.startAt(minute)
+    readonly property var startWorld: rehearsing ? StartWorld.startAt(minute) : Local.startFrom(localWorld, clients.map(function (c) { return c["class"]; }))
+    readonly property bool reducedMotion: Quickshell.env("ARTEMIS_REDUCED_MOTION") === "1"
     readonly property var localApps: glass.launcher.apps
     PinStore { id: shortcuts; apps: root.localApps }
 
@@ -107,14 +121,24 @@ ShellRoot {
     property bool startOpen: false
     function browseApps() { startOpen = true; startPanel.switchMode(true); }
     property bool startMapped: false
-    onStartOpenChanged: if (startOpen) startMapped = true; else startFold.restart()
+    onStartOpenChanged: if (startOpen) { startMapped = true; watchOpen = false; listOpen = false; } else startFold.restart()
     Timer { id: startFold; interval: 200; onTriggered: if (!root.startOpen) root.startMapped = false }
 
     IpcHandler {
         target: "artemis"
-        function moment(name: string): string { root.speed = 0; root.minute = Scenario.MOMENTS[name]; return root.world.condition; }
-        function minute(n: int): string { root.speed = 0; root.minute = n; return root.world.condition; }
-        function play(perSecond: int): void { root.speed = perSecond; }
+        function moment(name: string): string { root.rehearsing = true; root.speed = 0; root.minute = Scenario.MOMENTS[name]; return root.world.condition; }
+        function minute(n: int): string { root.rehearsing = true; root.speed = 0; root.minute = n; return root.world.condition; }
+        function play(perSecond: int): void { root.rehearsing = true; root.speed = perSecond; }
+        function local(): string { root.rehearsing = false; root.speed = 1; return root.world.condition; }
+        function watchPanel(): bool { root.watchOpen = !root.watchOpen; return root.watchOpen; }
+        function watchSpot(key: string): string { return watchSheet.spot(key); }
+        function handover(): string { return Local.handover(root.localWorld); }
+        function noticeList(): bool { root.listOpen = !root.listOpen; return root.listOpen; }
+        function noticeSpot(key: string): string { return noticePile.spot(key); }
+        function quiet(on: bool): void { root.box = Announced.quiet(root.box, on); }
+        function level(what: string, percent: int): void { root.showLevel(what === "light" ? "light" : "sound", percent / 100); }
+        function work(what: string): void { if (what === "enter") glass.workGo(); else glass.workStep(what === "previous" ? -1 : 1); }
+        function deaf(on: bool): void { glass.deaf = on; }
         function width(px: int): void { root.headerWidth = px; }
         function zones(): string { return header.zones(); }
         function start(): bool { root.startOpen = !root.startOpen; return root.startOpen; }
@@ -139,7 +163,14 @@ ShellRoot {
         }
         function read(): string {
             return JSON.stringify({
-                minute: root.minute, level: root.world.level, condition: root.world.condition,
+                rehearsing: root.rehearsing,
+                watch: { open: root.watchOpen, line: root.localWorld.line, condition: root.localWorld.condition, reasons: root.localWorld.reasons.map(function (r) { return r.id; }),
+                         gaps: root.localWorld.sources.filter(function (s) { return !s.ok; }).map(function (s) { return s.id; }), doors: root.localWorld.doors, peers: root.localWorld.peers,
+                         refused: root.localWorld.refused, signals: root.localWorld.pulse.now, expected: expected.doors },
+                notices: { list: root.listOpen, unread: root.box.unread, quiet: root.box.quiet, kept: root.box.kept.length, serving: true,
+                           standing: Announced.standing(root.box, root.noticeNow).map(function (n) { return n.id; }) },
+                level: root.world.level, shown: levelBar.shown ? levelBar.what + " " + levelBar.figure : "", authority: { registered: agent.isRegistered, asking: agent.isActive },
+                minute: root.minute, condition: root.world.condition,
                 artemis: root.world.artemis.state, waiting: root.world.waitingOnYou,
                 startOpen: root.startOpen, cardPinned: root.cardPinned,
                 sys: { open: header.sysOpen, status: header.reading.status, utc: header.reading.utc,
@@ -179,6 +210,11 @@ ShellRoot {
             footroom: root.railRoom
             still: root.glassStill
             onBrowseApps: root.browseApps()
+            clients: root.clients
+            icons: root.railIcons
+            reducedMotion: root.reducedMotion
+            toplevels: Hyprland.toplevels.values.map(function (t) { return { address: "0x" + t.address, wayland: t.wayland }; })
+            onEnter: address => root.order(Windows.lua.enter(address))
         }
     }
 
@@ -196,7 +232,12 @@ ShellRoot {
             width: root.headerWidth > 0 ? root.headerWidth - 28 : parent.width - 28
             active: root.active
             world: root.world
-            localClock: World.clockAt(root.minute, root.zoneOffset)
+            localClock: root.rehearsing ? World.clockAt(root.minute, root.zoneOffset) : Local.clockAt(glass.now, root.zoneOffset)
+            watchOpen: root.watchOpen
+            unread: root.box.unread
+            quiet: root.box.quiet
+            onToggleWatch: root.watchOpen = !root.watchOpen
+            onToggleNotices: root.listOpen = !root.listOpen
             reading: glass.reading
             zoneName: root.zoneName
             startOpen: root.startOpen
@@ -273,6 +314,162 @@ ShellRoot {
         }
     }
 
+    // The reasons under the condition (WatchPanel.qml). A press anywhere else closes it.
+    property bool watchOpen: false
+    onWatchOpenChanged: if (watchOpen) { startOpen = false; listOpen = false; }
+    Process {
+        id: clip
+        property string text: ""
+        command: ["wl-copy"]
+        stdinEnabled: true
+        onStarted: { write(text); stdinEnabled = false; }
+        onExited: code => { stdinEnabled = true; watchSheet.copied = code === 0; }
+    }
+    PanelWindow {
+        visible: root.watchOpen || root.listOpen
+        WlrLayershell.namespace: "artemis-panel-away"
+        WlrLayershell.layer: WlrLayer.Top
+        anchors { top: true; bottom: true; left: true; right: true }
+        exclusionMode: ExclusionMode.Normal
+        color: Qt.rgba(0, 0, 0, 1 / 255)
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: { root.watchOpen = false; root.listOpen = false; } }
+    }
+    PanelWindow {
+        visible: root.watchOpen
+        WlrLayershell.namespace: "artemis-watch"
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: root.watchOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        anchors { top: true; left: true }
+        margins { left: Math.max(14, Math.min(width > 0 && screen ? screen.width - watchSheet.width - 14 : 14, 14 + header.conditionX - 20)); top: 2 }
+        implicitWidth: watchSheet.width
+        implicitHeight: watchSheet.height
+        exclusionMode: ExclusionMode.Normal
+        color: "transparent"
+        WatchPanel {
+            id: watchSheet
+            open: root.watchOpen
+            world: root.shift
+            events: root.rehearsing ? Scenario.SCENARIO.events.filter(function (e) { return e.at <= root.minute; }).reverse().map(function (e, i) {
+                return { id: "sample:" + i, text: e.text, level: e.kind === "detection" && e.severity > 2 ? 2 : 1, source: "Sample " + e.kind, utc: ("0" + Math.floor(e.at / 60)).slice(-2) + ":" + ("0" + e.at % 60).slice(-2) + " UTC", step: "" };
+            }) : []
+            onClose: root.watchOpen = false
+            onStep: action => { root.watchOpen = false; glass.act(action); }
+            onExpect: door => expected.toggle(door)
+            onHandover: { clip.text = Local.handover(root.localWorld); clip.running = true; }
+            onRehearse: on => { root.rehearsing = on; if (on) { root.minute = Scenario.SCENARIO.start + 40; root.speed = 1; } }
+        }
+    }
+
+    // Notices: this shell is the session's org.freedesktop.Notifications. The box holds plain words
+    // for as long as the session lasts (world/notices.mjs); the server keeps the live objects only so
+    // that an action can be answered.
+    property var box: Announced.empty()
+    property bool listOpen: false
+    onListOpenChanged: { if (listOpen) { watchOpen = false; startOpen = false; } box = Announced.read(box); }
+    property real noticeNow: Date.now()
+    Timer { interval: 250; repeat: true; running: Announced.standing(root.box, root.noticeNow).length > 0; onTriggered: if (!noticeHover.hovered) root.noticeNow = Date.now() }
+    function live(id) { return server.trackedNotifications.values.find(function (n) { return n.id === id; }) || null; }
+    NotificationServer {
+        id: server
+        actionsSupported: true
+        bodySupported: true
+        persistenceSupported: true
+        onNotification: n => {
+            n.tracked = true;
+            root.noticeNow = Date.now();
+            var named = [n.appIcon, n.desktopEntry].find(function (i) { return i && i.indexOf("/") < 0 && Quickshell.iconPath(i, true); }) || "";
+            root.box = Announced.add(root.box, {
+                id: n.id, app: n.appName, title: n.summary, body: n.body, icon: named, timeout: n.expireTimeout,
+                urgency: n.urgency === NotificationUrgency.Critical ? "critical" : "normal",
+                actions: n.actions.filter(function (a) { return a.identifier !== "default"; }).map(function (a) { return { id: a.identifier, text: a.text }; })
+            }, root.noticeNow);
+            n.closed.connect(function (reason) { if (reason === NotificationCloseReason.CloseRequested) root.box = Announced.remove(root.box, n.id); });
+        }
+    }
+    PanelWindow {
+        visible: noticePile.items.length > 0 || root.listOpen
+        WlrLayershell.namespace: "artemis-notices"
+        WlrLayershell.layer: WlrLayer.Overlay
+        anchors { top: true; right: true }
+        margins { right: 14; top: 10 }
+        implicitWidth: noticePile.width
+        implicitHeight: Math.max(1, noticePile.height)
+        exclusionMode: ExclusionMode.Normal
+        color: "transparent"
+        Item {
+            anchors.fill: parent
+            HoverHandler { id: noticeHover } // a notice being read does not leave
+            Notices {
+                id: noticePile
+                box: root.box
+                now: root.noticeNow
+                listing: root.listOpen
+                icons: {
+                    var out = {};
+                    root.box.kept.forEach(function (n) { out[n.id] = n.icon; });
+                    return out;
+                }
+                onAct: (id, action) => {
+                    var n = root.live(id), a = n ? n.actions.find(function (x) { return x.identifier === action; }) : null;
+                    if (a) a.invoke();
+                    root.box = Announced.remove(root.box, id);
+                }
+                onDismiss: id => {
+                    if (root.listOpen) { var n = root.live(id); if (n) n.dismiss(); root.box = Announced.remove(root.box, id); }
+                    else root.box = Announced.dismiss(root.box, id);
+                }
+                onEmpty: { server.trackedNotifications.values.slice().forEach(function (n) { n.dismiss(); }); root.box = Announced.clear(root.box); }
+                onQuiet: on => root.box = Announced.quiet(root.box, on)
+            }
+        }
+    }
+
+    // The level a key just changed, for a moment, above the rail.
+    function showLevel(what, share) { levelBar.what = what; levelBar.share = share; levelBar.shown = true; levelRest.restart(); }
+    PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
+    readonly property var speaker: Pipewire.defaultAudioSink ? Pipewire.defaultAudioSink.audio : null
+    readonly property string loudness: speaker ? (speaker.muted ? "silent " : "sound ") + Math.round(100 * speaker.volume) : ""
+    property string loudnessWas: ""
+    onLoudnessChanged: {
+        // The first figure is the state found, not a change somebody made.
+        if (loudness && loudnessWas && loudness !== loudnessWas) showLevel(speaker.muted ? "silent" : "sound", speaker.volume);
+        if (loudness && !loudness.endsWith("NaN")) loudnessWas = loudness;
+    }
+    Timer { id: levelRest; interval: 1300; onTriggered: levelBar.shown = false }
+    PanelWindow {
+        visible: levelBar.shown || levelBar.opacity > 0
+        WlrLayershell.namespace: "artemis-level"
+        WlrLayershell.layer: WlrLayer.Overlay
+        anchors { bottom: true }
+        margins { bottom: root.railRoom + 22 }
+        implicitWidth: levelBar.width
+        implicitHeight: levelBar.height
+        exclusionMode: ExclusionMode.Ignore
+        color: "transparent"
+        mask: Region {}
+        Level { id: levelBar }
+    }
+
+    // Administrator access: this shell answers for polkit in this session. While it asks, the panel
+    // holds the keyboard and the desktop behind it is dimmed; Escape refuses.
+    PolkitAgent { id: agent }
+    PanelWindow {
+        visible: agent.isActive
+        WlrLayershell.namespace: "artemis-authority"
+        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.keyboardFocus: agent.isActive ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        anchors { top: true; bottom: true; left: true; right: true }
+        exclusionMode: ExclusionMode.Ignore
+        color: T.a(T.bg, 0.62)
+        onVisibleChanged: if (visible) { root.startOpen = false; root.watchOpen = false; root.listOpen = false; authority.begin(); }
+        Authority {
+            id: authority
+            anchors.centerIn: parent
+            flow: agent.flow
+            onCancel: if (agent.flow) agent.flow.cancelAuthenticationRequest()
+        }
+    }
+
     // Start, the panel the header's button opens (Start.qml). While it is open a surface under it
     // covers the desktop below the header, so a click anywhere else closes it; the panel itself is
     // on the overlay layer, above that surface, and holds the keyboard.
@@ -303,7 +500,8 @@ ShellRoot {
             world: root.startWorld
             apps: root.localApps
             pinned: shortcuts.pinned
-            reducedMotion: Quickshell.env("ARTEMIS_REDUCED_MOTION") === "1"
+            reducedMotion: root.reducedMotion
+            onOpenWatch: root.watchOpen = true
             onLaunch: id => glass.open(id)
             onTogglePin: id => shortcuts.toggle(id)
             onSessionRequest: action => glass.sessionAction(action)

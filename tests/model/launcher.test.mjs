@@ -21,9 +21,12 @@ test('the grouped menu resolves desktop IDs, never labels, fuzzy names or raw co
   for (const id of ['cases', 'containment', 'shutdown', 'toString', '__proto__', 'unknown']) {
     expect(Start.destination(id, [{ id }])).toEqual({ kind: 'sample' });
   }
+  // Drawn, not built: no program answers for these, and none may be guessed for them.
+  const planned = ['intel', 'timeline', 'specimens', 'cases', 'playbooks', 'containment', 'evidence', 'identities', 'cloud',
+    'console', 'paths', 'validate', 'emulate', 'wireless', 'exercise', 'findings'];
   for (const g of Start.GROUPS) {
     for (const tool of g.sections.flatMap(s => s.tools)) {
-      const expected = ['office', 'system'].includes(g.id) ? tool.id === 'software' ? 'shelf' : 'missing' : 'sample';
+      const expected = { software: 'shelf', exposure: 'watch' }[tool.id] || (planned.includes(tool.id) ? 'sample' : 'missing');
       expect(Start.destination(tool.id, []).kind).toBe(expected);
     }
   }

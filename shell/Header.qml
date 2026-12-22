@@ -1,6 +1,7 @@
-// The header: the estate's instrument strip (docs/plan.md, Part 1). Left to right: Start, the
-// condition, the readouts, the pulse, Artemis, the watch, the system cluster, the clock.
-// It draws what `world` holds (world/header.mjs headerAt) and decides nothing itself.
+// The header: the instrument strip (docs/plan.md, Part 1). Left to right: Start, the condition, the
+// readouts, the pulse, Artemis, the watch, the system cluster, the clock.
+// It draws what `world` holds and decides nothing itself: this machine on watch (world/local.mjs), or
+// the sample shift while it is rehearsed (world/header.mjs), which wears SIM.
 // Gold is kept for what needs the operator: a detection, Artemis waiting, the alert level.
 import QtQuick
 import QtQuick.Layouts
@@ -14,6 +15,12 @@ Item {
     property var world
     property bool startOpen: false
     signal toggleStart()
+    signal toggleWatch()
+    signal toggleNotices()
+    property bool watchOpen: false
+    property int unread: 0              // notices not looked at yet
+    property bool quiet: false
+    readonly property bool local: world.kind === "local"
     signal openTool(string tool)
 
     // The same moment in the machine's own zone: the clock turns to it under the pointer.
@@ -23,16 +30,26 @@ Item {
     readonly property string clockText: clock.here ? localStamp.text : utcStamp.text
 
     height: 30
+    readonly property real conditionX: { compact; width; return condition.x; }
 
     // The condition ladder, lowest to highest (world/header.mjs LEVELS): what is being done.
     readonly property var ladder: ["CALM", "WATCH", "ALERT", "ENGAGED", "CONTAINING"]
+    readonly property string conditionWord: level < 0 ? "NO READING" : ladder[level]
     // The readouts: key, caption, and the caption when the strip is narrow.
-    readonly property var readouts: [
+    // Two fixed lists, so a change of figures never rebuilds the cells.
+    readonly property var localReadouts: [
+        ["doors", "OPEN DOORS", "DOORS"], ["peers", "CONNECTED", "PEERS"], ["refused", "REFUSED SIGN-INS", "REFUSED"]
+    ]
+    readonly property var sampleReadouts: [
         ["cases", "CASES", "CASES"], ["detections", "DETECTIONS", "DETECT"],
         ["exposure", "EXPOSURE", "EXPOSED"], ["coverage", "COVERAGE", "COVER"]
     ]
+    readonly property var readouts: local ? localReadouts : sampleReadouts
     function figure(k) {
         var w = h.world;
+        // Unknown is a dash. Zero is a figure somebody counted.
+        if (h.local) return w[k] === null || w[k] === undefined ? "—" : String(w[k]);
+        if (!w.coverage) return "";
         switch (k) {
         case "cases": return String(w.cases);
         case "detections": return String(w.detections24h);
@@ -45,7 +62,7 @@ Item {
     function rise(k) {
         return k === "detections" && h.world.detections1h > 0 ? "+" + h.world.detections1h : "";
     }
-    readonly property var stateWords: ({ watching: "WATCHING", hunting: "HUNTING", thinking: "THINKING", acting: "ACTING", waiting: "WAITING ON YOU" })
+    readonly property var stateWords: ({ watching: "WATCHING", hunting: "HUNTING", thinking: "THINKING", acting: "ACTING", waiting: "WAITING ON YOU", standby: "STANDBY" })
     // Only SYS leaves the sample shift. Never substitute the scenario on a gap.
     property var reading: Machine.watch(Machine.empty(), 0, false)
     readonly property var sysRows: reading.rows
@@ -56,15 +73,15 @@ Item {
 
     // The condition's colour, and the header's own lines leaning toward it as the level rises.
     readonly property int level: world.level
-    property color tone: T.levels[level]
-    property color line: T.mix(T.azure, T.levels[level], T.lean[level])
+    property color tone: level < 0 ? T.steel.sky : T.levels[level]
+    property color line: level < 0 ? T.steel.azure : T.mix(T.azure, T.levels[level], T.lean[level])
     Behavior on tone { ColorAnimation { duration: 500 } }
     Behavior on line { ColorAnimation { duration: 900 } }
     function al(c, alpha) { return Qt.rgba(c.r, c.g, c.b, alpha); }
 
-    // Giving way when the strip is too narrow, in this order: 1 SYS goes, 2 the pulse loses its
-    // caption, 3 readout captions shorten, 4 the Start button loses its badge, 5 the pulse goes,
-    // 6 the watch goes, 7 the clock keeps only the time. Measured against the widest state of the
+    // Giving way when the strip is too narrow, in this order: 1 the pulse loses its caption, 2 readout
+    // captions shorten, 3 the Start button loses its badge, 4 the pulse goes, 5 the watch goes, 6 SYS
+    // goes, 7 the clock keeps only the time. What is measured here stays longest. Measured against the widest state of the
     // cells that change with the world, so the level follows the width alone and never flickers.
     property int compact: 0
     readonly property real avail: width
@@ -117,7 +134,7 @@ Item {
         Rectangle { x: h.width - width; y: h.height - 1; width: frame.draw * h.width / 2; height: 1; color: frame.ink }
         Repeater {
             model: [[0, 0], [h.width - 24, 0], [0, h.height - 2], [h.width - 24, h.height - 2]]
-            Rectangle { x: modelData[0]; y: modelData[1]; width: 24; height: 2; color: T.mix(T.mist, T.levels[h.level], T.lean[h.level]); opacity: frame.draw }
+            Rectangle { x: modelData[0]; y: modelData[1]; width: 24; height: 2; color: h.level < 0 ? T.steel.mist : T.mix(T.mist, T.levels[h.level], T.lean[h.level]); opacity: frame.draw }
         }
         states: State { when: h.active; PropertyChanges { target: frame; draw: 1 } }
         transitions: [
@@ -247,7 +264,7 @@ Item {
         Item {
             id: start
             readonly property bool lit: sm.containsMouse || h.startOpen
-            readonly property bool badge: h.compact < 4
+            readonly property bool badge: h.compact < 3
             implicitHeight: 24
             implicitWidth: brand.implicitWidth + 20
             Layout.alignment: Qt.AlignVCenter
@@ -290,9 +307,14 @@ Item {
             }
         }
 
-        // B. The condition: where the estate stands on the ladder, in a word, a colour and a place.
+        // B. The condition: a word, a colour and a place on the ladder. A press opens its reasons.
         Item {
             id: condition
+            Accessible.role: Accessible.Button
+            Accessible.name: "Condition: " + h.conditionWord + ". Show the reasons"
+            Accessible.onPressAction: h.toggleWatch()
+            Rectangle { x: -8; width: parent.width + 14; height: 24; y: -2; color: T.a(T.base, h.watchOpen ? 0.5 : why.containsMouse ? 0.32 : 0) }
+            Rectangle { x: -8; y: 21; width: parent.width + 14; height: 1; color: T.mist; visible: h.watchOpen || why.containsMouse }
             implicitHeight: 20
             implicitWidth: place.implicitWidth
             Layout.alignment: Qt.AlignVCenter
@@ -307,9 +329,10 @@ Item {
             }
             Row {
                 id: place
-                spacing: h.compact >= 4 ? 5 : 9
+                spacing: h.compact >= 3 ? 5 : 9
                 anchors.verticalCenter: parent.verticalCenter
                 Text {
+                    visible: !h.local
                     text: "SIM"; color: T.steel.sky; anchors.verticalCenter: parent.verticalCenter
                     font.family: T.mono; font.pixelSize: 10; font.letterSpacing: 1
                 }
@@ -333,7 +356,7 @@ Item {
                     glow: h.al(h.tone, 0.55); blur: 0.7; blurMax: 14; pad: 12
                     Decipher {
                         id: word
-                        value: h.ladder[h.level]
+                        value: h.conditionWord
                         active: h.active
                         delay: 3 * T.staggerMs
                         anchors.verticalCenter: parent.verticalCenter
@@ -342,6 +365,7 @@ Item {
                     }
                 }
             }
+            MouseArea { id: why; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: h.toggleWatch() }
         }
 
         Rectangle { implicitWidth: 1; implicitHeight: 14; color: T.a(T.azure, 0.4); Layout.alignment: Qt.AlignVCenter }
@@ -354,7 +378,7 @@ Item {
             Repeater {
                 model: h.readouts
                 Stat {
-                    label: modelData[h.compact >= 3 ? 2 : 1]
+                    label: modelData[h.compact >= 2 ? 2 : 1]
                     value: h.figure(modelData[0])
                     plus: h.rise(modelData[0])
                     active: h.active
@@ -367,8 +391,8 @@ Item {
         // Artemis's own work in her colour, the operator's in white.
         Item {
             id: pulse
-            readonly property bool shown: h.compact < 5
-            readonly property bool captioned: h.compact < 2
+            readonly property bool shown: h.compact < 4
+            readonly property bool captioned: h.compact < 1
             readonly property real minW: !shown ? 0 : captioned ? caption.implicitWidth + 8 + 72 : 60
             implicitWidth: minW
             implicitHeight: 18
@@ -380,7 +404,7 @@ Item {
                 visible: pulse.shown && pulse.captioned
                 anchors.verticalCenter: parent.verticalCenter
                 label: "SIGNALS"
-                value: h.world.pulse.now.toLocaleString(Qt.locale("en_US"), "f", 0)
+                value: h.world.pulse.now === null ? "—" : h.world.pulse.now.toLocaleString(Qt.locale("en_US"), "f", 0)
                 minValue: 36
                 active: h.active
                 delay: 8 * T.staggerMs
@@ -390,10 +414,15 @@ Item {
                 visible: pulse.shown
                 anchors { left: pulse.captioned ? caption.right : parent.left; leftMargin: pulse.captioned ? 8 : 0; right: parent.right; top: parent.top; bottom: parent.bottom }
                 readonly property var v: h.world.pulse.values
-                readonly property real lo: Math.min.apply(null, v) * 0.96
+                readonly property real lo: h.local ? 0 : Math.min.apply(null, v) * 0.96
                 readonly property real hi: Math.max.apply(null, v)
                 function px(i) { return i / (v.length - 1) * width; }
-                function py(i) { return height - 2 - (v[i] - lo) / ((hi - lo) || 1) * (height - 7); }
+                // A machine's journal comes in bursts: its height is drawn on a root, so a quiet minute
+                // is still told from an empty one beside a busy hour.
+                function py(i) {
+                    var share = (v[i] - lo) / ((hi - lo) || 1);
+                    return height - 2 - (h.local ? Math.sqrt(share) : share) * (height - 7);
+                }
                 opacity: h.active ? 0.9 : 0
                 Behavior on opacity { NumberAnimation { duration: 400 } }
                 Glow {
@@ -439,6 +468,7 @@ Item {
             id: artemis
             readonly property string state_: h.world.artemis.state
             readonly property bool waiting: state_ === "waiting"
+            readonly property bool away: state_ === "standby"
             readonly property bool working: state_ === "hunting" || state_ === "thinking" || state_ === "acting"
             readonly property real maxW: implicitWidth - stateWord.implicitWidth + longest.implicitWidth + (waiting ? 0 : 21)
             implicitHeight: 22
@@ -461,10 +491,11 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     Glow {
                         anchors.fill: parent
-                        glow: T.a(T.player, 0.9); blur: 0.6; blurMax: 12
+                        glow: T.a(T.player, artemis.away ? 0 : 0.9); blur: 0.6; blurMax: 12
                         Rectangle {
                             x: 1.5; y: 1.5; width: 6; height: 6; rotation: 45
-                            color: T.player
+                            color: artemis.away ? "transparent" : T.player
+                            border.width: artemis.away ? 1 : 0; border.color: T.player
                             SequentialAnimation on opacity {
                                 running: artemis.working && h.active
                                 loops: Animation.Infinite
@@ -490,7 +521,7 @@ Item {
                     delay: 10 * T.staggerMs
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: T.mono; font.pixelSize: 10; font.weight: 500; font.letterSpacing: 1.4
-                    color: artemis.waiting ? T.alert : T.white
+                    color: artemis.waiting ? T.alert : artemis.away ? T.steel.sky : T.white
                 }
                 // How many of her proposals wait for the operator.
                 Rectangle {
@@ -512,9 +543,9 @@ Item {
         // F. The watch: how long this one has run.
         Stat {
             id: watch
-            visible: h.compact < 6
+            visible: h.compact < 5
             Layout.alignment: Qt.AlignVCenter
-            label: "WATCH"
+            label: h.local ? h.world.watch.name : "WATCH"
             value: h.world.watch.text
             active: h.active
             delay: 11 * T.staggerMs
@@ -525,6 +556,19 @@ Item {
             id: system
             spacing: 8
             Layout.alignment: Qt.AlignVCenter
+            // Notices: the bell, and how many came since the list was last open.
+            Item {
+                id: bell
+                width: h.unread > 0 ? 40 : 22; height: 22
+                anchors.verticalCenter: parent.verticalCenter
+                Accessible.role: Accessible.Button
+                Accessible.name: "Notices, " + h.unread + " new"
+                Accessible.onPressAction: h.toggleNotices()
+                Chamfer { anchors.fill: parent; fill: nm.containsMouse ? T.a(T.royal, 0.4) : T.a(T.base, 0.2); border: h.unread > 0 ? T.a(T.mist, 0.85) : T.a(T.azure, 0.5) }
+                Icon { name: h.quiet ? "notices-quiet" : "notices"; x: 5; y: 5; width: 12; height: 12; color: nm.containsMouse || h.unread > 0 ? T.white : T.sky }
+                Text { visible: h.unread > 0; x: 21; anchors.verticalCenter: parent.verticalCenter; text: h.unread > 9 ? "9+" : String(h.unread); renderType: Text.NativeRendering; font.family: T.mono; font.pixelSize: 10; font.weight: 500; color: T.white }
+                MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: h.toggleNotices() }
+            }
             IconButton { icon: "speaker"; label: "Sound"; tool: "sound"; anchors.verticalCenter: parent.verticalCenter }
             IconButton { icon: "cog"; label: "Appearance settings"; tool: "settings"; anchors.verticalCenter: parent.verticalCenter }
 
@@ -532,7 +576,7 @@ Item {
             // it the shell hangs the figures under it, so nothing in the strip is covered.
             Item {
                 id: sys
-                visible: h.compact < 1
+                visible: h.compact < 6
                 property bool open: false
                 width: meters.implicitWidth + 16; height: 22
                 anchors.verticalCenter: parent.verticalCenter

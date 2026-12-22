@@ -16,20 +16,20 @@ export const GROUPS = [
     purpose: 'Watch the estate, investigate, respond, keep its posture',
     sections: [
       { name: 'WATCH', tools: [
-        t('signals', 'SIGNALS', 'Wazuh', 'Everything the estate reports, searchable'),
-        t('detections', 'DETECTIONS', 'Sigma', 'The rules that turn signals into detections'),
-        t('network', 'NETWORK', 'Zeek', 'Traffic between assets, and what is unusual in it'),
-        t('endpoints', 'ENDPOINTS', 'osquery', 'Ask every machine a question'),
+        t('signals', 'SIGNALS', 'Journal', 'What this machine records, as it happens'),
+        t('detections', 'DETECTIONS', 'Sigma', 'Check detection rules and run them over event logs'),
+        t('network', 'NETWORK', 'Sniffnet', "This machine's traffic by host and service, live"),
+        t('endpoints', 'ENDPOINTS', 'osquery', 'Ask this machine a question'),
         t('intel', 'INTEL', 'MISP', 'What is known about current threats'),
       ] },
       { name: 'INVESTIGATE', tools: [
-        t('hunt', 'HUNT', 'Velociraptor', 'Look for a behaviour across the estate'),
+        t('hunt', 'HUNT', 'YARA-X', 'Look for a pattern in files'),
         t('timeline', 'TIMELINE', 'Timesketch', 'Events from many sources on one line of time'),
         t('packets', 'PACKETS', 'Wireshark', 'Capture and read network traffic'),
         t('memory', 'MEMORY', 'Volatility', 'Read the memory image of a machine'),
-        t('disk', 'DISK', 'Autopsy', 'Read the image of a disk'),
+        t('disk', 'DISK', 'Sleuth Kit', 'Read the image of a disk'),
         t('specimens', 'SPECIMENS', 'CAPE', 'Run a suspicious file in isolation and watch it'),
-        t('reverse', 'REVERSE', 'Ghidra', 'Take a program apart'),
+        t('reverse', 'REVERSE', 'Rizin', 'Take a program apart'),
       ] },
       { name: 'RESPOND', tools: [
         t('cases', 'CASES', 'DFIR-IRIS', 'Incidents under work, their trails and evidence'),
@@ -38,11 +38,11 @@ export const GROUPS = [
         t('evidence', 'EVIDENCE', 'Locker', 'What was collected, sealed and signed'),
       ] },
       { name: 'POSTURE', tools: [
-        t('exposure', 'EXPOSURE', 'Artemis', 'What the estate shows to the internet'),
-        t('weaknesses', 'WEAKNESSES', 'Greenbone', 'Known weaknesses, asset by asset'),
+        t('exposure', 'EXPOSURE', 'Watch', 'What this machine shows to the network, and what needs you'),
+        t('weaknesses', 'WEAKNESSES', 'vulnix', 'Installed packages with published vulnerabilities'),
         t('identities', 'IDENTITIES', 'BloodHound', 'Who can reach what, and through whom'),
         t('cloud', 'CLOUD', 'Prowler', 'Cloud accounts against their baselines'),
-        t('baselines', 'BASELINES', 'OpenSCAP', 'Machines against their hardening baselines'),
+        t('baselines', 'BASELINES', 'Lynis', "Review this machine's hardening"),
       ] },
     ],
   },
@@ -64,7 +64,7 @@ export const GROUPS = [
         t('paths', 'PATHS', 'BloodHound', "Routes from one account to the directory's keys"),
         t('protocols', 'PROTOCOLS', 'Impacket', "Speak the directory's own protocols"),
         t('sweep', 'SWEEP', 'NetExec', 'One credential against many machines'),
-        t('passwords', 'PASSWORD AUDIT', 'Hashcat', "How long the estate's passwords would hold"),
+        t('passwords', 'PASSWORD AUDIT', 'John', 'How long passwords would hold'),
       ] },
       { name: 'PROVE', tools: [
         t('validate', 'VALIDATE', 'Metasploit', 'Prove that a weakness can be used'),
@@ -161,14 +161,23 @@ const destinations = new Map([
   ['connections', ['nm-connection-editor']], ['displays', ['network.cycles.wdisplays']],
   ['sound', ['org.pulseaudio.pavucontrol']], ['accounts', ['org.gnome.seahorse.Application']],
   ['logs', ['org.gnome.Logs']], ['monitor', ['btop']],
-]);
+  // Defense and Offense: programs of nixos/defense.nix. What is not here has no program and says so.
+  ['network', ['sniffnet']], ['packets', ['org.wireshark.Wireshark', 'wireshark']], ['report', ['writer', 'libreoffice-writer']],
+].concat(['signals', 'detections', 'endpoints', 'hunt', 'memory', 'disk', 'reverse', 'weaknesses', 'baselines',
+  'hosts', 'names', 'webchecks', 'content', 'protocols', 'sweep', 'passwords'].map((id) => [id, ['artemis-' + id]])));
 
 export function destination(id, apps) {
   if (id === 'software') return { kind: 'shelf' };
+  if (id === 'exposure') return { kind: 'watch' };
   const choices = destinations.get(id);
   if (!choices) return { kind: 'sample' };
   const match = choices.find(key => apps.some(a => a.id === key));
   return match ? { kind: 'app', id: match } : { kind: 'missing' };
+}
+
+/** How many of a group's tools open something on this machine. */
+export function ready(group, apps) {
+  return group.sections.reduce((n, sec) => n + sec.tools.filter((tool) => ['app', 'shelf', 'watch'].indexOf(destination(tool.id, apps).kind) >= 0).length, 0);
 }
 
 // Recent and running marks are part of the sample watch, not usage history.
@@ -311,7 +320,8 @@ export function togglePin(saved, apps, id) {
 // Search as consultation: tools (every word found in the name, the engine, the line about it,
 // the section or the group; a name that starts with the query first), then the estate's assets
 // and the cases, what the scenario has in play first.
-export function search(query, minute) {
+// Outside a rehearsal there is no estate to search: `sample` leaves its assets and cases out.
+export function search(query, minute, sample = true) {
   const q = String(query || '').trim().toLowerCase();
   const out = { query: q, tools: [], assets: [], cases: [] };
   if (!q) return out;
@@ -333,7 +343,7 @@ export function search(query, minute) {
   }
   scored.sort((a, b) => a.rank - b.rank || a.n - b.n);
   out.tools = scored.slice(0, 7).map((x) => x.tool);
-  if (q.length >= 2) {
+  if (sample && q.length >= 2) {
     const past = SCENARIO.events.filter((e) => e.at <= minute);
     const inPlay = past.map((e) => e.asset).filter(Boolean);
     const hits = estate.assets.filter((a) => a.id.toLowerCase().indexOf(q) >= 0 || a.name.toLowerCase().indexOf(q) >= 0);

@@ -1,0 +1,76 @@
+/* The console's night palette for GTK 4 and libadwaita applications. Colours: shell/Theme.js.
+   Linked to ~/.config/gtk-4.0 at sign-in when a home has no sheet of its own. */
+@define-color accent_color #a9bdf7;
+@define-color accent_bg_color #2a4fc4;
+@define-color accent_fg_color #ffffff;
+@define-color destructive_color #e0565f;
+@define-color destructive_bg_color #b12431;
+@define-color destructive_fg_color #ffffff;
+@define-color success_color #43b48a;
+@define-color success_bg_color #007743;
+@define-color success_fg_color #ffffff;
+@define-color warning_color #e0b85c;
+@define-color warning_bg_color #e0b85c;
+@define-color warning_fg_color #0b1220;
+@define-color error_color #ff5a6a;
+@define-color error_bg_color #b12431;
+@define-color error_fg_color #ffffff;
+@define-color window_bg_color #0b1220;
+@define-color window_fg_color #d6e0fc;
+@define-color view_bg_color #070d1a;
+@define-color view_fg_color #d6e0fc;
+@define-color headerbar_bg_color #071441;
+@define-color headerbar_fg_color #eef3ff;
+@define-color headerbar_backdrop_color #0b1220;
+@define-color sidebar_bg_color #091229;
+@define-color sidebar_fg_color #d6e0fc;
+@define-color sidebar_backdrop_color #0b1220;
+@define-color card_bg_color #0e1a3a;
+@define-color card_fg_color #d6e0fc;
+@define-color popover_bg_color #0a1634;
+@define-color popover_fg_color #d6e0fc;
+@define-color dialog_bg_color #0b1533;
+@define-color dialog_fg_color #d6e0fc;
+
+:root {
+  --accent-color: #a9bdf7;
+  --accent-bg-color: #2a4fc4;
+  --accent-fg-color: #ffffff;
+  --destructive-color: #e0565f;
+  --destructive-bg-color: #b12431;
+  --success-color: #43b48a;
+  --success-bg-color: #007743;
+  --warning-color: #e0b85c;
+  --warning-bg-color: #e0b85c;
+  --warning-fg-color: #0b1220;
+  --error-color: #ff5a6a;
+  --error-bg-color: #b12431;
+  --window-bg-color: #0b1220;
+  --window-fg-color: #d6e0fc;
+  --view-bg-color: #070d1a;
+  --view-fg-color: #d6e0fc;
+  --headerbar-bg-color: #071441;
+  --headerbar-fg-color: #eef3ff;
+  --headerbar-backdrop-color: #0b1220;
+  --sidebar-bg-color: #091229;
+  --sidebar-fg-color: #d6e0fc;
+  --sidebar-backdrop-color: #0b1220;
+  --secondary-sidebar-bg-color: #0a1430;
+  --secondary-sidebar-fg-color: #d6e0fc;
+  --secondary-sidebar-backdrop-color: #0b1220;
+  --card-bg-color: #0e1a3a;
+  --card-fg-color: #d6e0fc;
+  --popover-bg-color: #0a1634;
+  --popover-fg-color: #d6e0fc;
+  --dialog-bg-color: #0b1533;
+  --dialog-fg-color: #d6e0fc;
+  --overview-bg-color: #0b1220;
+  --overview-fg-color: #d6e0fc;
+  --thumbnail-bg-color: #0e1a3a;
+  --thumbnail-fg-color: #d6e0fc;
+  --window-radius: 0px;
+}
+
+/* Square corners: the console's frames are chamfered, never rounded. */
+window, window.csd, window.ssd, .titlebar { border-radius: 0; }
+window.csd { box-shadow: none; outline: none; }

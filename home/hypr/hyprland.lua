@@ -27,6 +27,9 @@
 -- (2 is macOS's own and read too big; fractional scaling still renders at native pixels). Parallels offers that size as the first DRM mode, but
 -- Hyprland keeps the mode list it read at boot, so "preferred" goes stale after a window resize:
 -- read the current one here (hyprctl reload picks up a new window size).
+-- Any other display: its own preferred mode.
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
+
 local function window_mode()
     local f = io.popen("head -1 /sys/class/drm/card*-Virtual-1/modes 2>/dev/null")
     local m = f and f:read("*l")
@@ -66,9 +69,16 @@ local menu        = "wofi --show drun"
 
 -- Follow the Parallels window's size: reload when it changes (see follow-window.sh).
 -- The Artemis shell: header, Start, command card (see start-shell.sh).
+-- A script beside this file: the operator's own copy first, then the system's.
+local function beside(name)
+    local own = os.getenv("HOME") .. "/.config/hypr/" .. name
+    local file = io.open(own, "r")
+    if file then file:close(); return "sh " .. own end
+    return "sh /etc/xdg/hypr/" .. name
+end
 hl.on("hyprland.start", function ()
-    hl.exec_cmd("sh " .. os.getenv("HOME") .. "/.config/hypr/follow-window.sh")
-    hl.exec_cmd("sh " .. os.getenv("HOME") .. "/.config/hypr/start-shell.sh")
+    hl.exec_cmd(beside("follow-window.sh"))
+    hl.exec_cmd(beside("start-shell.sh"))
 end)
 
 -- Autostart necessary processes (like notifications daemons, status bars, etc.)
@@ -304,13 +314,15 @@ hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("quickshell ipc -c artemis call artemis watchPanel"))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("quickshell ipc -c artemis call artemis noticeList"))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("quickshell ipc -c artemis call artemis apps"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
 -- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
+-- (left and right: windows.lua, where they also turn the ring of open work on the Glass)
 hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
 
@@ -339,8 +351,8 @@ hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"),                  { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+ && quickshell ipc -c artemis call artemis level light $(brightnessctl -m | cut -d, -f4 | tr -d %)"),                  { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%- && quickshell ipc -c artemis call artemis level light $(brightnessctl -m | cut -d, -f4 | tr -d %)"),                  { locked = true, repeating = true })
 
 -- Requires playerctl
 hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = true })

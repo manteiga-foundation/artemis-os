@@ -166,6 +166,7 @@ function addressed(fn) {
 }
 export const lua = {
   press: addressed('press'),
+  enter: addressed('enter'),
   minimize: addressed('minimize'),
   restore: addressed('restore'),
   maximize: addressed('maximize'),

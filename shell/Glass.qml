@@ -1,12 +1,13 @@
 // The Glass: the desktop itself, a curved display of this machine under every window. In the
-// middle a simulated exchange with Artemis or the process island; in the left wing what it is doing (processor,
+// middle a simulated exchange with Artemis, the process island or the open work (Work.qml); in the left wing what it is doing (processor,
 // memory and storage, network); in the right wing what is at hand (the applications installed,
 // actions on the machine, its doors and who is signed in). Everything shown is the computer's
 // own: shell/collect.sh prints a snapshot of it every two seconds while the Glass is in view,
 // world/machine.mjs turns the snapshots into what is drawn, and this file decides nothing.
 // The curved frame is Bezel.qml, drawn in a fixed space of 1344 x 756 and scaled to the screen;
 // each wing is a flat panel turned about its outer edge, so it recedes toward the centre as the
-// glass does. Under a window the Glass rests: no collector, no motion, no frame rendered.
+// glass does. Under a window the Glass rests: no motion, no frame rendered, and the collector keeps
+// only a slow, light pace for the header's watch.
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
@@ -41,28 +42,35 @@ Item {
 
     // --- The machine ---------------------------------------------------------------------------
     property var state: Machine.empty()
-    readonly property var v: Machine.view(state)
+    // What is drawn follows the machine only while the Glass is in view; under a window it keeps the
+    // last picture. `brief` never stops: the header's watch reads it (world/local.mjs).
+    property var seen: state
+    readonly property var v: Machine.view(seen)
+    readonly property var brief: live ? v : Machine.view(state)
+    onStateChanged: if (live) seen = state
     property real now: Date.now() / 1000
-    readonly property var reading: Machine.watch(state, now, live && active)
+    readonly property var reading: Machine.watch(state, now, active)
     Timer {
-        interval: 1000; repeat: true; running: g.live && g.active
+        interval: g.live ? 1000 : 5000; repeat: true; running: g.active
         onTriggered: g.now = Date.now() / 1000
     }
-    property var lines: []
     readonly property string collectPath: Qt.resolvedUrl("collect.sh").toString().replace(/^file:\/\//, "")
-    Process {
-        running: g.live && g.active
-        command: ["bash", g.collectPath, "2"]
+    component Collector: Process {
+        id: collector
+        property var lines: []
         stdout: SplitParser {
             onRead: line => {
-                if (line !== "@@ end") { g.lines.push(line); return; }
+                if (line !== "@@ end") { collector.lines.push(line); return; }
                 g.now = Date.now() / 1000;
-                g.state = Machine.step(g.state, Machine.parse(g.lines.join("\n")));
-                g.lines = [];
+                g.state = Machine.step(g.state, Machine.parse(collector.lines.join("\n")));
+                collector.lines = [];
             }
         }
-        onRunningChanged: if (!running) g.lines = []
+        onRunningChanged: if (!running) lines = []
     }
+    Collector { running: g.active && g.live && !g.deaf; command: ["bash", g.collectPath, "2"] }
+    Collector { running: g.active && !g.live && !g.deaf; command: ["bash", g.collectPath, "10", "light"] }
+    property bool deaf: false           // under test: the collector stopped, to see what a gap looks like
 
     // The applications installed, and opening one.
     readonly property alias launcher: appLauncher
@@ -106,14 +114,20 @@ Item {
             var p = it.mapToItem(g, it.width / 2, it.height / 2);
             return Math.round(p.x) + " " + Math.round(p.y);
         }
+        if (key.indexOf("work:") === 0) {
+            var pane = work.pane(key.slice(5));
+            if (!pane) return "";
+            var q = pane.mapToItem(g, pane.width / 2, pane.height / 2);
+            return Math.round(q.x) + " " + Math.round(q.y);
+        }
         var c = core.spot(key);
         return Math.round(core.x + c.x) + " " + Math.round(core.y + c.y);
     }
     function onStage(x, y) { return [Math.round(ox + x * k), Math.round(oy + y * k)]; }
     function report() {
         return {
-            live: live, frames: core.frames + exchange.frames, snapshots: state.n, ready: v.ready, scale: Math.round(k * 1000) / 1000,
-            mode: simulation ? "simulation" : "processes", dialogue: simulation ? exchange.report() : null,
+            live: live, frames: core.frames + exchange.frames + work.frames, snapshots: state.n, ready: v.ready, scale: Math.round(k * 1000) / 1000,
+            mode: mode, dialogue: simulation ? exchange.report() : null, work: work.report(),
             host: v.identity.host, cores: v.processor.cores.length, processor: Math.round(v.processor.total),
             memoryKb: state.mem ? state.mem.total : 0, processes: v.processes.count, kernel: v.processes.kernel,
             top: v.processes.top.map(function (p) { return p.name; }),
@@ -121,7 +135,7 @@ Item {
             sessions: v.sessions.length, attention: v.attention.map(function (a) { return a.text; }),
             apps: apps.map(function (a) { return a.id; }), opened: opened,
             actions: Machine.ACTIONS.map(function (a) { return a.id; }), armed: armed, done: done,
-            callouts: simulation ? [] : v.hologram.callouts.map(function (c) { return c.key; }), pointed: simulation ? "" : core.pointed, hot: hot,
+            callouts: !processes ? [] : v.hologram.callouts.map(function (c) { return c.key; }), pointed: !processes ? "" : core.pointed, hot: hot,
             // The bezel's box; a point on its top edge at the notch, one over a wing, a wing's corner.
             bezel: onStage(46, tallY(70)).concat(onStage(1297, tallY(687))), notch: onStage(600, tallY(124)), sag: onStage(340, tallY(95.5)), corner: onStage(135, tallY(70)),
             hologram: [Math.round(core.x), Math.round(core.y), Math.round(core.width), Math.round(core.height)]
@@ -185,12 +199,27 @@ Item {
         ShapePath { strokeWidth: 0.9; strokeColor: T.a(T.sky, 0.17); fillColor: T.a(T.azure, 0.03); PathSvg { path: g.comb(2) } }
     }
 
-    property bool simulation: true
+    // What stands in the middle. Coming here from open windows it is the work itself; with nothing
+    // open it is whatever the operator last chose.
+    property string mode: "simulation"
+    property string chosen: "simulation"
+    readonly property bool simulation: mode === "simulation"
+    readonly property bool processes: mode === "processes"
+    readonly property bool working: mode === "work"
+    property var clients: []            // the desktop's windows, as the rail reads them
+    property var toplevels: []
+    property var icons: ({})
+    property bool reducedMotion: false
+    signal enter(string address)
+    readonly property int openWindows: work.list.length
     function selectCentre(key) {
-        if (key === "processes") simulation = false;
-        else if (key === "simulation") simulation = true;
+        if (key === "processes" || key === "simulation") { chosen = key; mode = key; }
+        else if (key === "work") { if (openWindows) mode = "work"; }
         else if (simulation && Dialogue.topics.indexOf(key) >= 0) exchange.ask(key);
     }
+    onOpenWindowsChanged: if (!openWindows && working) mode = chosen
+    // Work the operator put away stays put away; windows left on a workspace come along.
+    function arrive() { mode = work.list.some(function (w) { return !w.held; }) ? "work" : chosen; }
     // The holograms use the screen's own pixels. Only the visible one ticks.
     Core {
         id: core
@@ -198,7 +227,7 @@ Item {
         width: 632 * g.k; height: 472 * g.f * g.k
         v: g.v
         k: g.k
-        visible: !g.simulation
+        visible: g.processes
         live: visible && g.live && g.active
         still: g.still
         opacity: g.v.ready ? 1 : 0
@@ -210,6 +239,19 @@ Item {
         visible: g.simulation && g.v.ready
         running: visible && g.live && g.active && !g.still
     }
+    Work {
+        id: work
+        x: core.x; y: core.y; width: core.width; height: core.height
+        k: g.k; tall: g.f
+        clients: g.clients; toplevels: g.toplevels; icons: g.icons
+        reducedMotion: g.reducedMotion; still: g.still
+        visible: g.working
+        running: visible && g.live && g.active
+        hot: g.hot.indexOf("work:") === 0 ? g.hot.slice(5) : ""
+        onEnter: address => g.enter(address)
+    }
+    function workStep(by) { if (working) work.step(by); }
+    function workGo() { if (working) work.go(); }
 
     component CentreKey: Item {
         id: button
@@ -251,7 +293,8 @@ Item {
         Row {
             x: 672 - width / 2; y: g.tallY(124) - 33; spacing: 6
             CentreKey { key: "simulation"; label: "AI SIMULATION"; selected: g.simulation; width: 116 }
-            CentreKey { key: "processes"; label: "PROCESSES"; selected: !g.simulation; width: 116 }
+            CentreKey { key: "processes"; label: "PROCESSES"; selected: g.processes; width: 116 }
+            CentreKey { key: "work"; visible: g.openWindows > 0; label: "WORK  " + g.openWindows; selected: g.working; width: 90 }
         }
         Row {
             visible: g.simulation
@@ -267,14 +310,14 @@ Item {
         }
         // What stands in the process hologram, said above and below it.
         Txt {
-            visible: !g.simulation || !g.v.ready
+            visible: g.processes || !g.v.ready
             x: 472; y: g.tallY(150); width: 400; horizontalAlignment: Text.AlignHCenter
             text: g.v.ready ? g.v.processes.count + " PROCESSES  //  " + g.v.processes.kernel + " KERNEL THREADS" : "READING THIS MACHINE"
             font.letterSpacing: 1.6; color: T.steel.sky
         }
         Row {
             id: asks
-            visible: !g.simulation || any || g.reading.status !== "LOCAL"
+            visible: g.processes || (g.simulation && any) || g.reading.status !== "LOCAL"
             x: 672 - width / 2; y: g.tallY(g.simulation ? 562 : 577); spacing: 6
             readonly property bool any: g.reading.status === "LOCAL" && g.v.attention.length > 0
             Rectangle { visible: asks.any; y: 2; width: 5; height: 5; rotation: 45; color: T.alert }
@@ -285,7 +328,7 @@ Item {
             }
         }
         Row {
-            visible: !g.simulation
+            visible: g.processes
             x: 672 - width / 2; y: g.tallY(594); spacing: 14
             Repeater {
                 model: g.v.legend
@@ -610,11 +653,7 @@ Item {
     property string hot: ""  // "app:<id>" or "action:<id>"
     onLiveChanged: {
         now = Date.now() / 1000;
-        if (!live) {
-            hot = "";
-            // A new collector starts a new pair, even after a short cover.
-            state = Object.assign({}, state, { last: null });
-        }
+        if (live) { seen = state; arrive(); } else hot = "";
     }
     function inside(item, x, y) {
         var c = [item.mapToItem(g, 0, 0), item.mapToItem(g, item.width, 0), item.mapToItem(g, item.width, item.height), item.mapToItem(g, 0, item.height)];
@@ -628,6 +667,10 @@ Item {
         return true;
     }
     function under(x, y) {
+        if (working) {
+            var pane = work.under(function (item) { return g.inside(item, x, y); });
+            if (pane) return "work:" + pane;
+        }
         for (var key in spots)
             if (key.indexOf("wing:") !== 0 && spots[key].visible && inside(spots[key], x, y)) return key;
         return "";
@@ -637,10 +680,20 @@ Item {
         onPointChanged: g.hot = hovered ? g.under(point.position.x, point.position.y) : ""
         onHoveredChanged: if (!hovered) g.hot = ""
     }
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        enabled: g.working
+        property real held: 0
+        onWheel: event => {
+            held += event.angleDelta.y || event.angleDelta.x;
+            if (Math.abs(held) >= 120) { g.workStep(held < 0 ? 1 : -1); held = 0; }
+        }
+    }
     TapHandler {
         onTapped: (at) => {
             var key = g.under(at.position.x, at.position.y);
-            if (key.indexOf("app:") === 0) g.open(key.slice(4));
+            if (key.indexOf("work:") === 0) g.enter(key.slice(5));
+            else if (key.indexOf("app:") === 0) g.open(key.slice(4));
             else if (key === "allApps") g.browseApps();
             else if (key.indexOf("action:") === 0) g.act(key.slice(7));
             else if (key.indexOf("centre:") === 0) g.selectCentre(key.slice(7));

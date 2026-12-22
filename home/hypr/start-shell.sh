@@ -1,5 +1,6 @@
 #!/bin/sh
-# Start the Artemis shell (Quickshell, its config in ~/.config/quickshell/artemis), one instance.
+# Start the Artemis shell (Quickshell), one instance. Its config is ~/.config/quickshell/artemis when
+# the operator keeps a copy there, else the system's in /etc/xdg.
 #   start-shell.sh            at login (hyprland.lua): does nothing when it already runs
 #   start-shell.sh restart    after a deploy
 # Its log: ~/.cache/artemis-shell.log
@@ -11,9 +12,13 @@ if [ "${1:-}" = restart ]; then
     while pgrep -f "$P" > /dev/null; do sleep 0.1; done
 fi
 pgrep -f "$P" > /dev/null && exit 0
-mkdir -p "$HOME/.cache" "$HOME/.local/share/fonts"
-# The shell's fonts, seen by everything else that draws text in them (the title bars).
-ln -sfn "$HOME/.config/quickshell/artemis/fonts" "$HOME/.local/share/fonts/artemis"
+mkdir -p "$HOME/.cache"
+# A copy in the home brings its own fonts for everything else that draws text in them (the title
+# bars). The system's are installed by nixos/desktop.nix.
+if [ -d "$HOME/.config/quickshell/artemis/fonts" ]; then
+    mkdir -p "$HOME/.local/share/fonts"
+    ln -sfn "$HOME/.config/quickshell/artemis/fonts" "$HOME/.local/share/fonts/artemis"
+fi
 # Qt Quick 3D (the Glass's hologram) is the system's (nixos/desktop.nix); its QML modules are not
 # on Quickshell's own import path.
 export QML_IMPORT_PATH=/run/current-system/sw/lib/qt-6/qml

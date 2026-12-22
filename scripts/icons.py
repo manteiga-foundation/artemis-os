@@ -42,6 +42,7 @@ PICKS = {
     "source": "FaCodeBranch", "connections": "FaNetworkWired", "displays": "FaDesktop", "software": "FaBoxOpen",
     "accounts": "GiHouseKeys", "logs": "FaListUl", "monitor": "GiSpeedometer",
     # the panel's own controls
+    "notices": "FaBell", "notices-quiet": "FaBellSlash",
     "capture": "FaCamera", "search": "FaSearch", "operator": "FaUser", "lock": "FaLock", "signout": "FaSignOutAlt", "restart": "FaRedo", "shutdown": "FaPowerOff",
 }
 # Drawn here: the Artemis mark and open silhouettes that stay clear at 16 px.

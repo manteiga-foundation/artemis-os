@@ -23,6 +23,8 @@ FocusScope {
     signal launch(string id)
     signal togglePin(string id)
     signal sessionRequest(string action)
+    signal openWatch()
+    readonly property bool here: world.kind === "local" // this machine, not the sample shift
     property string pendingExit: ""
     Timer { id: expiry; interval: 3500; onTriggered: s.pendingExit = "" }
     Timer { id: doubleClickGuard; interval: 500 }
@@ -65,7 +67,7 @@ FocusScope {
     property string group: "defense"   // the group whose tools the pane shows
     readonly property string query: field.text
     readonly property bool searching: query.trim().length > 0
-    readonly property var found: World.search(local ? "" : query, minute)
+    readonly property var found: World.search(local ? "" : query, minute, !here)
     property string hint: ""           // the tool under the pointer, in a line
     property string chosen: ""
     property var spots: ({})           // where things are, for the checks in tests/
@@ -83,6 +85,12 @@ FocusScope {
             return;
         }
         chosen = id;
+        if (target.kind === "watch") { close(); openWatch(); return; }
+        if (target.kind === "sample" && here) {
+            chosen = "";
+            hint = "Part of the design, not of this machine yet: " + World.byId(id).about.toLowerCase();
+            return;
+        }
         if (target.kind === "app") launch(target.id);
         else chose(id);
         close();
@@ -151,16 +159,18 @@ FocusScope {
         readonly property bool lit: tm.containsMouse
         readonly property var badge: s.world.badges[tool.id]
         readonly property var target: World.destination(tool.id, s.apps)
-        readonly property bool running: target.kind === "sample" && s.world.running.indexOf(tool.id) >= 0
+        readonly property bool running: (s.here ? target.kind === "app" : target.kind === "sample") && s.world.running.indexOf(tool.id) >= 0
         readonly property string engine: target.kind === "missing" ? "NOT INSTALLED" : target.id === "foot" ? "Foot" : target.id === "org.gnome.TextEditor" ? "Text Editor" : tool.engine
-        readonly property string line: target.kind === "missing" ? tool.engine + " is not installed or has no visible desktop entry." : (target.kind === "sample" ? "Sample" : engine) + "  //  " + tool.about
+        readonly property string line: target.kind === "missing" ? tool.engine + " is not installed or has no visible desktop entry." : (target.kind === "sample" ? s.here ? "Planned" : "Sample" : engine) + "  //  " + tool.about
         Accessible.role: Accessible.Button
         Accessible.name: tool.name + ", " + line
         Accessible.onPressAction: s.pick(tool.id)
         readonly property var ramp: s.ramp(tool.group)
         Rectangle { anchors.fill: parent; anchors.topMargin: 1; anchors.bottomMargin: 1; color: tr.lit ? T.a(tr.ramp.royal, 0.38) : "transparent" }
         Rectangle { y: 1; width: 2; height: 23; color: tr.ramp.mist; visible: tr.lit }
-        Icon { name: tr.tool.id; x: 8; y: 4; width: 16; height: 16; color: tr.lit ? T.white : tr.ramp.sky }
+        // What this machine cannot open yet is there to be read, not to be mistaken for a tool.
+        readonly property bool faint: s.here && target.kind === "sample"
+        Icon { name: tr.tool.id; x: 8; y: 4; width: 16; height: 16; color: tr.lit ? T.white : tr.faint ? T.steel.royal : tr.ramp.sky }
         Text {
             id: toolName
             x: 32
@@ -168,7 +178,7 @@ FocusScope {
             text: tr.tool.name
             renderType: Text.NativeRendering
             font.family: T.font; font.pixelSize: 12; font.weight: 700; font.letterSpacing: 1.25
-            color: tr.lit ? T.white : T.frost
+            color: tr.lit ? T.white : tr.faint ? T.steel.azure : T.frost
         }
         Rectangle { visible: tr.running; x: toolName.x + toolName.implicitWidth + 7; y: 11; width: 4; height: 4; color: tr.ramp.mist }
         Row {
@@ -192,7 +202,7 @@ FocusScope {
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: tr.tag !== "" ? tr.engine + "  //  " + tr.tag + (tr.target.kind === "sample" ? " SIM" : "") : tr.engine
+                text: tr.target.kind === "sample" && s.here ? "PLANNED" : tr.tag !== "" ? tr.engine + "  //  " + tr.tag + (tr.target.kind === "sample" ? " SIM" : "") : tr.engine
                 renderType: Text.NativeRendering
                 font.family: T.mono; font.pixelSize: 10
                 color: tr.lit ? T.steel.mist : tr.target.kind === "app" ? T.steel.sky : T.steel.azure
@@ -312,7 +322,7 @@ FocusScope {
             font.family: T.font; font.pixelSize: 13; font.weight: 700; font.letterSpacing: 2.6
             color: gr.on || gr.lit ? T.white : T.frost
         }
-        Label { x: 56; y: 26; text: gr.g.count + (gr.g.id === "office" || gr.g.id === "system" ? "  /  LOCAL" : "  /  SAMPLE"); font.letterSpacing: 1.2; color: gr.on ? gr.ramp.mist : gr.ramp.sky }
+        Label { x: 56; y: 26; text: World.ready(gr.g, s.apps) + " OF " + gr.g.count + " READY"; font.letterSpacing: 1.2; color: gr.on ? gr.ramp.mist : gr.ramp.sky }
         Timer { id: rest; interval: 130; onTriggered: if (gm.containsMouse && !s.searching) s.show(gr.g.id) }
         MouseArea {
             id: gm
@@ -446,7 +456,7 @@ FocusScope {
                 visible: field.text === ""
                 x: 32
                 anchors.verticalCenter: parent.verticalCenter
-                text: s.local ? "Search this machine by name or desktop ID" : "Search applications, sample tools, assets and cases"
+                text: s.local ? "Search this machine by name or desktop ID" : s.here ? "Search tools by what they do" : "Search applications, sample tools, assets and cases"
                 renderType: Text.NativeRendering
                 font.family: T.font; font.pixelSize: 13
                 color: T.a(T.sky, 0.75)
@@ -512,7 +522,7 @@ FocusScope {
             Row {
                 spacing: 6
                 Icon { name: "artemis"; width: 11; height: 11; color: T.player }
-                Label { text: "SAMPLE SHIFT   /   ARTEMIS SUGGESTS"; color: T.player; y: 0 }
+                Label { text: s.here ? "THIS MACHINE   /   WORTH A LOOK" : "SAMPLE SHIFT   /   ARTEMIS SUGGESTS"; color: T.player; y: 0 }
             }
             Repeater {
                 model: 3
@@ -539,7 +549,7 @@ FocusScope {
             Label { x: 22; text: "SHORTCUTS" }
             Item { width: 1; height: 5 }
             Repeater {
-                model: World.RECENT
+                model: s.world.recent
                 Item {
                     id: rr
                     readonly property var tool: World.byId(modelData)
@@ -558,7 +568,7 @@ FocusScope {
                     }
                     Label {
                         x: 131; anchors.verticalCenter: parent.verticalCenter
-                        text: rr.target.kind === "sample" ? "SIM" : rr.target.kind === "missing" ? "N/A" : "↗"
+                        text: rr.target.kind === "sample" ? s.here ? "" : "SIM" : rr.target.kind === "missing" ? "N/A" : "↗"
                         color: rr.target.kind === "app" ? T.ice : T.steel.sky
                     }
                     MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: s.pick(rr.tool.id) }
@@ -651,7 +661,7 @@ FocusScope {
             }
             // The engagement the offense tools work within.
             Item {
-                visible: s.group === "offense"
+                visible: s.group === "offense" && s.world.engagement !== null
                 anchors.right: parent.right
                 anchors.rightMargin: 20
                 y: 9
@@ -660,7 +670,7 @@ FocusScope {
                 Label {
                     id: engagement
                     anchors.centerIn: parent
-                    text: s.world.engagement.id + "  //  " + s.world.engagement.scope + "  //  UNTIL " + s.world.engagement.until
+                    text: !s.world.engagement ? "" : s.world.engagement.id + "  //  " + s.world.engagement.scope + "  //  UNTIL " + s.world.engagement.until
                     font.letterSpacing: 1
                     color: pane.ramp.sky
                 }
@@ -730,27 +740,27 @@ FocusScope {
                     LineRow { width: parent.width; icon: "cases"; lead: modelData.id; words: modelData.text }
                 }
                 Item { width: 1; height: 8 }
-                LineRow { width: parent.width; icon: "artemis"; tone: T.player; lead: "ASK ARTEMIS"; words: "\u201C" + s.query.trim() + "\u201D" }
+                LineRow { visible: !s.here; width: parent.width; icon: "artemis"; tone: T.player; lead: "ASK ARTEMIS"; words: "\u201C" + s.query.trim() + "\u201D" }
             }
         }
 
         // The legend occupies the hint line only when no tool or search needs it.
-        readonly property bool isLocal: s.group === "office" || s.group === "system"
-        readonly property bool showKey: !isLocal && !s.searching && !s.hint && s.world.running.length > 0
+        readonly property bool isLocal: !s.here && (s.group === "office" || s.group === "system")
+        readonly property bool showKey: !isLocal && !s.searching && !s.hint && s.world.running.length > 0 && !(s.here && s.group === "offense")
         Rectangle { x: 20; y: pane.height - 33; width: pane.width - 40; height: 1; color: T.a(T.azure, 0.35) }
         Rectangle { visible: pane.showKey; x: 20; y: pane.height - 19; width: 5; height: 5; color: pane.ramp.mist }
         Text {
             x: pane.showKey ? 31 : 20; y: pane.height - 25
             width: pane.width - x - 20 - (pane.showKey ? backgroundNote.width + 12 : 0)
             elide: Text.ElideRight
-            text: s.hint || (s.searching ? "Enter selects the first result. SIM entries are samples only." : pane.isLocal ? "Open an application here. Press Tab to search all local apps or pin one to the rail." : pane.showKey ? "A square marks an open tool in the sample shift" : "")
+            text: s.hint || (s.searching ? s.here ? "Enter opens the first result." : "Enter selects the first result. SIM entries are samples only." : s.here ? s.group === "offense" ? "Only against systems you are authorised to test." : "A square marks an open application" : pane.isLocal ? "Open an application here. Press Tab to search all local apps or pin one to the rail." : pane.showKey ? "A square marks an open tool in the sample shift" : "")
             renderType: Text.NativeRendering
             font.family: T.font; font.pixelSize: 11
             color: s.hint !== "" ? T.frost : T.a(T.mist, 0.74)
         }
         Text {
             id: backgroundNote
-            visible: pane.showKey; anchors.right: parent.right; anchors.rightMargin: 20
+            visible: pane.showKey && !s.here; anchors.right: parent.right; anchors.rightMargin: 20
             y: pane.height - 25; text: "Active tools run in the background"
             renderType: Text.NativeRendering
             font.family: T.font; font.pixelSize: 11; color: T.a(T.mist, 0.74)
