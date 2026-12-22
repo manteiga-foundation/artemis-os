@@ -73,11 +73,11 @@ for width in (1280, 1440, 1845, 2560):
         assert x >= end
         end = x + size
     assert end <= zones['avail']
-    # The first two 22px controls in the system row stay at every size.
+    # The bell, then the two controls that open programs, stay at every size.
     requests = []
     assert hasattr(strip, 'openTool'), 'the system buttons have no action'
     strip.openTool.connect(requests.append)
-    for offset in (11, 41):
+    for offset in (41, 71):
         QTest.mouseClick(view, Qt.LeftButton, Qt.NoModifier, QPoint(zones['system'][0] + offset, 15))
     assert requests == ['sound', 'settings'], requests
     strip.openTool.disconnect(requests.append)

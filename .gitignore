@@ -2,6 +2,8 @@
 __pycache__/
 *.png
 !docs/**/*.png
+!nixos/splash/*.png
+!home/hypr/lock.png
 .env
 .env.*
 *.log

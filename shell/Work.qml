@@ -1,8 +1,12 @@
 // Open work, standing on the Glass (world/work.mjs): each window is its own live picture on a ring
 // round the core, the last one used in front and older ones further back. Leaving for the Glass no
 // longer hides the work behind names: it steps back, stays recognisable, and one press returns to it.
-// The pane in front is live; the others are stills taken when the Glass came into view.
+// Every pane is a still of its own window, taken when the Glass comes into view. A picture asked of a
+// window that has just closed ends the shell's whole connection to the compositor (it answers for an
+// object it never made), so none is asked for until the windows have been quiet for a moment, and a
+// window closing never makes the others' pictures anew (tests/closing.sh).
 import QtQuick
+import Quickshell
 import Quickshell.Wayland
 import "Theme.js" as T
 import "world/work.mjs" as World
@@ -15,13 +19,16 @@ Item {
     required property real k
     property real tall: 1
     property bool running: false
+    property bool standing: true        // the windows; without them only the core is drawn
+    readonly property real t: Math.min(1.05, k) // words keep to reading sizes on a large ring
     property bool still: false
     property bool reducedMotion: false
     property string hot: ""             // the address under the pointer
     signal enter(string address)
 
-    readonly property var list: World.open(clients)
-    readonly property var drawn: World.shown(list, front)
+    property var screen: [0, 0]          // the screen, in layout pixels
+    readonly property var list: World.open(clients, screen)
+    readonly property var drawn: standing ? World.shown(list, front) : []
     property string front: ""
     // The ring's own turn, in steps: it moves the shorter way and settles.
     readonly property int goal: Math.max(0, drawn.findIndex(function (w) { return w.address === work.front; }))
@@ -34,7 +41,7 @@ Item {
     }
     NumberAnimation { id: roll; target: work; property: "at"; duration: 340; easing.type: Easing.OutCubic; onFinished: work.at = work.goal }
     onListChanged: if (!list.some(function (w) { return w.address === work.front; })) front = list.length ? list[0].address : ""
-    onRunningChanged: if (running) { front = list.length ? list[0].address : ""; roll.stop(); at = goal; rise.restart(); }
+    onRunningChanged: if (running) { front = list.length ? list[0].address : ""; roll.stop(); at = goal; rise.restart(); quiet.restart(); }
     readonly property var places: World.ring(drawn, at, tall)
     readonly property var facing: list.find(function (w) { return w.address === work.front; }) || null
 
@@ -57,11 +64,16 @@ Item {
     Heart {
         z: 50
         width: parent.width; height: parent.height
-        y: -58 * work.k * work.tall
+        y: work.drawn.length ? -58 * work.k * work.tall : 0
         clock: work.clock
         zoom: work.k; radiusScale: 0.82; wireAlpha: 0.5
         light: work.drawn.length > 1 ? 0.8 : 0.9
     }
+
+    readonly property string roll_: list.map(function (w) { return w.address; }).sort().join(" ")
+    signal take()
+    Timer { id: quiet; interval: 350; onTriggered: if (work.running) work.take() }
+    onRoll_Changed: quiet.restart()
 
     property var panes: ({})
     function pane(address) { return panes[address] || null; }
@@ -76,12 +88,12 @@ Item {
     }
 
     Repeater {
-        model: work.drawn.length
+        model: ScriptModel { values: work.drawn.map(function (w) { return w.address; }) }
         Item {
             id: pane
-            required property int index
-            readonly property var w: work.drawn[index] || null
-            readonly property var p: work.places[index] || null
+            required property string modelData
+            readonly property var w: work.drawn.find(function (x) { return x.address === pane.modelData; }) || null
+            readonly property var p: work.places.find(function (x) { return x.address === pane.modelData; }) || null
             readonly property bool inFront: p !== null && p.front
             readonly property bool lit: w !== null && work.hot === w.address
             property string key: ""
@@ -104,15 +116,22 @@ Item {
             transform: Rotation { origin.x: pane.width / 2; origin.y: pane.height / 2; axis { x: 0; y: 1; z: 0 } angle: pane.p ? pane.p.turn : 0 }
 
             Rectangle { anchors.fill: parent; color: T.bg2 }
+            Item {
+                anchors.fill: parent; clip: true
             ScreencopyView {
                 id: picture
-                anchors.fill: parent
-                captureSource: {
-                    if (!work.visible || !pane.w) return null;
-                    var t = work.toplevels.find(function (x) { return x.address === pane.w.address; });
-                    return t ? t.wayland : null;
+                width: parent.width * (pane.w ? pane.w.whole[0] : 1); height: parent.height * (pane.w ? pane.w.whole[1] : 1)
+                live: false
+                Connections {
+                    target: work
+                    function onTake() {
+                        var t = work.toplevels.find(function (x) { return x.address === pane.modelData; });
+                        if (!t || !t.wayland) return;
+                        if (picture.captureSource === t.wayland) picture.captureFrame();
+                        else picture.captureSource = t.wayland;
+                    }
                 }
-                live: work.running && (pane.inFront || pane.lit)
+            }
             }
             // No picture yet, or none to be had: the application's icon stands for it.
             AppMark { anchors.centerIn: parent; visible: !picture.hasContent; size: 30 * work.k; icon: pane.w ? work.icons[pane.w.app] || "" : ""; tone: T.mist }
@@ -145,19 +164,20 @@ Item {
     Item {
         z: 120
         anchors.horizontalCenter: parent.horizontalCenter
-        y: work.cy + (90 * work.tall + 84) * work.k
+        y: work.cy + (90 * work.tall + 98) * work.k
         width: 420 * work.k; height: 44 * work.k
         opacity: work.arrive
         Words {
             id: title
             width: parent.width
-            text: work.facing ? work.facing.title : ""
-            font.pixelSize: Math.round(16 * work.k); font.weight: 600; font.letterSpacing: 0.3 * work.k
+            text: work.facing && work.drawn.length ? work.facing.title : ""
+            font.pixelSize: Math.round(16 * work.t); font.weight: 600
         }
         Words {
-            y: 23 * work.k
+            y: 24 * work.t
+            visible: work.drawn.length > 0
             text: !work.facing ? "" : work.facing.place + "   //   " + (work.list.length > 1 ? (work.list.findIndex(function (w) { return w.address === work.front; }) + 1) + " OF " + work.list.length : "THE ONLY WINDOW")
-            font.family: T.mono; font.pixelSize: Math.round(10 * work.k); font.letterSpacing: 1.2 * work.k; color: T.mist
+            font.family: T.mono; font.pixelSize: Math.round(11 * work.t); font.letterSpacing: 0.8; color: T.steel.sky
         }
     }
     function report() {

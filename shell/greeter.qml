@@ -21,6 +21,8 @@ ShellRoot {
     FontLoader { source: "fonts/jetbrains-mono-latin-500-normal.woff" }
 
     readonly property string memory: "/var/cache/artemis-greeter/last"
+    // Only the picture, without a word or a field: scripts/lock-still.sh takes the lock's background.
+    readonly property bool still: Quickshell.env("ARTEMIS_GREETER_STILL") === "1"
     readonly property string readyFile: Quickshell.env("ARTEMIS_GREETER_READY") || ""
     property string phase: "asking"     // asking, checking, refused, open
     property string said: ""
@@ -78,7 +80,7 @@ ShellRoot {
             id: g
             anchors.fill: parent
             // The Glass's own arithmetic (Glass.qml), so the bezel does not move at sign-in.
-            readonly property real headroom: 51
+            readonly property real headroom: 46
             readonly property real footroom: 48
             readonly property real k: Math.max(0.2, Math.min((width - 32) / 1251, (height - headroom - footroom - 32) / 617))
             readonly property real f: Math.max(1, Math.min(1.32, (height - headroom - footroom - 32) / (617 * k)))
@@ -123,6 +125,7 @@ ShellRoot {
             component Small: Words { font.family: T.mono; font.pixelSize: Math.round(11 * g.k); font.letterSpacing: 1.6 * g.k }
 
             Column {
+                visible: !root.still
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: g.oy + (g.tallY(142) + 6) * g.k
                 spacing: 5 * g.k
@@ -140,6 +143,7 @@ ShellRoot {
             // Name and password. The name is filled in when it is known; Tab moves between the two.
             Item {
                 id: form
+                visible: !root.still
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: g.oy + (g.tallY(614) - 128) * g.k
                 width: 336 * g.k; height: 112 * g.k
@@ -190,6 +194,7 @@ ShellRoot {
             }
 
             Row {
+                visible: !root.still
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: parent.height - 34
                 spacing: 26

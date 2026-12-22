@@ -15,6 +15,7 @@ import Quickshell
 import Quickshell.Io
 import "Theme.js" as T
 import "world/machine.mjs" as Machine
+import "world/work.mjs" as WorkWorld
 import "world/dialogue.mjs" as Dialogue
 
 Item {
@@ -22,7 +23,7 @@ Item {
     property bool active: true
     property bool live: true
     property bool still: false
-    property real headroom: 51          // the header's band, which the Glass leaves clear
+    property real headroom: 46          // the header's band, which the Glass leaves clear
     property real footroom: 0           // and the rail's, at the bottom
 
     // The stage's scale and where its origin falls: the bezel (1251 x 617 of the 1344 x 756
@@ -192,6 +193,7 @@ Item {
         return d || "M0 0";
     }
     Shape {
+        visible: g.detail
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         ShapePath { strokeWidth: 0.9; strokeColor: T.a(T.sky, 0.05); fillColor: "transparent"; PathSvg { path: g.comb(0) } }
@@ -199,10 +201,14 @@ Item {
         ShapePath { strokeWidth: 0.9; strokeColor: T.a(T.sky, 0.17); fillColor: T.a(T.azure, 0.03); PathSvg { path: g.comb(2) } }
     }
 
-    // What stands in the middle. Coming here from open windows it is the work itself; with nothing
-    // open it is whatever the operator last chose.
-    property string mode: "simulation"
-    property string chosen: "simulation"
+    // The desktop answers three questions and no more: what was open (Work.qml), what needs the
+    // operator (one sentence), what to open next (one row). This machine's figures, its processes and
+    // the exchange with Artemis are the machine view, a press away (`detail`).
+    property string mode: "desk"
+    property string chosen: "desk"
+    readonly property bool detail: WorkWorld.detailed(mode)
+    property var watch: null            // local.mjs watchAt
+    signal openWatch()
     readonly property bool simulation: mode === "simulation"
     readonly property bool processes: mode === "processes"
     readonly property bool working: mode === "work"
@@ -214,12 +220,16 @@ Item {
     readonly property int openWindows: work.list.length
     function selectCentre(key) {
         if (key === "processes" || key === "simulation") { chosen = key; mode = key; }
+        else if (key === "desk") { chosen = key; mode = WorkWorld.arrival(work.list, key); }
         else if (key === "work") { if (openWindows) mode = "work"; }
         else if (simulation && Dialogue.topics.indexOf(key) >= 0) exchange.ask(key);
     }
-    onOpenWindowsChanged: if (!openWindows && working) mode = chosen
+    onOpenWindowsChanged: {
+        if (!openWindows && working) mode = chosen;
+        else if (openWindows && live && mode === "desk") arrive(); // the first list, after the shell starts
+    }
     // Work the operator put away stays put away; windows left on a workspace come along.
-    function arrive() { mode = work.list.some(function (w) { return !w.held; }) ? "work" : chosen; }
+    function arrive() { mode = WorkWorld.arrival(work.list, chosen); }
     // The holograms use the screen's own pixels. Only the visible one ticks.
     Core {
         id: core
@@ -241,11 +251,14 @@ Item {
     }
     Work {
         id: work
-        x: core.x; y: core.y; width: core.width; height: core.height
-        k: g.k; tall: g.f
-        clients: g.clients; toplevels: g.toplevels; icons: g.icons
+        // Without the bezel round it the ring takes the room the figures had.
+        readonly property real room: g.height - g.headroom - g.footroom - 164
+        y: g.headroom; width: g.width; height: 2 * (213 * k + 4)
+        k: Math.max(0.5, Math.min(1.7, g.width / 980, room / 430)); tall: 1
+        clients: g.clients; toplevels: g.toplevels; icons: g.icons; screen: [g.width, g.height]
         reducedMotion: g.reducedMotion; still: g.still
-        visible: g.working
+        visible: !g.detail
+        standing: g.working
         running: visible && g.live && g.active
         hot: g.hot.indexOf("work:") === 0 ? g.hot.slice(5) : ""
         onEnter: address => g.enter(address)
@@ -272,6 +285,7 @@ Item {
         id: stage
         x: g.ox; y: g.oy
         width: 1344; height: 756
+        visible: g.detail
         transform: Scale { xScale: g.k; yScale: g.k }
 
         Bezel { f: g.f }
@@ -292,9 +306,9 @@ Item {
 
         Row {
             x: 672 - width / 2; y: g.tallY(124) - 33; spacing: 6
+            CentreKey { key: "desk"; label: "DESKTOP"; selected: false; width: 90 }
             CentreKey { key: "simulation"; label: "AI SIMULATION"; selected: g.simulation; width: 116 }
             CentreKey { key: "processes"; label: "PROCESSES"; selected: g.processes; width: 116 }
-            CentreKey { key: "work"; visible: g.openWindows > 0; label: "WORK  " + g.openWindows; selected: g.working; width: 90 }
         }
         Row {
             visible: g.simulation
@@ -617,6 +631,70 @@ Item {
             }
         }
     }
+
+    // What needs the operator, in one sentence; the panel under the condition holds the rest.
+    Item {
+        id: said
+        visible: !g.detail
+        readonly property var reasons: g.watch ? g.watch.reasons : []
+        readonly property bool asks: g.watch !== null && g.watch.waitingOnYou > 0
+        readonly property bool lit: g.hot === "attention"
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: g.height - g.footroom - 150
+        width: words.width + 24; height: 26
+        Component.onCompleted: g.spots.attention = said
+        Accessible.role: Accessible.Button; Accessible.name: words.text
+        Accessible.onPressAction: g.openWatch()
+        Rectangle { visible: said.reasons.length > 0; y: 10; width: 6; height: 6; rotation: 45; antialiasing: true; color: said.asks ? T.alert : "transparent"; border.width: 1; border.color: said.asks ? T.alert : T.sky }
+        Text {
+            id: words
+            x: 18; anchors.verticalCenter: parent.verticalCenter
+            width: Math.min(implicitWidth, g.width - 120); elide: Text.ElideRight
+            renderType: Text.NativeRendering; textFormat: Text.PlainText
+            font.family: T.font; font.pixelSize: 15
+            color: said.lit ? T.white : said.asks ? T.alert : said.reasons.length ? T.frost : T.steel.sky
+            text: !g.watch ? "" : !said.reasons.length ? g.watch.line : said.reasons[0].text + (said.reasons.length > 1 ? ", and " + (said.reasons.length - 1) + " more" : "")
+        }
+        Rectangle { visible: said.lit; x: 18; y: 25; width: words.width; height: 1; color: T.mist }
+    }
+
+    // What to open next: the operator's applications, all of them, and this machine.
+    component Tile: Item {
+        id: tile
+        property string key
+        property string name
+        property string art: ""
+        property string mark: "software"
+        readonly property bool lit: g.hot === key
+        width: 86; height: 74
+        Accessible.role: Accessible.Button; Accessible.name: name
+        Accessible.onPressAction: g.press(key)
+        property string held: ""
+        function register() { if (held && g.spots[held] === tile) delete g.spots[held]; held = key; g.spots[key] = tile; }
+        onKeyChanged: register()
+        Component.onDestruction: if (g.spots[held] === tile) delete g.spots[held]
+        Rectangle { anchors.fill: parent; color: T.a(T.base, tile.lit ? 0.34 : 0) }
+        Rectangle { visible: tile.lit; width: parent.width; height: 2; color: T.neon }
+        AppMark { anchors.horizontalCenter: parent.horizontalCenter; y: 11; size: 34; icon: tile.art; fallback: tile.mark; lit: tile.lit; tone: T.frost }
+        Text {
+            y: 52; width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
+            renderType: Text.NativeRendering; textFormat: Text.PlainText
+            font.family: T.font; font.pixelSize: 12; text: tile.name; color: tile.lit ? T.white : T.mist
+        }
+    }
+    Row {
+        visible: !g.detail
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: g.height - g.footroom - 108
+        spacing: 2
+        Repeater {
+            model: g.width < 960 ? g.apps.slice(0, 5) : g.apps
+            Tile { required property var modelData; key: "desk:app:" + modelData.id; name: modelData.name; art: modelData.icon || "" }
+        }
+        Item { width: 21; height: 74; Rectangle { x: 10; y: 14; width: 1; height: 44; color: T.a(T.azure, 0.5) } }
+        Tile { key: "allApps:desk"; name: "All apps"; mark: "software" }
+        Tile { key: "centre:processes:desk"; name: "Machine"; mark: "memory" }
+    }
     property string hint: "" // what the action under the pointer does
     component ActionKey: Item {
         id: act
@@ -667,7 +745,7 @@ Item {
         return true;
     }
     function under(x, y) {
-        if (working) {
+        if (!detail) {
             var pane = work.under(function (item) { return g.inside(item, x, y); });
             if (pane) return "work:" + pane;
         }
@@ -690,13 +768,17 @@ Item {
         }
     }
     TapHandler {
-        onTapped: (at) => {
-            var key = g.under(at.position.x, at.position.y);
-            if (key.indexOf("work:") === 0) g.enter(key.slice(5));
+        onTapped: (at) => g.press(g.under(at.position.x, at.position.y))
+    }
+    function press(key) {
+            if (key === "attention") g.openWatch();
+            else if (key === "allApps:desk") g.browseApps();
+            else if (key === "centre:processes:desk") g.selectCentre("processes");
+            else if (key.indexOf("desk:app:") === 0) g.open(key.slice(9));
+            else if (key.indexOf("work:") === 0) g.enter(key.slice(5));
             else if (key.indexOf("app:") === 0) g.open(key.slice(4));
             else if (key === "allApps") g.browseApps();
             else if (key.indexOf("action:") === 0) g.act(key.slice(7));
             else if (key.indexOf("centre:") === 0) g.selectCentre(key.slice(7));
-        }
     }
 }

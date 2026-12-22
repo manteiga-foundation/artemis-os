@@ -7,9 +7,19 @@
 { pkgs, ... }:
 
 let
-  shellFonts = pkgs.runCommand "artemis-shell-fonts" { } ''
+  # The shell loads its web fonts itself. Everything that draws text through Pango (the lock, GTK
+  # applications) refuses that format, so the same files are unpacked to TrueType for the system.
+  shellFonts = pkgs.runCommand "artemis-shell-fonts"
+    { nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.fonttools p.brotli ])) ]; } ''
     mkdir -p $out/share/fonts/artemis
-    cp ${../shell/fonts}/*.woff $out/share/fonts/artemis/
+    python3 - <<'E'
+    import glob, os
+    from fontTools.ttLib import TTFont
+    for path in glob.glob("${../shell/fonts}/*.woff"):
+        font = TTFont(path)
+        font.flavor = None
+        font.save(os.path.join(os.environ["out"], "share/fonts/artemis", os.path.basename(path)[:-5] + ".ttf"))
+    E
   '';
 in
 {

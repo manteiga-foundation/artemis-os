@@ -163,7 +163,7 @@ const destinations = new Map([
   ['logs', ['org.gnome.Logs']], ['monitor', ['btop']],
   // Defense and Offense: programs of nixos/defense.nix. What is not here has no program and says so.
   ['network', ['sniffnet']], ['packets', ['org.wireshark.Wireshark', 'wireshark']], ['report', ['writer', 'libreoffice-writer']],
-].concat(['signals', 'detections', 'endpoints', 'hunt', 'memory', 'disk', 'reverse', 'weaknesses', 'baselines',
+].concat(['signals', 'detections', 'endpoints', 'hunt', 'disk', 'reverse', 'weaknesses', 'baselines',
   'hosts', 'names', 'webchecks', 'content', 'protocols', 'sweep', 'passwords'].map((id) => [id, ['artemis-' + id]])));
 
 export function destination(id, apps) {

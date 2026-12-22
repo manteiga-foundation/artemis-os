@@ -65,16 +65,16 @@ Item {
         color: pv.info && pv.info.held ? T.steel.sky : T.sky
     }
 
-    // The window itself, live. Its frame stays dark until the first picture of it arrives. (A
-    // window that closes while it is shown ends the picture as a failure, which Quickshell
-    // logs as a warning; nothing is wrong, and nothing here can be let go in time to avoid it.)
+    // The window itself, taken again twice a second. Never `live`: that asks for a picture at every
+    // refresh, and one asked of a window as it closes ends the shell's connection (Work.qml).
     Rectangle { x: pv.picX - 1; y: pv.picY - 1; width: pv.picW + 2; height: pv.picH + 2; color: "#000000"; border.width: 1; border.color: T.a(T.azure, 0.6) }
     ScreencopyView {
         id: copy
         x: pv.picX; y: pv.picY; width: pv.picW; height: pv.picH
         captureSource: pv.source
-        live: !pv.paused
+        live: false
     }
+    Timer { interval: 500; repeat: true; running: pv.source !== null && !pv.paused && pv.visible; onTriggered: if (copy.hasContent) copy.captureFrame() }
 
     Repeater {
         model: pv.actions

@@ -18,6 +18,13 @@ test('the order is the order of use and helpers stay out', () => {
   expect(list[0].place).toBe('WORKSPACE 1');
 });
 
+test('a window larger than the screen is shown by the part that has a picture', () => {
+  const [w] = Work.open([c('0xe', 0, { size: [1200, 500] })], [600, 600]);
+  expect(w.size).toEqual([600, 500]);
+  expect(w.whole).toEqual([2, 1]);
+  expect(Work.open([c('0xe', 0)])[0].whole).toEqual([1, 1]);
+});
+
 test('one window stands in front, facing the operator', () => {
   const [p] = Work.ring(Work.open(all).slice(0, 1), 0, 1);
   expect(p.x).toBeCloseTo(0); expect(p.turn).toBeCloseTo(0); expect(p.scale).toBeCloseTo(1);
@@ -40,6 +47,24 @@ test('further back is smaller, dimmer and higher, and stays on the glass', () =>
   }
 });
 
+test('the ring is balanced: every pane has its partner, the odd one out stands at the back', () => {
+  for (let n = 2; n <= Work.LIMIT; n++) {
+    const ring = Work.ring(Work.open(Array.from({ length: n }, (_, i) => c('0x' + i, i))), 0, 1);
+    if (n === 2) continue; // one in front, one beside it
+    const sum = ring.reduce((t, p) => t + p.x, 0);
+    expect(Math.abs(sum)).toBeLessThan(1);
+  }
+});
+
+test('no pane crosses the inner arcs of the bezel or its top ruler', () => {
+  for (let n = 1; n <= Work.LIMIT; n++) for (let f = 0; f < n; f += 0.25) {
+    for (const p of Work.ring(Work.open(Array.from({ length: n }, (_, i) => c('0x' + i, i))), f, 1)) {
+      expect(Math.abs(p.x) + p.w / 2).toBeLessThanOrEqual(304);
+      expect(p.y - p.h / 2).toBeGreaterThanOrEqual(-232);
+    }
+  }
+});
+
 test('turning the ring brings the next window forward and comes round', () => {
   const list = Work.open(all);
   expect(Work.turn(list, '0xb', 1)).toBe('0xc');
@@ -47,6 +72,16 @@ test('turning the ring brings the next window forward and comes round', () => {
   expect(Work.turn(list, '0xb', -1)).toBe('0xa');
   expect(Work.turn(list, 'gone', 1)).toBe('0xb');
   expect(Work.turn([], '', 1)).toBe('');
+});
+
+test('the desktop opens on the work left standing, else on what the operator chose', () => {
+  expect(Work.arrival(Work.open(all), 'desk')).toBe('work');
+  // Put away is put away: a minimised window does not stand up by itself.
+  expect(Work.arrival(Work.open([all[2]]), 'desk')).toBe('desk');
+  expect(Work.arrival([], 'processes')).toBe('processes');
+  // The figures of the machine are asked for; the desktop itself stays clear of them.
+  expect(['desk', 'work'].map(Work.detailed)).toEqual([false, false]);
+  expect(['processes', 'simulation'].map(Work.detailed)).toEqual([true, true]);
 });
 
 test('a crowd keeps the most recent and says how many wait', () => {

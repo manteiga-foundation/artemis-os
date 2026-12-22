@@ -2,7 +2,7 @@
 #   artemis-bench <id>      `artemis-bench list` prints every id.
 # Nothing here scans, downloads or asks for administrator rights before the operator says so.
 id=${1:-list}
-ids="signals detections endpoints hunt memory disk reverse weaknesses baselines hosts names webchecks content protocols sweep passwords"
+ids="signals detections endpoints hunt disk reverse weaknesses baselines hosts names webchecks content protocols sweep passwords"
 if [ "$id" = list ]; then
   printf '%s\n' "$ids" | tr ' ' '\n'
   exit 0
@@ -22,8 +22,6 @@ case $id in
     tries=("osqueryi 'select name, port, address from listening_ports join processes using (pid)'") ;;
   hunt) name=HUNT engine=YARA-X about="Look for a pattern in files" reads="A rule and a folder you choose"
     tries=("yr scan rule.yar ~/Downloads" "yr check rule.yar") ;;
-  memory) name=MEMORY engine="Volatility 3" about="Read the memory image of a machine" reads="An image you supply. Symbol tables may be downloaded"
-    tries=("vol -f image.raw windows.pslist" "vol --offline -f image.raw banners") ;;
   disk) name=DISK engine="The Sleuth Kit" about="Read the image of a disk" reads="An image you supply; it is not changed"
     tries=("mmls disk.img" "fls -r -o 2048 disk.img") ;;
   reverse) name=REVERSE engine=Rizin about="Take a program apart" reads="A file you supply; it is not run"

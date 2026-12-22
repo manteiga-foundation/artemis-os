@@ -4,7 +4,7 @@ local artemis = require("artemis")
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
 -- The desktop's own size, where the display is the one hyprland.lua sizes.
-local modes = io.popen("head -1 /sys/class/drm/card*-Virtual-1/modes 2>/dev/null")
+local modes = io.popen("cat /etc/artemis/display 2>/dev/null || head -1 /sys/class/drm/card*-Virtual-1/modes 2>/dev/null")
 local first = modes and modes:read("*l") or ""
 if modes then modes:close() end
 local w, h = first:match("^(%d+)x(%d+)$")
@@ -20,6 +20,9 @@ hl.config({
     animations = { enabled = false },
     ecosystem = { no_update_news = true, no_donation_nag = true },
 })
+hl.env("XCURSOR_THEME", "Artemis")
+hl.env("XCURSOR_SIZE", "32")
+hl.config({ cursor = { inactive_timeout = 3 } })
 hl.on("hyprland.start", function ()
     hl.exec_cmd("quickshell -p /etc/xdg/quickshell/artemis/greeter.qml; hyprctl dispatch 'hl.dsp.exit()'")
 end)

@@ -31,27 +31,26 @@ function artemis.apply()
         general = {
             gaps_in  = 6,
             gaps_out = 18,
-            border_size = 2,
+            border_size = 1,
             col = {
-                active_border = { colors = { artemis.rgba(p.white), artemis.rgba(p.mist, "da"),
-                    artemis.rgba(p.azure, "bd"), artemis.rgba(p.cosmos, "ab") }, angle = 83 },
-                inactive_border = artemis.rgba(p.azure, "66"),
+                -- A hairline, one colour: the window in use is told by its edge, not by a light round it.
+                active_border = artemis.rgba(p.mist, "8c"),
+                inactive_border = artemis.rgba(p.azure, "38"),
             },
         },
         decoration = {
             rounding = 0,  -- angular, like the console's chamfered frames
             shadow = {
                 enabled      = true,
-                range        = 24,
+                -- Depth only: neutral, and falling below the window as from a light above it.
+                range        = 28,
                 render_power = 3,
-                color        = artemis.rgba(p.azure, "1c"),
-                color_inactive = artemis.rgba(p.night, "bb"),
+                offset       = "0 10",
+                color        = "rgba(00000099)",
+                color_inactive = "rgba(00000059)",
             },
-            glow = {
-                enabled = true, range = 10, render_power = 3,
-                color = { colors = { artemis.rgba(p.mist, "18"), artemis.rgba(p.azure, "08") }, angle = 90 },
-                color_inactive = artemis.rgba(p.azure, "00"),
-            },
+            glow = { enabled = false },
+            blur = { enabled = false },
         },
         misc = {
             force_default_wallpaper = 0,
@@ -80,15 +79,15 @@ function artemis.frames(plugin)
         },
         plugin = {
             hyprbars = {
-                bar_height                 = 36,
-                bar_color                  = artemis.rgba(p.deep, "f9"),
-                ["col.text"]               = artemis.rgba(p.white),
+                bar_height                 = 30,
+                bar_color                  = artemis.rgba(p.night), -- the window's own ground: bar and content are one piece
+                ["col.text"]               = artemis.rgba("d6e0fc"),
                 bar_text_font              = "Titillium Web",
-                bar_text_weight            = "semibold",
-                bar_text_size              = 12,
+                bar_text_weight            = "medium",
+                bar_text_size              = 11,
                 bar_text_align             = "left",
-                bar_padding                = 12,
-                bar_button_padding         = 10,
+                bar_padding                = 14,
+                bar_button_padding         = 12,
                 bar_part_of_window         = true,
                 bar_precedence_over_border = true, -- the frame's line runs round the bar too
                 on_double_click            = [[hyprctl eval 'require("windows").maximize()']],
@@ -97,28 +96,35 @@ function artemis.frames(plugin)
     })
     hl.window_rule({
         name = "resting-title", match = { focus = false },
-        ["hyprbars:bar_color"] = artemis.rgba(p.night, "fa"),
-        ["hyprbars:title_color"] = artemis.rgba(p.steel),
+        ["hyprbars:bar_color"] = artemis.rgba("090e1a"),
+        ["hyprbars:title_color"] = artemis.rgba("7a879f"),
+    })
+    -- Applications that draw a header of their own keep that one, with the same three marks in it
+    -- (home/gtk-4.0, nixos/appearance.nix): two bars on one window is one too many.
+    hl.window_rule({
+        name = "own-header",
+        match = { class = "^(org\\.gnome\\..*|firefox|thunderbird|org\\.pulseaudio\\.pavucontrol|nwg-look)$" },
+        ["hyprbars:no_bar"] = true,
     })
     -- Keep the application's own title, including directory and document changes.
     local function caption(w)
         if not w or not w.workspace or w.workspace.special or not w.accepts_input then return end
         local name = w.title ~= "" and w.title or w.class
-        hl.plugin.hyprbars.set_title(w, "⬡    " .. name)
+        hl.plugin.hyprbars.set_title(w, name)
     end
     hl.on("window.open", caption)
     hl.on("window.title", caption)
     -- Right to left. The marks are the Symbols Nerd Font's window glyphs.
     local marks = {
-        { "\u{F05AD}", "close", p.neon },
-        { "\u{F05AF}", "maximize", p.mint },
-        { "\u{F05B0}", "minimize", p.mist },
+        { "\u{F05AD}", "close", p.steel },
+        { "\u{F05AF}", "maximize", p.steel },
+        { "\u{F05B0}", "minimize", p.steel },
     }
     for _, mark in ipairs(marks) do
         hl.plugin.hyprbars.add_button({
             bg_color = "rgba(00000000)",
             fg_color = artemis.rgba(mark[3]),
-            size     = 26,
+            size     = 22,
             icon     = mark[1],
             action   = string.format([[hyprctl eval 'require("windows").%s()']], mark[2]),
         })

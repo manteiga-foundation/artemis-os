@@ -20,6 +20,7 @@
     extraGroups = [ "wheel" "networkmanager" ];
     hashedPasswordFile = "/var/lib/artemis-guest/password.hash";
   };
+  artemis.display = "2560x1600"; # a headless guest has no window to follow
   artemis.operators = [ "operator" ];
   security.sudo.wheelNeedsPassword = lib.mkForce false;
   nix.settings.experimental-features = [ "nix-command" "flakes" ];

@@ -26,4 +26,21 @@ export QML_IMPORT_PATH=/run/current-system/sw/lib/qt-6/qml
 # The shell has no window of its own, so the first application opened from it would take that
 # mark and open on the workspace of the login, not the one in view.
 unset HL_INITIAL_WORKSPACE_TOKEN
-exec quickshell -c artemis > "$HOME/.cache/artemis-shell.log" 2>&1
+# The palette for Qt applications (nixos/appearance.nix) is theirs; the shell draws its own.
+unset QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE
+# The shell is the desktop: if it falls it is brought back, its last words kept beside the log. Asked
+# to stop (a restart, the end of the session) it stays down, and three falls in a minute are left
+# for somebody to look at.
+falls=0
+while :; do
+    began=$(date +%s)
+    quickshell -c artemis > "$HOME/.cache/artemis-shell.log" 2>&1
+    status=$?
+    case $status in 0 | 130 | 143) exit 0 ;; esac
+    [ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ] || exit 0
+    cp "$HOME/.cache/artemis-shell.log" "$HOME/.cache/artemis-shell.last.log"
+    [ $(($(date +%s) - began)) -ge 60 ] && falls=0
+    falls=$((falls + 1))
+    [ $falls -ge 3 ] && exit 1
+    sleep 0.5
+done

@@ -1,6 +1,6 @@
 # Applications in the console's night palette. Everything here is a default: a choice made in
 # Settings (dconf), a file under ~/.config or an application's own theme still wins.
-{ config, pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   programs.dconf = {
@@ -11,13 +11,16 @@
           color-scheme = "prefer-dark";
           gtk-theme = "adw-gtk3-dark";
           icon-theme = "Papirus-Dark";
-          cursor-theme = "Adwaita";
+          cursor-theme = "Artemis";
+          cursor-size = lib.gvariant.mkInt32 32;
           font-name = "Titillium Web 11";
           document-font-name = "Titillium Web 11";
           monospace-font-name = "Fira Code 11";
         };
-        # The compositor's title bar already carries minimise, maximise and close.
-        "org/gnome/desktop/wm/preferences".button-layout = ":";
+        "org/gnome/TextEditor".style-scheme = "artemis";
+        # An application with a header of its own carries the marks there; the compositor's title bar
+        # stays off it (home/hypr/artemis.lua, own-header).
+        "org/gnome/desktop/wm/preferences".button-layout = ":minimize,maximize,close";
       };
     }];
   };
@@ -26,6 +29,7 @@
   # at sign-in when a home has none.
   environment.etc."artemis/gtk-3.0".source = ../home/gtk-3.0;
   environment.etc."artemis/gtk-4.0".source = ../home/gtk-4.0;
+  environment.etc."artemis/marks".source = ../home/marks;
   environment.etc."artemis/qt6ct".source = ../home/qt6ct;
 
   # qt5ct names both toolkits' plugin; Qt 6 programs read ~/.config/qt6ct.
@@ -34,5 +38,13 @@
     platformTheme = "qt5ct";
   };
 
-  environment.systemPackages = with pkgs; [ adw-gtk3 papirus-icon-theme ];
+  environment.systemPackages = with pkgs; [
+    adw-gtk3
+    (callPackage ./cursor.nix { })
+    papirus-icon-theme
+    (runCommand "artemis-editor-colours" { } ''
+      install -Dm644 ${../home/gtksourceview-5/artemis.xml} $out/share/gtksourceview-5/styles/artemis.xml
+    '')
+  ];
+  environment.pathsToLink = [ "/share/gtksourceview-5" ];
 }

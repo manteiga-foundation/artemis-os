@@ -3,6 +3,7 @@
     python3 -m unittest discover -s tests -v
 """
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -22,6 +23,43 @@ def vm(cmd):
 
 def hyprctl(args):
     return vm(HYPR + "hyprctl " + args)
+
+
+def config(name):
+    """A configuration as the session finds it: the operator's own copy, else the system's."""
+    return vm("cat ~/.config/%s 2>/dev/null || cat /etc/xdg/%s" % (name, name))
+
+
+# --- The suite opens, moves and closes windows of its own. The operator's are put back where they were.
+_BEFORE = {}
+
+
+def desk():
+    return {c["address"]: (c["workspace"]["name"], [t for t in c["tags"] if t.startswith("minimized-from-")])
+            for c in json.loads(hyprctl("clients -j") or "[]")}
+
+
+def setUpModule():
+    _BEFORE["windows"] = desk()
+    _BEFORE["workspace"] = json.loads(hyprctl("activeworkspace -j"))["id"]
+
+
+def tearDownModule():
+    shell("local")
+    now = desk()
+    for address, (place, tags) in _BEFORE["windows"].items():
+        if address not in now or now[address][0] == place:
+            continue
+        where = "address:" + address
+        if place == "special:minimized" and tags:
+            hyprctl("dispatch 'hl.dsp.window.move({ workspace = \"%s silent\", window = \"%s\" })' > /dev/null" % (tags[0].rsplit("-", 1)[1], where))
+            hyprctl("eval 'require(\"windows\").minimize(\"%s\")' > /dev/null" % where)
+        else:
+            hyprctl("dispatch 'hl.dsp.window.move({ workspace = \"%s silent\", window = \"%s\" })' > /dev/null" % (place, where))
+    hyprctl("dispatch 'hl.dsp.focus({ workspace = %d })' > /dev/null" % _BEFORE["workspace"])
+    after = desk()
+    moved = {a for a, was in _BEFORE["windows"].items() if a in after and after[a] != was}
+    assert not moved, "windows left out of place: %s" % moved
 
 
 # --- The shell (shell/, Quickshell). It is driven through its own IPC and judged by what is on
@@ -141,13 +179,15 @@ def zone_x(z, name):
 
 
 class Display(unittest.TestCase):
+    @unittest.skipIf(os.environ.get("ARTEMIS_SIZE") == "held", "the size is held for this run")
     def test_monitor_follows_the_window_at_scale_1_6(self):
         # Parallels "Best for Retina" offers the window's own pixel size as the preferred mode (first
         # in the DRM list). Drawing exactly that puts one VM pixel on one pixel of the Mac's display
         # at any window size (sharp). Scale 1.6: the maintainer's size, between 2 (macOS's own,
         # "too big") and the 3840x2400 frame shrunk into the window (about 1.3, "too small").
         m = json.loads(hyprctl("monitors -j"))[0]
-        w, h = (int(n) for n in vm("head -1 /sys/class/drm/card*-Virtual-1/modes").strip().split("x"))
+        # A size the machine sets (artemis.display) comes first: a headless guest has no window.
+        w, h = (int(n) for n in vm("cat /etc/artemis/display 2>/dev/null || head -1 /sys/class/drm/card*-Virtual-1/modes").strip().split("x"))
         # 1.6 = 8/5: Hyprland takes a scale only when the layout comes out in whole pixels (else it
         # silently picks another, 1.5 for a 2952x2154 window), so the mode is the window's size
         # rounded down to multiples of 8.
@@ -168,15 +208,19 @@ class Config(unittest.TestCase):
 class Look(unittest.TestCase):
     """The Artemis palette (ArtemisRev2 src/views.ts): Cosmos base #1034a6, gold accent #e0b85c."""
 
-    def test_active_border_catches_white_light_and_casts_a_blue_halo(self):
-        out = hyprctl("getoption general:col.active_border").lower()
-        self.assertIn("eef3ff", out)
-        self.assertNotIn("e0b85c", out)
-        self.assertIn("1034a6", out)
-        halo = hyprctl('getoption decoration:shadow:color').lower()
-        self.assertIn('4c6fe0', halo)
-        alpha, = re.findall(r'gradient data: ([a-f0-9]{2})4c6fe0', halo)
-        self.assertTrue(0 < int(alpha, 16) <= 30)
+    def test_a_window_is_told_by_a_hairline_and_a_plain_shadow(self):
+        # No light round a window and nothing blurred behind it: an edge, and depth below it.
+        self.assertIn("int: 1", hyprctl("getoption general:border_size"))
+        self.assertIn("a9bdf7", hyprctl("getoption general:col.active_border").lower())
+        for off in ("decoration:glow:enabled", "decoration:blur:enabled"):
+            self.assertIn("false", hyprctl("getoption " + off), off)
+        shade = hyprctl("getoption decoration:shadow:color").lower()
+        self.assertRegex(shade, r"[0-9a-f]{2}000000")
+        self.assertIn("[0, 10]", hyprctl("getoption decoration:shadow:offset"))
+
+    def test_the_cursor_is_the_desktops_own(self):
+        self.assertIn("Artemis", config("hypr/hyprland.lua"))
+        self.assertEqual(vm("test -e /run/current-system/sw/share/icons/Artemis/cursors/default && printf yes"), "yes")
 
     def test_angular_windows(self):
         self.assertIn("int: 0", hyprctl("getoption decoration:rounding"))
@@ -203,8 +247,8 @@ class Layout(unittest.TestCase):
 class Terminal(unittest.TestCase):
     def test_foot_uses_the_same_launcher(self):
         self.assertEqual(vm('foot -C >/dev/null 2>&1 && printf ok'), 'ok')
-        self.assertIn('artemis.bash', vm('cat ~/.config/foot/foot.ini'))
-        self.assertIn('alpha=0.97', vm('cat ~/.config/foot/foot.ini'))
+        self.assertIn('artemis.bash', config('foot/foot.ini'))
+        self.assertIn('alpha=1.0', config('foot/foot.ini'))
 
     def test_kitty_opens_with_the_artemis_launcher_and_a_working_prompt(self):
         was = workspace()
@@ -213,6 +257,8 @@ class Terminal(unittest.TestCase):
         self.addCleanup(close_test_windows)
         c = window(open_window('Artemis'))
         x, y = c['at']
+        # Night, not black (kitty.conf says why it could be).
+        self.assertGreater(Shot(x + 4, y + 260, 120, 60).count((0x0B, 0x12, 0x20), tol=3), 5000)
         # Letter faces, box strokes and the viridian line under the wordmark.
         banner = Shot(x, y, min(650, c['size'][0]), 245)
         self.assertGreater(banner.count(GOLD, tol=12), 400)
@@ -225,11 +271,11 @@ class Terminal(unittest.TestCase):
         self.assertIsNone(window(c['address']))
 
     def test_kitty_wears_the_console_palette(self):
-        conf = vm("cat ~/.config/kitty/kitty.conf")
+        conf = config("kitty/kitty.conf")
         self.assertIn("font_family      Fira Code", conf)
         self.assertIn("background #0b1220", conf)
         self.assertIn("cursor #e0b85c", conf)
-        self.assertIn("background_opacity 0.97", conf)
+        self.assertIn("background_opacity 0.985", conf)
 
 
 # --- Start (shell/Start.qml)
@@ -273,7 +319,7 @@ class Shell(unittest.TestCase):
         self.assertIn("namespace: artemis-header,", layers())
 
     def test_it_starts_with_the_session_and_survives_a_reload(self):
-        self.assertTrue("start-shell.sh" in vm("cat ~/.config/hypr/hyprland.lua"), "hyprland.lua does not start the shell")
+        self.assertTrue("start-shell.sh" in config("hypr/hyprland.lua"), "hyprland.lua does not start the shell")
         before = vm("pgrep -f '^[^ ]*quickshell[^ ]* '").strip()
         # follow-window.sh reloads Hyprland whenever the Parallels window is resized.
         hyprctl("reload > /dev/null; sleep 1.5")
@@ -283,7 +329,9 @@ class Shell(unittest.TestCase):
     def test_the_shells_log_is_clean(self):
         # But for one line that is not of the shell's making: a window that closes while the
         # rail shows its picture ends that picture as a failure (shell/RailPreview.qml).
-        self.assertEqual(vm("grep -E 'WARN|ERROR|rror:' ~/.cache/artemis-shell.log | grep -v 'Ending recording due to screencopy failure'").strip(), "")
+        self.assertEqual(vm("grep -E 'WARN|ERROR|rror:' ~/.cache/artemis-shell.log | grep -v 'Ending recording due to screencopy failure'"
+                            # Qt introduces itself to the portal twice when both start with the session.
+                            " | grep -v 'Failed to register with host portal' | grep -v \"name 'org.freedesktop.portal.Desktop' had owner\"").strip(), "")
 
 
 class Header(unittest.TestCase):
@@ -322,8 +370,8 @@ class Header(unittest.TestCase):
                 self.assertEqual(json.loads(shell("read"))["level"], level)
                 strip = Strip()
                 a, b = zone_x(zones(), "condition")
-                # Five pips, lit up to the level: each a solid 5 x 9 of the level's colour.
-                pip = 5 * 9 * strip.k * strip.k
+                # Five pips, lit up to the level: each a solid 5 x 12 or more of the level's colour.
+                pip = 5 * 12 * strip.k * strip.k
                 lit = strip.count(TONES[level], a, b)
                 self.assertGreater(lit, 0.8 * pip * (level + 1))
                 for other, tone in enumerate(TONES):
@@ -341,12 +389,12 @@ class Header(unittest.TestCase):
         self.assertEqual((state["artemis"], state["waiting"]), ("waiting", 1))
         strip = Strip()
         a, b = zone_x(zones(), "artemis")
-        self.assertGreater(strip.count(GOLD, a, b), 0.6 * 14 * 14 * strip.k * strip.k)  # the count's box
+        self.assertGreater(strip.count(GOLD, a, b), 0.6 * 18 * 18 * strip.k * strip.k)  # the count's box
 
     def test_it_fits_from_1280_to_2560_and_gives_nothing_up_at_the_working_width(self):
         self.hold(DEVELOPING)  # Artemis's cell at its widest
         order = ["start", "condition", "readouts", "pulse", "artemis", "watch", "system", "clock"]
-        for width in (1280, 1845, 2560):
+        for width in (1280, 1845, 2560):  # the sample strip; this machine's is far shorter
             with self.subTest(width=width):
                 shell("width", width)
                 time.sleep(0.7)
@@ -361,8 +409,17 @@ class Header(unittest.TestCase):
                 self.assertLessEqual(end, z["avail"])
                 for essential in ("start", "condition", "readouts", "artemis", "system", "clock"):
                     self.assertIsNotNone(z[essential], essential)
-                if width >= 1845:
+                if width >= 2560:
                     self.assertEqual(z["compact"], 0)
+        shell("local")
+        for width in (900, 1280):
+            with self.subTest(local=width):
+                shell("width", width)
+                time.sleep(0.9)
+                z = zones()
+                self.assertEqual(z["compact"], 0)
+                self.assertLessEqual(z["need"], z["avail"])
+                self.assertEqual([k for k in ("readouts", "artemis", "watch") if z[k]], [])
 
     def test_the_clock_turns_to_the_machines_own_time_under_the_pointer(self):
         self.hold(DEVELOPING)  # 10:21 UTC on 13 DEC
@@ -389,8 +446,9 @@ class Header(unittest.TestCase):
         self.assertFalse(state["sys"]["open"])
         # The original gate assumed fixed, simulated integer Mb/s. Check the same
         # three rows against the local source, including a covered workspace.
-        if state["glass"]["live"]:
-            for _ in range(12):
+        # Under a window the readings come every ten seconds, and a rate needs two of them.
+        for _ in [0]:
+            for _ in range(24 if state["glass"]["live"] else 60):
                 if all('—' not in row for row in state['sys']['rows']):
                     break
                 time.sleep(0.5)
@@ -398,13 +456,12 @@ class Header(unittest.TestCase):
             self.assertEqual(state['sys']['status'], 'LOCAL')
             self.assertRegex(state['sys']['utc'], r'^\d\d:\d\d:\d\d UTC$')
             cpu, ram, net = state['sys']['rows']
-            self.assertEqual(cpu, 'CPU %d%%' % state['glass']['processor'])
+            self.assertRegex(cpu, r'^CPU \d+%$')
+            if state['glass']['live']:
+                self.assertEqual(cpu, 'CPU %d%%' % state['glass']['processor'])
             self.assertRegex(ram, r'^RAM \d+%$')
             rate = r'\d+(?:\.\d+)? [KMG]?b/s'
             self.assertRegex(net, '^NET ↓' + rate + ' ↑' + rate + '$')
-        else:
-            self.assertEqual(state['sys']['status'], 'PAUSED')
-            self.assertEqual(state['sys']['rows'], ['CPU —', 'RAM —', 'NET —'])
         self.assertNotIn("namespace: artemis-sys,", layers())
         gold = Strip().count(GOLD, tol=12)  # Artemis waiting, the detections on the pulse
         _, right = zone_x(zones(), "system")
@@ -634,6 +691,7 @@ class Glass(unittest.TestCase):
         cls.home = workspace()
         workspace(SPARE)
         shell("minute", CALM)  # the header above it asks for nothing
+        shell("glassMode", "simulation")  # the machine view: the figures are asked for, not met
         for _ in range(12):  # two snapshots, so there are rates to show
             if glass().get("snapshots", 0) >= 2:
                 break
@@ -644,12 +702,14 @@ class Glass(unittest.TestCase):
         shell("glassSize", 0, 0)
         shell("glassDry", "false")
         shell("still", "false")
-        shell("play", 1)
+        shell("glassMode", "desk")
+        shell("local")
         workspace(cls.home)
         park()
 
     def setUp(self):
         shell("glassSize", 0, 0)
+        shell("glassMode", "simulation")
         shell("still", "true")  # the hologram's slow swing held, so places on screen stay put
         pointer(30, 1300)       # off the hologram and the wings
 
@@ -699,6 +759,22 @@ class Glass(unittest.TestCase):
         self.assertTrue(points[0][0] < points[1][0] < points[2][0], points)
         self.assertLess(max(y for x, y in points) - min(y for x, y in points), 12)
         self.assertGreater(points[0][1] - glass_spot('action:monitor')[1], 34)
+
+    def test_the_desktop_offers_work_one_sentence_and_applications_only(self):
+        shell("glassMode", "desk")
+        time.sleep(0.6)
+        g = glass()
+        self.assertIn(g["mode"], ("desk", "work"))
+        for key in ["desk:app:" + a for a in g["apps"]] + ["allApps:desk", "centre:processes:desk", "attention"]:
+            with self.subTest(key=key):
+                pointer(*glass_spot(key))
+                time.sleep(0.3)
+                self.assertEqual(glass()["hot"], key)
+        # Nothing of the machine view answers from under it.
+        x, y = glass_spot("centre:processes:desk")
+        pointer(x, y, click=True)
+        time.sleep(0.4)
+        self.assertEqual(glass()["mode"], "processes")
 
     def test_it_is_the_background_of_the_whole_screen(self):
         m = json.loads(hyprctl("monitors -j"))[0]
@@ -913,8 +989,9 @@ class Glass(unittest.TestCase):
             cpu = shell_cpu(3)
             b = glass()
             self.assertEqual(b["frames"], a["frames"])
-            self.assertEqual(b["snapshots"], a["snapshots"])  # nothing is read of the machine meanwhile
-            self.assertEqual(collectors(), 0)
+            # The header's watch goes on at a slow, light pace: one collector, never the two.
+            self.assertEqual(collectors(), 1)
+            self.assertIn("10 light", vm("pgrep -af '[c]ollect.sh'"))
             self.assertLess(cpu, 4.0)
         finally:
             vm("pkill -f '^[^ ]*kitty --class artemis-test-cover'; sleep 1")
@@ -938,8 +1015,9 @@ class Glass(unittest.TestCase):
 # --- home/hypr/artemis.lua), minimise and its company (home/hypr/windows.lua), and the rail at
 # --- the bottom of the screen (shell/Rail.qml on shell/world/windows.mjs).
 TEST_WINDOW = "artemis-test-window"
-BAR = 36                       # a title bar's height
-MIST = (0xA9, 0xBD, 0xF7)      # its words and marks
+BAR = 30                       # a title bar's height
+MIST = (0xA9, 0xBD, 0xF7)
+STEEL = (0xA5, 0xAF, 0xC3)     # its marks
 HELD = "special:minimized"     # where minimised windows wait
 
 
@@ -994,7 +1072,7 @@ def drag(x, y, dx, dy):
 
 def mark_spot(c, n):
     """The centre of a title bar's mark: 0 close, 1 maximise, 2 minimise (right to left)."""
-    return int(c["at"][0] + c["size"][0] - 12 - 13 - n * 36), c["at"][1] - BAR // 2
+    return int(c["at"][0] + c["size"][0] - 14 - 11 - n * 34), c["at"][1] - BAR // 2
 
 
 def keys(text, mods=""):
@@ -1005,6 +1083,106 @@ def keys(text, mods=""):
     # The empty press after it lets the modifiers go: left held, every click after is a drag.
     vm(SESSION + by_symbol % "true" + "wlrctl keyboard type '%s'%s; wlrctl keyboard type ''; sleep 0.3; " % (text, " modifiers " + mods if mods else "") + by_symbol % "false")
     time.sleep(0.5)
+
+
+class OnWatch(unittest.TestCase):
+    """The header on this machine, the reasons under its condition, notices and open work."""
+
+    def setUp(self):
+        shell("local")
+        self.assertFalse(self.read()["rehearsing"])
+
+    def tearDown(self):
+        s = self.read()
+        if s["watch"]["open"]:
+            shell("watchPanel")
+        if s["notices"]["list"]:
+            shell("noticeList")
+        shell("deaf", "false")
+
+    def read(self):
+        return json.loads(shell("read"))
+
+    def test_the_condition_agrees_with_what_the_machine_says(self):
+        watch = self.read()["watch"]
+        # Doors open to the network, counted here independently of the shell.
+        listening = vm("ss -Hltun | awk '{print $1, $5}'").split("\n")
+        doors = set()
+        for line in filter(None, listening):
+            proto, at = line.split()
+            addr, port = at.rsplit(":", 1)
+            if not re.match(r"^(127\.|\[::1\]|\[?fe80|.*%lo)", addr) and "%" not in addr:
+                doors.add(proto + "/" + port)
+        self.assertEqual(watch["doors"], len(doors), doors)
+        failed = vm("systemctl --failed --no-legend --plain | wc -l").strip()
+        self.assertEqual(len([r for r in watch["reasons"] if r.startswith("failed:")]), int(failed))
+        self.assertIn(watch["condition"], ("calm", "watch", "alert"))
+
+    def test_the_reasons_open_under_the_condition_and_escape_closes_them(self):
+        a, _ = zone_x(zones(), "condition")
+        pointer(a + 40, 23, click=True)
+        time.sleep(0.6)
+        self.assertTrue(self.read()["watch"]["open"])
+        self.assertIn("namespace: artemis-watch,", layers())
+        escape()
+        time.sleep(0.4)
+        self.assertFalse(self.read()["watch"]["open"])
+
+    def test_a_silent_collector_is_said_and_forgotten_when_it_answers(self):
+        shell("deaf", "true")
+        time.sleep(9)
+        s = self.read()
+        self.assertEqual(s["watch"]["condition"], "unknown")
+        self.assertIsNone(s["watch"]["doors"])
+        shell("deaf", "false")
+        time.sleep(5)
+        self.assertNotEqual(self.read()["watch"]["condition"], "unknown")
+
+    def test_the_handover_carries_the_same_reasons(self):
+        watch = self.read()["watch"]
+        text = shell("handover")
+        self.assertIn(watch["line"], text)
+        self.assertEqual(len(re.findall(r"(?m)^  \d+\. ", text)), len(watch["reasons"]))
+
+    def test_notices_stand_are_answered_and_leave(self):
+        self.assertTrue(self.read()["notices"]["serving"])
+        before = self.read()["notices"]["kept"]
+        vm(SESSION + "export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus; notify-send -t 4000 -a Check '<i>One</i>' 'two'; "
+           "(notify-send -a Check -u critical -A yes=Yes Three > /tmp/artemis-answer 2>&1 &); sleep 1")
+        n = self.read()["notices"]
+        self.assertEqual(n["kept"], before + 2)
+        last = max(n["standing"])
+        x, y = (int(v) for v in shell("noticeSpot", "act:%d:yes" % last).split())
+        left = int(re.search(r"xywh: (\d+) (\d+) \d+ \d+, a: [\d.]+, namespace: artemis-notices,", layers()).group(1))
+        top = int(re.search(r"xywh: (\d+) (\d+) \d+ \d+, a: [\d.]+, namespace: artemis-notices,", layers()).group(2))
+        pointer(left + x, top + y, click=True)
+        time.sleep(0.6)
+        self.assertEqual(vm("cat /tmp/artemis-answer").strip(), "yes")
+        park()
+        time.sleep(5)
+        self.assertEqual([i for i in self.read()["notices"]["standing"] if i >= last - 1], [])
+
+    def test_open_work_stands_on_the_glass_and_one_press_enters_it(self):
+        quiet = spare_pair()
+        other = quiet - 1
+        hyprctl("dispatch 'hl.dsp.exec_cmd(\"kitty --class artemis-test-work --title Standing\", { workspace = \"%d silent\" })' > /dev/null; sleep 2.5" % other)
+        try:
+            hyprctl("dispatch 'hl.dsp.focus({ workspace = %d })' > /dev/null; sleep 1.5" % quiet)
+            g = glass()
+            self.assertEqual(g["mode"], "work")
+            mine = next(c["address"] for c in json.loads(hyprctl("clients -j")) if c["class"] == "artemis-test-work")
+            self.assertIn(mine, g["work"]["windows"])
+            for _ in g["work"]["windows"]:
+                if glass()["work"]["front"] == mine:
+                    break
+                shell("work", "next")
+                time.sleep(0.5)
+            self.assertEqual(glass()["work"]["title"], "Standing")
+            shell("work", "enter")
+            time.sleep(1)
+            self.assertEqual(json.loads(hyprctl("activewindow -j"))["address"], mine)
+        finally:
+            vm("pkill -f '^[^ ]*kitty --class artemis-test-work'; sleep 1")
 
 
 class Windows(unittest.TestCase):
@@ -1068,12 +1246,12 @@ class Windows(unittest.TestCase):
         (x, y), (w, h) = c["at"], c["size"]
         self.assertIn("Hyprbar", hyprctl("decorations address:%s" % a))
         bar = Shot(x + w // 2 - 150, y - BAR + 4, 300, BAR - 8)  # its middle: the bar's own ground
-        self.assertGreater(bar.count((0x07, 0x14, 0x41), tol=16), 0.9 * bar.w * bar.h)
+        self.assertGreater(bar.count((0x0B, 0x12, 0x20), tol=10), 0.9 * bar.w * bar.h)  # the window's own ground
         title = Shot(x, y - BAR, 160, BAR)
-        self.assertGreater(title.count(WHITE, tol=42), 60)   # "One", at the left
-        for n, tone in enumerate((NEON, (143, 207, 179), MIST)):
+        self.assertGreater(title.count((0xD6, 0xE0, 0xFC), tol=60), 40)   # "One", at the left
+        for n, tone in enumerate((STEEL, STEEL, STEEL)):
             mx, my = mark_spot(c, n)
-            self.assertGreater(Shot(mx - 12, my - 12, 24, 24).count(tone, tol=44), 18, n)
+            self.assertGreater(Shot(mx - 12, my - 12, 24, 24).count(tone, tol=44), 12, n)
         mx, my = mark_spot(c, 3)  # and three only, however often the configuration was reloaded
         self.assertEqual(Shot(mx - 9, my - 9, 18, 18).count(MIST, tol=60), 0)
         self.assertEqual(vm("fc-list : family | grep -c 'Titillium Web'").strip() > "0", True)  # the bar's type is there to draw with

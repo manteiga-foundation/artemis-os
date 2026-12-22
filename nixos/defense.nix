@@ -1,6 +1,6 @@
 # Programs behind Start's Defense and Offense groups. Chosen by function, maintenance, an ARM64
 # package and measured size; tools that need a server, an account or several gigabytes stay
-# samples in the menu. Installing one starts no service and scans nothing.
+# plans in the menu, and so does anything without a free licence (Volatility). Installing one starts no service and scans nothing.
 { config, lib, pkgs, ... }:
 
 let
@@ -39,14 +39,13 @@ in
     environment.systemPackages = with pkgs; [
       bench
       # Defense: this machine and files on it.
-      lynis vulnix osquery yara-x volatility3 sleuthkit rizin sigma-cli chainsaw
+      lynis vulnix osquery yara-x sleuthkit rizin sigma-cli chainsaw
       # Offense: against systems you are authorised to test.
       nmap amass nuclei ffuf netexec john
       (tool "signals" "Signals (journal)" "Follow this machine's journal")
       (tool "detections" "Detections (Sigma)" "Check detection rules and run them over event logs")
       (tool "endpoints" "Endpoints (osquery)" "Ask this machine a question in SQL")
       (tool "hunt" "Hunt (YARA-X)" "Look for a pattern in files")
-      (tool "memory" "Memory (Volatility)" "Read a memory image")
       (tool "disk" "Disk (Sleuth Kit)" "Read a disk image")
       (tool "reverse" "Reverse (Rizin)" "Take a program apart")
       (tool "weaknesses" "Weaknesses (vulnix)" "Compare installed packages with published vulnerabilities")

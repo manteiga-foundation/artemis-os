@@ -210,6 +210,8 @@ ShellRoot {
             footroom: root.railRoom
             still: root.glassStill
             onBrowseApps: root.browseApps()
+            watch: root.localWorld
+            onOpenWatch: root.watchOpen = true
             clients: root.clients
             icons: root.railIcons
             reducedMotion: root.reducedMotion
@@ -222,13 +224,13 @@ ShellRoot {
         WlrLayershell.namespace: "artemis-header"
         WlrLayershell.layer: WlrLayer.Top
         anchors { top: true; left: true; right: true }
-        implicitHeight: 51
+        implicitHeight: 46
         exclusionMode: ExclusionMode.Normal
-        exclusiveZone: 44
+        exclusiveZone: 46
         color: "transparent"
         Header {
             id: header
-            x: 14; y: 8
+            x: 14; y: 0
             width: root.headerWidth > 0 ? root.headerWidth - 28 : parent.width - 28
             active: root.active
             world: root.world
@@ -377,7 +379,9 @@ ShellRoot {
         onNotification: n => {
             n.tracked = true;
             root.noticeNow = Date.now();
-            var named = [n.appIcon, n.desktopEntry].find(function (i) { return i && i.indexOf("/") < 0 && Quickshell.iconPath(i, true); }) || "";
+            // notify-send names its icon in the image hint; a picture sent as data is not drawn.
+            var hinted = String(n.image || "").indexOf("image://icon/") === 0 ? String(n.image).slice(13).split("?")[0] : "";
+            var named = [n.appIcon, hinted, n.desktopEntry].find(function (i) { return i && i.indexOf("/") < 0 && Quickshell.iconPath(i, true); }) || "";
             root.box = Announced.add(root.box, {
                 id: n.id, app: n.appName, title: n.summary, body: n.body, icon: named, timeout: n.expireTimeout,
                 urgency: n.urgency === NotificationUrgency.Critical ? "critical" : "normal",
@@ -591,6 +595,7 @@ ShellRoot {
     // It stays mapped under the card: hiding it while the pointer was on it left its hover state
     // stuck ("still inside"), so it never fired again. Any movement over it reveals the card.
     PanelWindow {
+        visible: root.rehearsing // its commands are samples: they belong to the rehearsal
         WlrLayershell.namespace: "artemis-card-edge"
         WlrLayershell.layer: WlrLayer.Top
         anchors { bottom: true; right: true }

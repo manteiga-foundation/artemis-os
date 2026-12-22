@@ -103,7 +103,7 @@ Item {
         Icon { anchors.fill: parent; visible: art.status !== Image.Ready; name: "software"; color: ai.lit ? T.white : ai.tone }
     }
 
-    Chamfer { anchors.fill: parent; cut: 10; fill: T.a(T.bg2, 0.92); border: T.a(T.azure, 0.5) }
+    Chamfer { anchors.fill: parent; cut: 10; fill: T.a(T.bg2, 0.96); border: T.a(T.azure, 0.24) }
 
     Repeater {
         model: rail.items
@@ -121,8 +121,8 @@ Item {
                 width: it.w; height: parent.height
                 Chamfer {
                     y: 6; width: parent.width; height: 28; cut: 6
-                    fill: T.a(T.base, it.lit ? 0.45 : rail.view.glass ? 0.3 : 0.12)
-                    border: T.a(rail.view.glass || it.lit ? T.frost : T.azure, rail.view.glass || it.lit ? 0.9 : 0.5)
+                    fill: T.a(T.base, it.lit ? 0.45 : rail.view.glass ? 0.3 : 0)
+                    border: T.a(T.mist, it.lit ? 0.6 : 0)
                 }
                 Rectangle { // a pane of glass, seen edge on
                     x: 13; y: 15; width: 9; height: 9; rotation: 45
@@ -131,7 +131,7 @@ Item {
                 }
                 Label {
                     x: 31; y: 6; height: 28; verticalAlignment: Text.AlignVCenter
-                    text: "GLASS"; font.pixelSize: 10; font.letterSpacing: 1.8
+                    text: "Desktop"; font.pixelSize: 12; font.letterSpacing: 0.3
                     color: rail.view.glass || it.lit ? T.white : T.mist
                 }
                 Tube { visible: rail.view.glass; x: 6; y: 5; width: parent.width - 6 }
@@ -182,8 +182,8 @@ Item {
                 width: it.w; height: parent.height
                 Chamfer {
                     y: 6; width: parent.width; height: 28; cut: 6
-                    fill: T.a(win.ramp.base, win.inUse ? 0.5 : it.lit ? 0.38 : win.held ? 0.28 : it.d.here ? 0.2 : 0.1)
-                    border: T.a(win.inUse || it.lit ? T.frost : win.ramp.azure, win.inUse || it.lit ? 0.9 : it.d.here || win.held ? 0.6 : 0.4)
+                    fill: T.a(win.ramp.base, win.inUse ? 0.5 : it.lit ? 0.38 : win.held ? 0.2 : it.d.here ? 0.16 : 0)
+                    border: T.a(T.mist, it.lit ? 0.6 : 0) // a frame only under the pointer; the one in use wears the tube
                 }
                 AppIcon {
                     x: it.d.kind === "tile" ? Math.round((parent.width - 16) / 2) : 9; y: 12

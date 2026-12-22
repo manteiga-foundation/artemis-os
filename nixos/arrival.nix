@@ -21,7 +21,8 @@ let
     link gtk-4.0/gtk.css gtk-4.0/gtk.css
     link qt6ct/qt6ct.conf qt6ct/qt6ct.conf
     [ "''${1:-}" = prepare ] && exit 0
-    exec Hyprland
+    # The compositor's messages go to a file of this session, not over the splash's last picture.
+    exec start-hyprland > "''${XDG_RUNTIME_DIR:-/tmp}/artemis-session.log" 2>&1
   '';
 
   # The graphical greeter, and the text one when it has not drawn within the time allowed. A machine
@@ -34,7 +35,7 @@ let
     export ARTEMIS_GREETER_READY=$HOME/ready
     export QML_IMPORT_PATH=/run/current-system/sw/lib/qt-6/qml
     export PATH=${lib.makeBinPath [ config.programs.hyprland.package pkgs.quickshell pkgs.coreutils ]}:$PATH
-    Hyprland -c /etc/xdg/hypr/greeter.lua > "$HOME/hyprland.log" 2>&1 &
+    start-hyprland -- -c /etc/xdg/hypr/greeter.lua > "$HOME/hyprland.log" 2>&1 &
     screen=$!
     for _ in $(seq ${toString (config.artemis.greeterPatience * 5)}); do
       [ -e "$ARTEMIS_GREETER_READY" ] && break
@@ -60,6 +61,12 @@ in
       default = true;
       description = "Lock the session after ten idle minutes. Sleep always locks.";
     };
+    display = lib.mkOption {
+      type = lib.types.nullOr (lib.types.strMatching "[0-9]+x[0-9]+");
+      default = null;
+      example = "2560x1600";
+      description = "A fixed size for a virtual machine's display, in pixels that divide by 8. Null follows its window.";
+    };
     greeterPatience = lib.mkOption {
       type = lib.types.ints.between 5 120;
       default = 25;
@@ -77,7 +84,6 @@ in
       # Quiet, not mute: errors still print, and Escape shows the messages behind the splash.
       kernelParams = [ "quiet" "udev.log_level=3" ];
       consoleLogLevel = 3;
-      initrd.verbose = false;
     };
 
     services.greetd = {
@@ -91,6 +97,7 @@ in
     systemd.tmpfiles.rules = [ "d /var/cache/artemis-greeter 0700 greeter greeter - -" ];
 
     environment.systemPackages = [ session ];
+    environment.etc."artemis/display" = lib.mkIf (config.artemis.display != null) { text = config.artemis.display + "\n"; };
     environment.etc."artemis/lock-when-idle".text = if config.artemis.lockWhenIdle then "on\n" else "off\n";
   };
 }

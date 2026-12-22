@@ -27,10 +27,19 @@
 -- (2 is macOS's own and read too big; fractional scaling still renders at native pixels). Parallels offers that size as the first DRM mode, but
 -- Hyprland keeps the mode list it read at boot, so "preferred" goes stale after a window resize:
 -- read the current one here (hyprctl reload picks up a new window size).
+-- The compositor's own news and donation windows would open over a first sign-in.
+hl.config({ ecosystem = { no_update_news = true, no_donation_nag = true } })
+
 -- Any other display: its own preferred mode.
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
 local function window_mode()
+    -- A size the machine's configuration sets (artemis.display) comes before the window's own.
+    local set = io.open("/etc/artemis/display", "r")
+    if set then
+        local size = set:read("*l"); set:close()
+        if size and size:match("^%d+x%d+$") then return size .. "@60" end
+    end
     local f = io.popen("head -1 /sys/class/drm/card*-Virtual-1/modes 2>/dev/null")
     local m = f and f:read("*l")
     if f then f:close() end
@@ -97,8 +106,9 @@ end)
 
 -- See https://wiki.hypr.land/configuring/core/environment-variables/
 
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "Artemis")
+hl.env("XCURSOR_SIZE", "32")
+hl.env("HYPRCURSOR_SIZE", "32")
 
 
 -----------------------

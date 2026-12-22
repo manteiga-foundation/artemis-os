@@ -5,15 +5,16 @@
 /** Windows drawn at once; the rest are counted. */
 export const LIMIT = 7;
 /** Half the room between the wings, and the size of the window in front. */
-export const HALF = 330;
-const WIDE = 236;
-const TALL = 150;
+export const HALF = 304;
+const WIDE = 270;
+const TALL = 172;
 
 const HELD = 'special:minimized';
 const MARK = 'minimized-from-';
 
 /** The operator's windows, the last used first. Minimised ones are work too; helpers are not. */
-export function open(clients) {
+export function open(clients, screen) {
+  const room = screen && screen[0] > 0 ? screen : [1e6, 1e6];
   return clients
     .filter((c) => c && c.address && c.mapped !== false && c.workspace && (c.workspace.id > 0 || c.workspace.name === HELD))
     .slice()
@@ -23,7 +24,9 @@ export function open(clients) {
       const tag = (c.tags || []).map(String).find((t) => t.indexOf(MARK) === 0);
       const from = held ? (tag ? Number(tag.slice(MARK.length)) : 0) : c.workspace.id;
       const size = c.size && c.size[0] > 0 && c.size[1] > 0 ? c.size : [16, 10];
-      return { address: c.address, title: c.title || c['class'] || 'Window', app: c['class'] || '', held, from, size, place: held ? (from ? `MINIMISED FROM ${from}` : 'MINIMISED') : `WORKSPACE ${from}` };
+      // The compositor's picture of a window stops at the size of the screen: only that part is shown.
+      const seen = [Math.min(size[0], room[0]), Math.min(size[1], room[1])];
+      return { whole: [size[0] / seen[0], size[1] / seen[1]], address: c.address, title: c.title || c['class'] || 'Window', app: c['class'] || '', held, from, size: seen, place: held ? (from ? `MINIMISED FROM ${from}` : 'MINIMISED') : `WORKSPACE ${from}` };
     });
 }
 
@@ -33,6 +36,16 @@ export function shown(list, front) {
   const at = Math.max(0, list.findIndex((w) => w.address === front));
   const from = Math.max(0, Math.min(list.length - LIMIT, at - Math.floor(LIMIT / 2)));
   return list.slice(from, from + LIMIT);
+}
+
+/** What the desktop shows on arrival: work left on a workspace, else the operator's own choice. */
+export function arrival(list, chosen) {
+  return list.some((w) => !w.held) ? 'work' : chosen;
+}
+
+/** The views that carry the machine's figures; the desktop and the open work do not. */
+export function detailed(mode) {
+  return mode === 'processes' || mode === 'simulation';
 }
 
 /** The window `by` steps from the one in front. */
@@ -53,10 +66,14 @@ export function ring(list, front, tall) {
   return list.map((w, i) => {
     let step = i - front;
     if (n > 1) step -= n * Math.round(step / n); // the shorter way round
-    // Neighbours stand well apart even when there are few; many share the whole ring.
-    const angle = step * Math.min(1.02, (2 * Math.PI) / Math.max(1, n));
+    // The first neighbour stands beside the front one and the rest share what is left of the ring, so
+    // the furthest of an even number stands straight behind the core and the two sides balance.
+    const far = n / 2;
+    const near = Math.min(1.02, Math.PI / Math.max(1, far));
+    const away = Math.abs(step);
+    const angle = Math.sign(step) * (away <= 1 || far <= 1 ? away * near : near + (away - 1) * (Math.PI - near) / (far - 1));
     const depth = (1 + Math.cos(angle)) / 2;
-    const scale = 0.4 + 0.6 * depth * depth;
+    const scale = 0.36 + 0.64 * depth * depth;
     const fit = Math.min(WIDE / w.size[0], TALL / w.size[1]);
     const pw = Math.max(96, w.size[0] * fit) * scale;
     const ph = Math.max(60, w.size[1] * fit) * scale;
@@ -65,7 +82,7 @@ export function ring(list, front, tall) {
       address: w.address, i, front: Math.abs(step) < 0.5, depth, scale,
       w: pw, h: ph,
       x: Math.max(-reach, Math.min(reach, 268 * Math.sin(angle))),
-      y: (-118 + 208 * depth) * (tall || 1),
+      y: (-192 + 282 * depth) * (tall || 1),
       turn: -38 * Math.sin(angle),
       light: 0.3 + 0.7 * depth,
     };

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The console's night palette for GtkSourceView editors (Text Editor). Colours: shell/Theme.js. -->
+<style-scheme id="artemis" name="Artemis" version="1.0">
+  <author>Manteiga Foundation</author>
+  <description>White and mist on night</description>
+  <style name="text" foreground="#d6e0fc" background="#070d1a"/>
+  <style name="selection" foreground="#ffffff" background="#2a4fc4"/>
+  <style name="cursor" foreground="#ffffff"/>
+  <style name="current-line" background="#0b1533"/>
+  <style name="current-line-number" foreground="#eef3ff" background="#0b1533" bold="true"/>
+  <style name="line-numbers" foreground="#56627a" background="#070d1a"/>
+  <style name="right-margin" foreground="#4c6fe0" background="#0b1533"/>
+  <style name="bracket-match" foreground="#ffffff" background="#152f7a" bold="true"/>
+  <style name="search-match" foreground="#0b1220" background="#a9bdf7"/>
+  <style name="def:comment" foreground="#7a879f" italic="true"/>
+  <style name="def:string" foreground="#8fcfb3"/>
+  <style name="def:constant" foreground="#a9bdf7"/>
+  <style name="def:number" foreground="#a9bdf7"/>
+  <style name="def:keyword" foreground="#7b98f0" bold="true"/>
+  <style name="def:statement" foreground="#7b98f0" bold="true"/>
+  <style name="def:type" foreground="#9fb6ff"/>
+  <style name="def:function" foreground="#eef3ff"/>
+  <style name="def:identifier" foreground="#d6e0fc"/>
+  <style name="def:preprocessor" foreground="#a9bdf7"/>
+  <style name="def:heading" foreground="#eef3ff" bold="true"/>
+  <style name="def:link-destination" foreground="#a9bdf7" underline="single"/>
+  <style name="def:error" foreground="#ff5a6a" underline="error"/>
+</style-scheme>

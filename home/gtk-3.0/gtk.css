@@ -19,7 +19,7 @@
 @define-color window_fg_color #d6e0fc;
 @define-color view_bg_color #070d1a;
 @define-color view_fg_color #d6e0fc;
-@define-color headerbar_bg_color #071441;
+@define-color headerbar_bg_color #0b1220;
 @define-color headerbar_fg_color #eef3ff;
 @define-color headerbar_backdrop_color #0b1220;
 @define-color sidebar_bg_color #091229;
@@ -35,3 +35,17 @@
 /* Square corners: the console's frames are chamfered, never rounded. */
 decoration, window, .titlebar, .background { border-radius: 0; }
 decoration { box-shadow: none; }
+
+/* One header a window: slim, on the window's own ground, with three plain marks. */
+headerbar { min-height: 36px; box-shadow: none; border-bottom: 1px solid alpha(#4c6fe0, 0.22); }
+headerbar button.titlebutton { min-width: 22px; min-height: 22px; margin: 0 2px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: #a5afc3; }
+headerbar button.titlebutton:hover { background: alpha(#4c6fe0, 0.28); color: #ffffff; }
+headerbar button.titlebutton.close:hover { background: #b12431; color: #ffffff; }
+
+/* The same three marks as the compositor's title bar. */
+headerbar button.titlebutton.minimize image { -gtk-icon-source: -gtk-recolor(url("file:///etc/artemis/marks/minimize-symbolic.svg")); }
+headerbar button.titlebutton.maximize image { -gtk-icon-source: -gtk-recolor(url("file:///etc/artemis/marks/maximize-symbolic.svg")); }
+headerbar button.titlebutton.close image { -gtk-icon-source: -gtk-recolor(url("file:///etc/artemis/marks/close-symbolic.svg")); }
+
+/* Nothing here is round. */
+tooltip, tooltip.background, popover > contents, popover.background, menu, .menu, button, entry, row, .card { border-radius: 0; }
