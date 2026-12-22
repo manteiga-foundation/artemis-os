@@ -20,7 +20,7 @@ Item {
     property real tall: 1
     property bool running: false
     property bool standing: true        // the windows; without them only the core is drawn
-    readonly property real t: Math.min(1.05, k) // words keep to reading sizes on a large ring
+    readonly property real t: Math.min(1.25, k) // words keep to reading sizes on a large ring
     property bool still: false
     property bool reducedMotion: false
     property string hot: ""             // the address under the pointer

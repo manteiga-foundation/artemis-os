@@ -253,8 +253,9 @@ Item {
         id: work
         // Without the bezel round it the ring takes the room the figures had.
         readonly property real room: g.height - g.headroom - g.footroom - 164
-        y: g.headroom; width: g.width; height: 2 * (213 * k + 4)
-        k: Math.max(0.5, Math.min(1.7, g.width / 980, room / 430)); tall: 1
+        // Centred in it: a tall screen leaves the same air above the ring as below.
+        y: g.headroom + Math.max(0, room - 430 * k) / 2; width: g.width; height: 2 * (213 * k + 4)
+        k: Math.max(0.5, Math.min(2.3, g.width / 980, room / 430)); tall: 1
         clients: g.clients; toplevels: g.toplevels; icons: g.icons; screen: [g.width, g.height]
         reducedMotion: g.reducedMotion; still: g.still
         visible: !g.detail

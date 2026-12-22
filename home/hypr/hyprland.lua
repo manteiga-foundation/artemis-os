@@ -52,9 +52,13 @@ local function window_mode()
     return string.format("%dx%d@60", w - w % 8, h - h % 8)
 end
 
+local mode = window_mode()
+-- A large screen (2560 layout pixels across or more) is seen from further away: the bar, the title
+-- bars and the pointer grow by a quarter there. start-shell.sh does the same for the shell.
+local large = (tonumber(mode:match("^(%d+)x")) or 0) / 1.6 >= 2560
 hl.monitor({
     output   = "Virtual-1",
-    mode     = window_mode(),
+    mode     = mode,
     position = "0x0",
     scale    = 1.6,
 })
@@ -107,8 +111,8 @@ end)
 -- See https://wiki.hypr.land/configuring/core/environment-variables/
 
 hl.env("XCURSOR_THEME", "Artemis")
-hl.env("XCURSOR_SIZE", "32")
-hl.env("HYPRCURSOR_SIZE", "32")
+hl.env("XCURSOR_SIZE", large and "40" or "32")
+hl.env("HYPRCURSOR_SIZE", large and "40" or "32")
 
 
 -----------------------
@@ -440,7 +444,7 @@ package.loaded["windows"] = nil
 local artemis = require("artemis")
 artemis.apply()
 -- A title bar on every window, its marks, and an edge to drag (the plugin is the system's).
-artemis.frames("/run/current-system/sw/lib/libhyprbars.so")
+artemis.frames("/run/current-system/sw/lib/libhyprbars.so", large)
 -- Minimise, restore, maximise and the way to the Glass: the keys, and what the marks and the
 -- shell's rail call (windows.lua).
 require("windows").apply(mainMod)

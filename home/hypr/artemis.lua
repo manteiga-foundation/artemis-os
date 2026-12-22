@@ -66,7 +66,8 @@ end
 -- with no disc behind them (the plugin draws a button as a disc, and nothing here is round).
 -- The bar is dragged to move the window and pressed twice to maximise it. What the buttons do
 -- lives in windows.lua.
-function artemis.frames(plugin)
+function artemis.frames(plugin, large)
+    local function grown(n) return large and math.floor(n * 1.25 + 0.5) or n end
     local file = io.open(plugin, "r")
     if not file then return false end -- a system without the plugin keeps its plain frames
     file:close()
@@ -79,12 +80,12 @@ function artemis.frames(plugin)
         },
         plugin = {
             hyprbars = {
-                bar_height                 = 30,
+                bar_height                 = grown(30),
                 bar_color                  = artemis.rgba(p.night), -- the window's own ground: bar and content are one piece
                 ["col.text"]               = artemis.rgba("d6e0fc"),
                 bar_text_font              = "Titillium Web",
                 bar_text_weight            = "medium",
-                bar_text_size              = 11,
+                bar_text_size              = grown(11),
                 bar_text_align             = "left",
                 bar_padding                = 14,
                 bar_button_padding         = 12,
@@ -124,7 +125,7 @@ function artemis.frames(plugin)
         hl.plugin.hyprbars.add_button({
             bg_color = "rgba(00000000)",
             fg_color = artemis.rgba(mark[3]),
-            size     = 22,
+            size     = grown(22),
             icon     = mark[1],
             action   = string.format([[hyprctl eval 'require("windows").%s()']], mark[2]),
         })

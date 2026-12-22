@@ -28,6 +28,16 @@ export QML_IMPORT_PATH=/run/current-system/sw/lib/qt-6/qml
 unset HL_INITIAL_WORKSPACE_TOKEN
 # The palette for Qt applications (nixos/appearance.nix) is theirs; the shell draws its own.
 unset QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE
+# On a large screen the shell is drawn a quarter larger, and so is the pointer (hyprland.lua).
+across=$(hyprctl monitors | awk '/^\t[0-9]+x[0-9]+@/ { split($1, a, "x"); w = a[1] } /scale:/ { print int(w / $2); exit }')
+if [ "${across:-0}" -ge 2560 ]; then
+    export QT_SCALE_FACTOR=1.25
+    hyprctl setcursor Artemis 40 > /dev/null
+else
+    unset QT_SCALE_FACTOR
+    hyprctl setcursor Artemis 32 > /dev/null
+fi
+
 # The shell is the desktop: if it falls it is brought back, its last words kept beside the log. Asked
 # to stop (a restart, the end of the session) it stays down, and three falls in a minute are left
 # for somebody to look at.
