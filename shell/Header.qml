@@ -79,8 +79,8 @@ Item {
     function al(c, alpha) { return Qt.rgba(c.r, c.g, c.b, alpha); }
 
     // Giving way when the strip is too narrow, in this order: 1 the pulse loses its caption, 2 readout
-    // captions shorten, 3 the Start button loses its badge, 4 the pulse goes, 5 the watch goes, 6 SYS
-    // goes, 7 the clock keeps only the time, 8 the last two readouts go. What is measured here stays longest.
+    // captions shorten, 3 the Start button loses its badge, 4 the pulse goes, 5 the watch goes and the
+    // cells close up, 6 SYS goes, 7 the clock keeps only the time, 8 the last two readouts go. What is measured here stays longest.
     // Measured against the widest state of the cells that change with the world. It is measured again
     // when the strip carries something else (`shape`), never for a figure, so it does not flicker.
     property int compact: 0
@@ -252,7 +252,7 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: 14
         anchors.rightMargin: 14
-        spacing: 18
+        spacing: h.compact >= 5 ? 14 : 18
 
         // A. Start: the brand is the button.
         Item {

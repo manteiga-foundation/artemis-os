@@ -444,9 +444,11 @@ class Header(unittest.TestCase):
                 shell("width", width)
                 time.sleep(0.9)
                 z = zones()
-                self.assertEqual(z["compact"], 0)
+                self.assertEqual(z["badge"], width >= 1280)  # narrower than any screen, the words go first
+                self.assertLessEqual(z["compact"], 0 if z["badge"] else 3)
                 self.assertLessEqual(z["need"], z["avail"])
                 self.assertEqual([k for k in ("readouts", "artemis", "watch") if z[k]], [])
+                self.assertEqual([k for k in ("start", "condition", "system", "clock") if not z[k]], [])
 
     def test_the_clock_turns_to_the_machines_own_time_under_the_pointer(self):
         self.hold(DEVELOPING)  # 10:21 UTC on 13 DEC
@@ -469,6 +471,12 @@ class Header(unittest.TestCase):
 
     def test_sys_unfolds_processor_memory_and_network_under_the_pointer(self):
         self.hold(DEVELOPING)
+        # Measured again with this minute's figures, whatever the strip carried before.
+        shell("width", 1280)
+        time.sleep(0.7)
+        shell("width", 0)
+        time.sleep(0.9)
+        self.assertLessEqual(zones()["need"], zones()["avail"])
         state = json.loads(shell("read"))
         self.assertFalse(state["sys"]["open"])
         # The original gate assumed fixed, simulated integer Mb/s. Check the same
