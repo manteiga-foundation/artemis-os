@@ -1,5 +1,17 @@
 # Artemis OS changelog
 
+## Generation 2
+
+[Live preview, 16 December 2026](https://github.com/manteiga-foundation/artemis-os/releases/tag/generation-2-live) · [Source](https://github.com/manteiga-foundation/artemis-os/tree/generation-2-live) · [Release notes](generations/2/release.md) · [Verification](generations/2/verification.md)
+
+Generation 2 was published as a preview only. Its ledger was never completed and there is no stable `generation-2` tag. The maintainer closed it at the published preview on 22 December 2026; the open work moved to Generation 3.
+
+- Start and Local Apps open installed applications. Super+A searches them; up to four pins stay across restarts.
+- An office suite, mail, calendar, messaging, notes, documents and development tools joined the system. Super+E opens Files.
+- SYS reads the machine, with its UTC time, and says when a reading is paused or stale. The estate stayed simulated and marked SIM.
+- Start offers Lock and confirmed session exits. The speaker and cog in the header open Sound and Settings.
+- An ARM64 UEFI live image runs the desktop without a disk. A helper downloads and verifies it.
+
 ## Generation 1
 
 [First public snapshot](https://github.com/manteiga-foundation/artemis-os/tree/generation-1) · [Desktop preview](README.md) · [Current status](docs/status.md)
