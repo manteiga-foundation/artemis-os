@@ -1,14 +1,14 @@
-Artemis OS / Generation 2 / ARM64 live preview
+Artemis OS / Generation 3 / ARM64 live image
 
 Boot in a disposable ARM64 UEFI VM with a graphics adapter. This session
 starts automatically. Changes in the live home disappear on reboot.
-Super+A opens Local Apps. Super+E opens Files. Super+Q opens Kitty.
-This is not a disk installer. Do not use the preview for sensitive work.
+Super+A opens Local Apps. Super+G shows the desktop. Super+W shows the watch. Super+E opens Files. Super+Q opens Kitty.
+This is not a disk installer. Do not use it for sensitive work.
 
 Artemis OS: Manteiga Foundation, MIT (see ARTEMIS-LICENSE.txt).
 Source and build instructions: https://github.com/manteiga-foundation/artemis-os
-Preview tag: generation-2-live. See docs/live.md at that tag.
-The script and sample estate do not represent a connected AI or live incidents.
+Release tag: generation-3. See docs/live.md at that tag.
+The scripted dialogue and the rehearsal shift are not a connected AI or live incidents.
 
 Adapted Qt Quick icon outlines via react-icons:
 Game-icons.net, https://game-icons.net/ (CC BY 3.0)
@@ -19,4 +19,4 @@ Titillium Web and JetBrains Mono via Fontsource (SIL OFL 1.1).
 Font licenses are in the Artemis shell fonts directory.
 NixOS and bundled applications retain their own licenses. Package recipes,
 source URLs, patches and hashes are in the Nixpkgs revision used here:
-https://github.com/NixOS/nixpkgs/tree/58ac2f0e900fb9d4929b18f4e4c5864aeabeb978
+https://github.com/NixOS/nixpkgs/tree/1fbe61b5b2777efca71359c92e61e1a638760997

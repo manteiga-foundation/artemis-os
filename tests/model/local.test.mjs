@@ -12,7 +12,7 @@ const base = (over = {}) => {
     mem: { total: 8000000, available: 6000000, swapTotal: 0, swapFree: 0 }, memoryRead: true,
     net: [{ name: 'eth0', rx: 1000, tx: 1000 }], load: [0, 0, 0], uptime: 4000, uptimeRead: true,
     procs: [{ pid: 1, ppid: 0, comm: 'systemd', ticks: 1, pages: 100, threads: 1 }], owners: { 1: 'root' },
-    listen: [{ proto: 'tcp', addr: '127.0.0.1', port: 631 }], peers: [],
+    listen: [{ proto: 'tcp', addr: '127.0.0.1', port: 631 }], doorsRead: true, servicesRead: true, peers: [],
     disks: [{ source: '/dev/sda2', type: 'ext4', size: 1e11, used: 3e10, mount: '/' }],
     sessions: [{ id: '1', user: 'op', seat: 'seat0', kind: 'user', tty: 'tty1' }], failed: [],
     identity: { host: 'lab', kernel: '6.18', os: 'NixOS 26.11 (Zokor)', firewall: 'active', user: 'op', page: 4096 },
@@ -49,6 +49,25 @@ test('a door open to the network is worth knowing until the operator expects it'
   expect(watch({ listen }, ['tcp/22']).condition).toBe('calm');
   // Expecting one door does not silence another.
   expect(watch({ listen: listen.concat([{ proto: 'tcp', addr: '::', port: 8080 }]) }, ['tcp/22']).reasons.map(r => r.id)).toEqual(['door:tcp/8080']);
+});
+
+test('no open door is an answer, and silence is not', () => {
+  const none = watch({ listen: [] });
+  expect(none.condition).toBe('calm');
+  expect(none.doors).toBe(0);
+  const silent = watch({ listen: [], doorsRead: false });
+  expect(silent.reasons.map(r => r.id)).toEqual(['gap:doors']);
+  expect(silent.doors).toBe(null);
+  // The same for the service manager: nothing heard is not nothing failed.
+  expect(watch({ servicesRead: false }).reasons.map(r => r.id)).toEqual(['gap:services']);
+});
+
+test('the collector says which tools answered', () => {
+  const text = (listen, failed) => ['@@ time', String(T0), '@@ listen', ...listen, '@@ failed', ...failed, '@@ end'].join('\n');
+  const heard = Machine.parse(text(['@@ listen-read'], ['@@ failed-read']));
+  expect([heard.doorsRead, heard.listen.length, heard.servicesRead, heard.failed.length]).toEqual([true, 0, true, 0]);
+  const silent = Machine.parse(text([], []));
+  expect([silent.doorsRead, silent.servicesRead]).toEqual([false, false]);
 });
 
 test('what needs the operator is an alert, and a machine never goes higher by itself', () => {

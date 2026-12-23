@@ -55,14 +55,15 @@ local function window_mode()
 end
 
 local mode = window_mode()
+local scale = 1.6
 -- A large screen (2560 layout pixels across or more) is seen from further away: the bar, the title
 -- bars and the pointer grow by a quarter there. start-shell.sh does the same for the shell.
-local large = (tonumber(mode:match("^(%d+)x")) or 0) / 1.6 >= 2560
+local large = (tonumber(mode:match("^(%d+)x")) or 0) / scale >= 2560
 hl.monitor({
     output   = "Virtual-1",
     mode     = mode,
     position = "0x0",
-    scale    = 1.6,
+    scale    = scale,
 })
 
 
@@ -445,6 +446,8 @@ package.loaded["artemis"] = nil
 package.loaded["windows"] = nil
 local artemis = require("artemis")
 artemis.apply()
+-- The operator asked for less movement (artemis.reducedMotion): windows and layers appear in place.
+if os.getenv("ARTEMIS_REDUCED_MOTION") == "1" then hl.config({ animations = { enabled = false } }) end
 -- A title bar on every window, its marks, and an edge to drag (the plugin is the system's).
 artemis.frames("/run/current-system/sw/lib/libhyprbars.so", large)
 -- Minimise, restore, maximise and the way to the Glass: the keys, and what the marks and the

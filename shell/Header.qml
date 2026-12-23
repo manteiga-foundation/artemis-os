@@ -12,6 +12,7 @@ import "world/machine.mjs" as Machine
 Item {
     id: h
     property bool active: false
+    property bool reducedMotion: false
     property var world
     property bool startOpen: false
     signal toggleStart()
@@ -628,7 +629,7 @@ Item {
             implicitWidth: Math.max(utcStamp.implicitWidth, localStamp.implicitWidth)
             implicitHeight: 22
             Layout.alignment: Qt.AlignVCenter
-            Timer { interval: 500; running: true; repeat: true; onTriggered: clock.dim = !clock.dim }
+            Timer { interval: 500; running: !h.reducedMotion; repeat: true; onTriggered: clock.dim = !clock.dim }
             Stamp { id: utcStamp; time: h.world.clock; zone: "UTC"; shown: !clock.here; from: -1; dim: clock.dim }
             Stamp { id: localStamp; time: h.localClock; zone: h.zoneName; shown: clock.here; from: 1; dim: clock.dim }
             MouseArea { id: turn; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true }

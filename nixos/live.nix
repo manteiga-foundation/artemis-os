@@ -1,52 +1,47 @@
-# Generation 2 preview. Boot from ARM64 UEFI optical media; never switch to this profile.
-{ lib, modulesPath, pkgs, ... }:
+# Generation 3 live image. Boot from ARM64 UEFI optical media; never switch to this profile.
+#
+# The desktop is the system's own, from /etc/xdg, as on an installed machine. Three things differ: the
+# scale follows the display, nothing locks (there is no password to open it again), and the home is
+# gone at shutdown.
+{ config, lib, modulesPath, pkgs, ... }:
 let
-  # The live session has no password. Do not offer a lock that cannot be unlocked.
-  desktop = pkgs.runCommand "artemis-live-desktop" {} ''
-    mkdir -p $out/quickshell
-    cp -r ${../shell} $out/quickshell/artemis
-    cp -r ${../home}/{hypr,foot,kitty} $out/
+  desktop = pkgs.runCommand "artemis-live-desktop" { } ''
+    mkdir -p $out
+    cp -r ${../home/hypr} $out/hypr
+    cp -r ${../shell} $out/shell
     chmod -R u+w $out
-    substituteInPlace $out/quickshell/artemis/Start.qml \
+    substituteInPlace $out/shell/Start.qml \
       --replace-fail '["lock", "LOCK"], ["signout", "SIGN OUT"], ' ""
-    # Use the display's preferred mode, not the lab's Retina scaling policy.
+    # The lab's scale is for a Retina display. A smaller one is drawn pixel for pixel.
     substituteInPlace $out/hypr/hyprland.lua \
-      --replace-fail 'output   = "Virtual-1"' 'output   = ""' \
-      --replace-fail 'mode     = window_mode()' 'mode     = "preferred"' \
-      --replace-fail 'scale    = 1.6' 'scale    = 1' \
-      --replace-fail '    hl.exec_cmd("sh " .. os.getenv("HOME") .. "/.config/hypr/follow-window.sh")' '-- Live display'
+      --replace-fail 'local scale = 1.6' 'local scale = (tonumber(mode:match("^(%d+)x")) or 0) >= 2400 and 1.6 or 1' \
+      --replace-fail 'hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("artemis-lock"))' '-- The live session has no lock'
   '';
-  session = pkgs.writeShellScript "artemis-live" ''
-    set -eu
-    mkdir -p "$HOME/.config"
-    for component in hypr foot kitty quickshell; do
-      if [ ! -e "$HOME/.config/$component" ]; then
-        cp -r ${desktop}/"$component" "$HOME/.config/"
-        chmod -R u+w "$HOME/.config/$component"
-      fi
-    done
-    # Support virtio-gpu with Mesa software rendering as well as accelerated guests.
-    export HYPRLAND_NO_RT=1
-    exec /run/current-system/sw/bin/Hyprland
-  '';
+  # Whatever still asks for the lock (a sleep, a program) gets an answer instead of a closed door.
+  noLock = lib.hiPrio (pkgs.writeShellScriptBin "artemis-lock" ''
+    exec ${pkgs.libnotify}/bin/notify-send "The live session does not lock" "It has no password. Shut it down when you leave."
+  '');
 in {
   imports = [ (modulesPath + "/installer/cd-dvd/iso-image.nix") ./desktop.nix ];
   assertions = [{
     assertion = pkgs.stdenv.hostPlatform.system == "aarch64-linux";
-    message = "Build the live preview on aarch64-linux.";
+    message = "Build the live image on aarch64-linux.";
   }];
-  image.baseName = lib.mkForce "artemis-os-g2-live-aarch64";
+  image.baseName = lib.mkForce "artemis-os-g3-live-aarch64";
   isoImage = {
     makeEfiBootable = true;
     makeBiosBootable = false;
-    volumeID = "ARTEMIS_G2";
-    prependToMenuLabel = "Artemis OS - Generation 2 Live / ";
+    volumeID = "ARTEMIS_G3";
+    prependToMenuLabel = "Artemis OS - Generation 3 Live / ";
     squashfsCompression = "zstd -Xcompression-level 6";
     contents = [
       { source = ../LICENSE; target = "/ARTEMIS-LICENSE.txt"; }
       { source = ./live-notices.txt; target = "/ARTEMIS.txt"; }
     ];
   };
+  artemis.lockWhenIdle = false;
+  environment.etc."xdg/hypr".source = lib.mkForce "${desktop}/hypr";
+  environment.etc."xdg/quickshell/artemis".source = lib.mkForce "${desktop}/shell";
   boot.loader.timeout = lib.mkForce 4;
   boot.initrd.availableKernelModules = [
     "virtio_pci" "virtio_blk" "virtio_scsi" "sr_mod" "ahci" "usb_storage"
@@ -59,10 +54,15 @@ in {
   users.users.live = {
     isNormalUser = true;
     description = "Artemis Live";
-    extraGroups = [ "networkmanager" ];
+    extraGroups = [ "networkmanager" "systemd-journal" ]; # the watch reads the journal
   };
-  services.greetd.settings.initial_session = { user = "live"; command = "${session}"; };
+  # Signed in without a question, through the same session an installed machine starts.
+  services.greetd.settings.initial_session = {
+    user = "live";
+    command = "/run/current-system/sw/bin/artemis-session";
+  };
+  environment.sessionVariables.HYPRLAND_NO_RT = "1"; # software rendering as well as accelerated guests
   environment.etc."artemis/NOTICE".source = ./live-notices.txt;
-  environment.systemPackages = with pkgs; [ git vim curl wget htop ];
+  environment.systemPackages = (with pkgs; [ git vim curl wget htop ]) ++ [ noLock ];
   system.stateVersion = "26.11";
 }

@@ -52,7 +52,7 @@ Item {
     property real clock: 0
     property int frames: 0
     Timer {
-        interval: 33; repeat: true; running: work.running && !work.still
+        interval: 33; repeat: true; running: work.running && !work.still && !work.reducedMotion
         onTriggered: { work.clock += 0.033; work.frames++; }
     }
     // The panes step back into place as the Glass comes into view.

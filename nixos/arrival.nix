@@ -55,6 +55,7 @@ let
     export HOME=$(mktemp -d "''${XDG_RUNTIME_DIR:-/tmp}/greeter.XXXXXX")
     export XDG_CONFIG_HOME=$HOME XDG_CACHE_HOME=$HOME XDG_DATA_HOME=$HOME XDG_STATE_HOME=$HOME
     export ARTEMIS_GREETER_READY=$HOME/ready
+    export ARTEMIS_REDUCED_MOTION=${if config.artemis.reducedMotion then "1" else "0"}
     export QML_IMPORT_PATH=/run/current-system/sw/lib/qt-6/qml
     export PATH=${lib.makeBinPath [ config.programs.hyprland.package pkgs.quickshell pkgs.coreutils ]}:$PATH
     start-hyprland -- -c /etc/xdg/hypr/greeter.lua > "$HOME/hyprland.log" 2>&1 &
@@ -82,6 +83,11 @@ in
       type = lib.types.bool;
       default = true;
       description = "Lock the session after ten idle minutes. Sleep always locks.";
+    };
+    reducedMotion = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Hold the desktop still: no turning core, no unfolding panels, no window animation.";
     };
     display = lib.mkOption {
       type = lib.types.nullOr (lib.types.strMatching "[0-9]+x[0-9]+");
@@ -118,6 +124,7 @@ in
     # The last name used, and nothing else.
     systemd.tmpfiles.rules = [ "d /var/cache/artemis-greeter 0700 greeter greeter - -" ];
 
+    environment.sessionVariables = lib.mkIf config.artemis.reducedMotion { ARTEMIS_REDUCED_MOTION = "1"; };
     environment.systemPackages = [ session lock ];
     security.pam.services.artemis-lock = { };
     environment.etc."artemis/display" = lib.mkIf (config.artemis.display != null) { text = config.artemis.display + "\n"; };

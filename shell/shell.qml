@@ -184,7 +184,7 @@ ShellRoot {
                 }),
                 start: {
                     open: root.startOpen, band: startPanel.bandText, size: [startPanel.fullW, startPanel.fullH],
-                    group: startPanel.group, query: startPanel.local ? "" : startPanel.query, chosen: startPanel.chosen,
+                    applications: root.localApps.length, group: startPanel.group, query: startPanel.local ? "" : startPanel.query, chosen: startPanel.chosen,
                     tools: startPanel.found.tools.map(function (t) { return t.id; }),
                     assets: startPanel.found.assets.map(function (a) { return a.id; }),
                     cases: startPanel.found.cases.map(function (c) { return c.id; }),
@@ -233,6 +233,7 @@ ShellRoot {
             x: 14; y: 0
             width: root.headerWidth > 0 ? root.headerWidth - 28 : parent.width - 28
             active: root.active
+            reducedMotion: root.reducedMotion
             world: root.world
             localClock: root.rehearsing ? World.clockAt(root.minute, root.zoneOffset) : Local.clockAt(glass.now, root.zoneOffset)
             watchOpen: root.watchOpen

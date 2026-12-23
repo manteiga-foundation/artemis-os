@@ -49,9 +49,9 @@ export function watchAt(state, view, reading, expected, now) {
     { id: 'processor', name: 'PROCESSOR', ok: fresh && !!reading.valid.processor },
     { id: 'memory', name: 'MEMORY', ok: fresh && !!reading.valid.memory },
     { id: 'network', name: 'NETWORK', ok: fresh && !!reading.valid.network },
-    { id: 'doors', name: 'DOORS', ok: fresh && state.listen.length > 0 },
+    { id: 'doors', name: 'DOORS', ok: fresh && !!state.doorsRead },
     { id: 'sessions', name: 'SESSIONS', ok: fresh && state.sessions.length > 0 },
-    { id: 'services', name: 'SERVICES', ok: fresh && !!state.identity },
+    { id: 'services', name: 'SERVICES', ok: fresh && !!state.servicesRead },
     { id: 'storage', name: 'STORAGE', ok: fresh && view.storage.length > 0 },
     { id: 'journal', name: 'JOURNAL', ok: fresh && heard },
   ];

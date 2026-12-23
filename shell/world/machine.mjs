@@ -126,6 +126,8 @@ export function parse(text) {
     const f = fields(line);
     return Object.assign({ proto: f[0] }, endpoint(f[4]));
   });
+  // An empty list from a tool that answered is an answer; from one that did not, it is silence.
+  snap.doorsRead = !!s['listen-read'];
   snap.peers = (s.peers || []).map((line) => {
     const f = fields(line);
     const [here, there] = [endpoint(f[f.length - 2]), endpoint(f[f.length - 1])];
@@ -142,7 +144,7 @@ export function parse(text) {
       const f = fields(line);
       return { id: f[0], user: f[2], seat: f[3] === '-' ? '' : f[3], kind: f[5], tty: f[6] === '-' ? '' : f[6] };
     });
-  if (s.failed) snap.failed = s.failed.map((line) => fields(line)[0]);
+  if (s.failed) { snap.failed = s.failed.map((line) => fields(line)[0]); snap.servicesRead = !!s['failed-read']; }
   // The journal arrives already counted: entries and errors a minute (minutes since 1970), and the
   // moments of refused sign-ins. No message, name or address of a sender leaves the collector.
   if (s.journal) {
@@ -172,7 +174,7 @@ export function parse(text) {
 
 /** Nothing known yet. */
 export function empty() {
-  return { n: 0, last: null, cores: [], total: 0, net: { name: '', down: 0, up: 0 }, procs: [], kernel: 0, mem: null, load: [0, 0, 0], uptime: 0, listen: [], peers: [], disks: [], sessions: [], failed: [], identity: null, journal: null, history: { total: [], cores: [], down: [], up: [] } };
+  return { n: 0, last: null, cores: [], total: 0, net: { name: '', down: 0, up: 0 }, procs: [], kernel: 0, mem: null, load: [0, 0, 0], uptime: 0, listen: [], doorsRead: false, peers: [], disks: [], sessions: [], failed: [], servicesRead: false, identity: null, journal: null, history: { total: [], cores: [], down: [], up: [] } };
 }
 
 const share = (now, before) => {
@@ -189,8 +191,10 @@ export function step(state, snap) {
   next.load = snap.load;
   next.uptime = snap.uptime;
   next.listen = snap.listen;
+  next.doorsRead = snap.doorsRead;
   next.peers = snap.peers;
   for (const slow of ['disks', 'sessions', 'failed', 'identity', 'journal']) if (snap[slow]) next[slow] = snap[slow];
+  if (snap.failed) next.servicesRead = !!snap.servicesRead;
 
   const cores = snap.cpus.slice(1);
   const sameCores = prev && snap.cpus.length > 0 && prev.cpus.length === snap.cpus.length;

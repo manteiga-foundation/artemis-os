@@ -239,7 +239,7 @@ Item {
         k: g.k
         visible: g.processes
         live: visible && g.live && g.active
-        still: g.still
+        still: g.still || g.reducedMotion
         opacity: g.v.ready ? 1 : 0
     }
     Exchange {

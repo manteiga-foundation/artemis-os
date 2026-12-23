@@ -1203,6 +1203,45 @@ class OnWatch(unittest.TestCase):
             vm("pkill -f '^[^ ]*kitty --class artemis-test-work'; sleep 1")
 
 
+class Settling(unittest.TestCase):
+    """A home that is new, and an operator who asked for less movement."""
+
+    def read(self):
+        return json.loads(shell("read"))
+
+    def test_an_application_added_to_the_home_is_found_and_forgotten_without_a_restart(self):
+        entry = "~/.local/share/applications/artemis-test-entry.desktop"
+        before = self.read()["start"]["applications"]
+        vm("mkdir -p ~/.local/share/applications; printf '[Desktop Entry]\\nType=Application\\nName=Artemis Test Entry\\nExec=true\\n' > " + entry)
+        try:
+            time.sleep(2.5)
+            self.assertEqual(self.read()["start"]["applications"], before + 1)
+        finally:
+            vm("rm -f " + entry)
+        time.sleep(2.5)
+        self.assertEqual(self.read()["start"]["applications"], before)
+
+    def restart(self, setting=""):
+        script = vm("ls ~/.config/hypr/start-shell.sh /etc/xdg/hypr/start-shell.sh 2>/dev/null | head -1").strip()
+        hyprctl("dispatch 'hl.dsp.exec_cmd(\"env %s sh %s restart\")' > /dev/null; sleep 5" % (setting, script))
+
+    def test_with_reduced_motion_the_desktop_holds_still(self):
+        home = workspace()
+        try:
+            self.restart("ARTEMIS_REDUCED_MOTION=1")
+            workspace(SPARE)
+            time.sleep(2)
+            first = self.read()["glass"]
+            time.sleep(3)
+            second = self.read()["glass"]
+            self.assertTrue(second["live"])
+            self.assertEqual(second["frames"], first["frames"])
+            self.assertGreater(second["snapshots"], first["snapshots"])  # it still reads the machine
+        finally:
+            self.restart()
+            workspace(home)
+
+
 class Windows(unittest.TestCase):
     """Every window's frame, and what can be done to a window."""
 

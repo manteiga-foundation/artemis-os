@@ -22,6 +22,7 @@ ShellRoot {
 
     readonly property string memory: "/var/cache/artemis-greeter/last"
     readonly property string readyFile: Quickshell.env("ARTEMIS_GREETER_READY") || ""
+    readonly property bool reducedMotion: Quickshell.env("ARTEMIS_REDUCED_MOTION") === "1"
     property string phase: "asking"     // asking, checking, refused, open
     property string said: ""
     property string pending: ""         // the password, held only between Enter and greetd's question
@@ -88,7 +89,7 @@ ShellRoot {
             FrameAnimation {
                 running: true
                 onTriggered: {
-                    g.clock += Math.min(0.05, frameTime) * (root.phase === "open" ? 3.2 : root.phase === "checking" ? 1.8 : 0.6);
+                    g.clock += root.reducedMotion ? 0 : Math.min(0.05, frameTime) * (root.phase === "open" ? 3.2 : root.phase === "checking" ? 1.8 : 0.6);
                     // Drawn, not merely started: only now may the text greeter stand down.
                     if (++g.frames === 4 && root.readyFile) ready.running = true;
                 }

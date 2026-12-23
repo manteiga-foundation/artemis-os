@@ -13,6 +13,8 @@ if [ "${1:-}" = restart ]; then
 fi
 pgrep -f "$P" > /dev/null && exit 0
 mkdir -p "$HOME/.cache"
+# The shell watches this folder for applications the operator adds, if it is there when it starts.
+mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 # A copy in the home brings its own fonts for everything else that draws text in them (the title
 # bars). The system's are installed by nixos/desktop.nix.
 if [ -d "$HOME/.config/quickshell/artemis/fonts" ]; then
