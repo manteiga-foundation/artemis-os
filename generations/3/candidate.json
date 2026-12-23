@@ -163,7 +163,7 @@
   },
   {
    "name": "artemis-lock",
-   "path": "/nix/store/5p1ys1vq8l1k8nj5qwccdmdzvh8h6629-artemis-lock",
+   "path": "/nix/store/gxmgh5wgzs1v89wazb51d6dkmcphvz4c-artemis-lock",
    "version": ""
   },
   {
@@ -632,11 +632,6 @@
    "version": "1.5.1"
   },
   {
-   "name": "shadow",
-   "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
-   "version": "4.20.4"
-  },
-  {
    "name": "bash-interactive",
    "path": "/nix/store/wxr1n8i5v5sk40jmmqryf9p7vn4aw3r3-bash-interactive-5.3p20",
    "version": "5.3p20"
@@ -732,9 +727,9 @@
    "version": "0.18"
   },
   {
-   "name": "shadow",
-   "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
-   "version": "4.20.4"
+   "name": "bash-interactive",
+   "path": "/nix/store/wxr1n8i5v5sk40jmmqryf9p7vn4aw3r3-bash-interactive-5.3p20",
+   "version": "5.3p20"
   },
   {
    "name": "shadow",
@@ -930,6 +925,21 @@
    "name": "bash-interactive",
    "path": "/nix/store/wxr1n8i5v5sk40jmmqryf9p7vn4aw3r3-bash-interactive-5.3p20",
    "version": "5.3p20"
+  },
+  {
+   "name": "shadow",
+   "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+   "version": "4.20.4"
+  },
+  {
+   "name": "bash-interactive",
+   "path": "/nix/store/wxr1n8i5v5sk40jmmqryf9p7vn4aw3r3-bash-interactive-5.3p20",
+   "version": "5.3p20"
+  },
+  {
+   "name": "shadow",
+   "path": "/nix/store/l3d4hclp8wss5pbwbafqa5bp3f67f0r7-shadow-4.20.4",
+   "version": "4.20.4"
   },
   {
    "name": "shadow",
@@ -1210,5 +1220,5 @@
  "platform": "aarch64-linux",
  "revision": "1fbe61b5b2777efca71359c92e61e1a638760997",
  "stateVersion": "26.11",
- "toplevel": "/nix/store/z055s4ric1b7ah9dcy8343mnc09n50d7-nixos-system-artemis-lab-26.11.3221.1fbe61b5b277"
+ "toplevel": "/nix/store/il2q7a4jjzazvyns7mj9xddmh31vd84w-nixos-system-artemis-lab-26.11.3221.1fbe61b5b277"
 }

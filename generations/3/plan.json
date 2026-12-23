@@ -438,7 +438,7 @@
       "changes": [
         {
           "kind": "changed",
-          "summary": "241 configured packages, from 197: 44 added, none removed. The list is below."
+          "summary": "44 configured packages added to 197, none removed. The list is below. It was read on the test machine, whose second test account repeats bash-interactive and shadow once each."
         }
       ],
       "next": ""
