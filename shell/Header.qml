@@ -100,7 +100,7 @@ Item {
 
     // Where each zone is, for the checks in tests/: { name: [x, width] } in header pixels.
     function zones() {
-        var out = { compact: compact, need: Math.round(need()), avail: Math.round(avail) };
+        var out = { compact: compact, badge: start.badge, need: Math.round(need()), avail: Math.round(avail) };
         var items = { start: start, condition: condition, readouts: readoutRow, pulse: pulse, artemis: artemis, watch: watch, system: system, clock: clock };
         for (var k in items) {
             var it = items[k];
@@ -258,7 +258,7 @@ Item {
         Item {
             id: start
             readonly property bool lit: sm.containsMouse || h.startOpen
-            readonly property bool badge: !h.local && h.compact < 3
+            readonly property bool badge: h.compact < 3
             implicitHeight: 31
             implicitWidth: brand.implicitWidth + 28
             Layout.alignment: Qt.AlignVCenter

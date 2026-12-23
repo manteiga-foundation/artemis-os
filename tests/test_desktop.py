@@ -376,6 +376,20 @@ class Header(unittest.TestCase):
         time.sleep(0.6)
         self.assertNotIn("namespace: artemis-start,", layers())
 
+    def test_start_says_cyber_defense_on_a_real_machine_too(self):
+        shell("local")
+        try:
+            for width in (1280, 0):
+                with self.subTest(width=width):
+                    shell("width", width)
+                    time.sleep(1.2)
+                    z = zones()
+                    self.assertEqual(z["compact"], 0)
+                    self.assertTrue(z["badge"])
+                    self.assertGreater(z["start"][1], 280)  # the mark and ARTEMIS alone take about 170
+        finally:
+            shell("width", 0)
+
     def test_the_condition_follows_the_scenario_in_colour_and_place(self):
         for level, minute in enumerate(LEVEL_MINUTES):
             with self.subTest(level=level):
