@@ -20,7 +20,7 @@ case "${1:-}" in
   start)
     rsync -a --delete shell/ "$VM":.config/quickshell/artemis/
     # Started by Hyprland, as at login (home/hypr/start-shell.sh), so it has the session's environment.
-    ssh "$VM" "$SESSION hyprctl dispatch 'hl.dsp.exec_cmd(\"sh \$HOME/.config/hypr/start-shell.sh restart\")' > /dev/null; sleep 3; grep -E 'WARN|ERROR|rror:' ~/.cache/artemis-shell.log || true"
+    ssh "$VM" "$SESSION hyprctl dispatch 'hl.dsp.exec_cmd(\"sh \$(ls \$HOME/.config/hypr/start-shell.sh /etc/xdg/hypr/start-shell.sh 2>/dev/null | head -1) restart\")' > /dev/null; sleep 3; grep -E 'WARN|ERROR|rror:' ~/.cache/artemis-shell.log || true"
     ;;
   call) shift; ssh "$VM" "$SESSION quickshell ipc -c artemis call artemis $*" ;;
   errors) ssh "$VM" "grep -E 'WARN|ERROR|rror:' ~/.cache/artemis-shell.log || true" ;; # 'screencopy failure': a window closed while the rail showed it; nothing is wrong

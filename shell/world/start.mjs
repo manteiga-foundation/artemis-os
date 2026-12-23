@@ -189,9 +189,14 @@ export const ENGAGEMENT = { id: 'ENG-0007', name: 'Internal assessment', scope: 
 
 // A group's sections as two columns: sections whole and in order, split where the longer column
 // is shortest (a heading counts as a line).
-export function columns(groupId) {
+// On this machine (`here`) a tool nothing answers for is left out, and so is a heading over nothing:
+// what is only planned is in the documents. A missing program stays, and says it is missing.
+export function columns(groupId, here) {
   const g = GROUPS.find((x) => x.id === groupId);
-  const lines = g.sections.map((s) => s.tools.length + 1);
+  const sections = !here ? g.sections : g.sections
+    .map((s) => Object.assign({}, s, { tools: s.tools.filter((tool) => destination(tool.id, []).kind !== 'sample') }))
+    .filter((s) => s.tools.length > 0);
+  const lines = sections.map((s) => s.tools.length + 1);
   const total = lines.reduce((a, b) => a + b, 0);
   let best = lines.length;
   let bestLong = total;
@@ -204,7 +209,7 @@ export function columns(groupId) {
       best = k;
     }
   }
-  return [g.sections.slice(0, best), g.sections.slice(best)];
+  return [sections.slice(0, best), sections.slice(best)];
 }
 
 function two(n) {
@@ -320,7 +325,7 @@ export function togglePin(saved, apps, id) {
 // Search as consultation: tools (every word found in the name, the engine, the line about it,
 // the section or the group; a name that starts with the query first), then the estate's assets
 // and the cases, what the scenario has in play first.
-// Outside a rehearsal there is no estate to search: `sample` leaves its assets and cases out.
+// Outside a rehearsal (`sample` false) there is no estate to search and no sample tool to find.
 export function search(query, minute, sample = true) {
   const q = String(query || '').trim().toLowerCase();
   const out = { query: q, tools: [], assets: [], cases: [] };
@@ -332,6 +337,7 @@ export function search(query, minute, sample = true) {
     for (const s of g.sections) {
       for (const tool of s.tools) {
         n++;
+        if (!sample && destination(tool.id, []).kind === 'sample') continue;
         const name = tool.name.toLowerCase();
         const engine = tool.engine.toLowerCase();
         const hay = name + ' ' + engine + ' ' + tool.about.toLowerCase() + ' ' + s.name.toLowerCase() + ' ' + g.name.toLowerCase();

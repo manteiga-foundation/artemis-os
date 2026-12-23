@@ -25,6 +25,28 @@ let
     exec start-hyprland > "''${XDG_RUNTIME_DIR:-/tmp}/artemis-session.log" 2>&1
   '';
 
+  # The lock: shell/lock.qml, and Hyprlock when that does not lock within five seconds or ends in any
+  # way but by the right password. The compositor keeps the session locked in between.
+  lock = pkgs.writeShellScriptBin "artemis-lock" ''
+    exec 9> "$XDG_RUNTIME_DIR/artemis-lock.lock"
+    ${pkgs.util-linux}/bin/flock -n 9 || exit 0
+    export ARTEMIS_LOCK_READY="$XDG_RUNTIME_DIR/artemis-lock.ready"
+    export QML_IMPORT_PATH=/run/current-system/sw/lib/qt-6/qml
+    unset QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE
+    rm -f "$ARTEMIS_LOCK_READY"
+    ${lib.getExe pkgs.quickshell} -p /etc/xdg/quickshell/artemis/lock.qml > "$XDG_RUNTIME_DIR/artemis-lock.log" 2>&1 &
+    screen=$!
+    for _ in $(seq 25); do
+      [ -e "$ARTEMIS_LOCK_READY" ] && break
+      kill -0 $screen 2>/dev/null || break
+      sleep 0.2
+    done
+    [ -e "$ARTEMIS_LOCK_READY" ] || kill -9 $screen 2>/dev/null
+    wait $screen
+    [ $? -eq 7 ] && exit 0
+    exec ${lib.getExe config.programs.hyprlock.package}
+  '';
+
   # The graphical greeter, and the text one when it has not drawn within the time allowed. A machine
   # must never be left without a way to sign in because a shader or a driver failed.
   greeter = pkgs.writeShellScript "artemis-greeter" ''
@@ -96,7 +118,8 @@ in
     # The last name used, and nothing else.
     systemd.tmpfiles.rules = [ "d /var/cache/artemis-greeter 0700 greeter greeter - -" ];
 
-    environment.systemPackages = [ session ];
+    environment.systemPackages = [ session lock ];
+    security.pam.services.artemis-lock = { };
     environment.etc."artemis/display" = lib.mkIf (config.artemis.display != null) { text = config.artemis.display + "\n"; };
     environment.etc."artemis/lock-when-idle".text = if config.artemis.lockWhenIdle then "on\n" else "off\n";
   };

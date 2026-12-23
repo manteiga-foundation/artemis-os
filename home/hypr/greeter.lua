@@ -24,5 +24,9 @@ hl.env("XCURSOR_THEME", "Artemis")
 hl.env("XCURSOR_SIZE", "32")
 hl.config({ cursor = { inactive_timeout = 3 } })
 hl.on("hyprland.start", function ()
-    hl.exec_cmd("quickshell -p /etc/xdg/quickshell/artemis/greeter.qml; hyprctl dispatch 'hl.dsp.exit()'")
+    -- The pointer and the size the desktop will have (hyprland.lua, start-shell.sh). Named in the
+    -- environment alone the cursor stays the compositor's own.
+    local large = w and tonumber(w) / 1.6 >= 2560
+    hl.exec_cmd("hyprctl setcursor Artemis " .. (large and 40 or 32))
+    hl.exec_cmd((large and "QT_SCALE_FACTOR=1.25 " or "") .. "quickshell -p /etc/xdg/quickshell/artemis/greeter.qml; hyprctl dispatch 'hl.dsp.exit()'")
 end)

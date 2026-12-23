@@ -6,7 +6,7 @@
 # Its log: ~/.cache/artemis-shell.log
 # The pattern is anchored on the binary's own path: a bare name would also match any command
 # line that mentions it (this script's, an ssh session's).
-P='^[^ ]*quickshell[^ ]* '
+P='^[^ ]*quickshell[^ ]* -c artemis' # and not the lock, which is a process of its own
 if [ "${1:-}" = restart ]; then
     pkill -f "$P"
     while pgrep -f "$P" > /dev/null; do sleep 0.1; done

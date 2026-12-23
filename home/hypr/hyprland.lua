@@ -29,6 +29,8 @@
 -- read the current one here (hyprctl reload picks up a new window size).
 -- The compositor's own news and donation windows would open over a first sign-in.
 hl.config({ ecosystem = { no_update_news = true, no_donation_nag = true } })
+-- A lock that falls is replaced by another (artemis-lock); the session stays locked in between.
+hl.config({ misc = { allow_session_lock_restore = true } })
 
 -- Any other display: its own preferred mode.
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
@@ -330,7 +332,7 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("quickshell ipc -c artemis call artemis watchPanel"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("quickshell ipc -c artemis call artemis noticeList"))
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("artemis-lock"))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("quickshell ipc -c artemis call artemis apps"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only

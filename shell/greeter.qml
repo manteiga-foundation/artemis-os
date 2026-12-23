@@ -1,7 +1,7 @@
 //@ pragma NativeTextRendering
-// The greeter: the Glass before anyone is on watch. The same bezel stands where the desktop's will,
-// the same core burns low in the middle, and signing in raises it, so arrival is one picture and not
-// two programs. It talks to greetd and nothing else; the only thing it keeps is the last name used.
+// The greeter: the desktop before anyone is on watch. The core burns low where the desktop's stands
+// (Glass.qml, Work.qml: the same arithmetic) and signing in raises it, so arrival is one picture and
+// not two programs. It talks to greetd and nothing else; the only thing it keeps is the last name used.
 // Started by nixos/arrival.nix, which falls back to a text greeter when this one does not draw.
 import QtQuick
 import QtQuick.Shapes
@@ -21,8 +21,6 @@ ShellRoot {
     FontLoader { source: "fonts/jetbrains-mono-latin-500-normal.woff" }
 
     readonly property string memory: "/var/cache/artemis-greeter/last"
-    // Only the picture, without a word or a field: scripts/lock-still.sh takes the lock's background.
-    readonly property bool still: Quickshell.env("ARTEMIS_GREETER_STILL") === "1"
     readonly property string readyFile: Quickshell.env("ARTEMIS_GREETER_READY") || ""
     property string phase: "asking"     // asking, checking, refused, open
     property string said: ""
@@ -79,14 +77,11 @@ ShellRoot {
         Item {
             id: g
             anchors.fill: parent
-            // The Glass's own arithmetic (Glass.qml), so the bezel does not move at sign-in.
             readonly property real headroom: 46
             readonly property real footroom: 48
-            readonly property real k: Math.max(0.2, Math.min((width - 32) / 1251, (height - headroom - footroom - 32) / 617))
-            readonly property real f: Math.max(1, Math.min(1.32, (height - headroom - footroom - 32) / (617 * k)))
-            readonly property real ox: width / 2 - 671.5 * k
-            readonly property real oy: headroom + (height - headroom - footroom) / 2 - 378.5 * k
-            function tallY(y) { return 378 + (y - 378) * f; }
+            readonly property real room: height - headroom - footroom - 164
+            readonly property real k: Math.max(0.5, Math.min(2.3, width / 980, room / 430))
+            readonly property real u: Math.max(0.8, Math.min(1.1, height / 900)) // words and fields
 
             property real clock: 0
             property int frames: 0
@@ -102,38 +97,30 @@ ShellRoot {
 
             property real glow: root.phase === "open" ? 1 : root.phase === "checking" ? 0.8 : root.phase === "refused" ? 0.42 : 0.55
             Behavior on glow { NumberAnimation { duration: 520; easing.type: Easing.OutCubic } }
-            Item {
-                id: stage
-                x: g.ox; y: g.oy; width: 1344; height: 756
-                transform: Scale { xScale: g.k; yScale: g.k }
-                opacity: 0.45 + 0.55 * g.glow
-                Bezel { f: g.f }
-            }
             Heart {
-                x: g.ox + 356 * g.k; y: g.oy + (g.tallY(142) - 34) * g.k
-                width: 632 * g.k; height: 472 * g.f * g.k
-                clock: g.clock; zoom: g.k; wireAlpha: 0.55
-                light: g.glow
+                y: g.headroom + Math.max(0, g.room - 430 * g.k) / 2
+                width: g.width; height: 2 * (213 * g.k + 4)
+                clock: g.clock; zoom: g.k; radiusScale: 0.82; wireAlpha: 0.5
+                light: 0.9 * g.glow
                 ink: root.phase === "refused" ? T.steel.sky : T.player
             }
 
             component Words: Text {
                 renderType: Text.CurveRendering; textFormat: Text.PlainText
-                font.family: T.font; font.pixelSize: Math.round(14 * g.k); color: T.mist
+                font.family: T.font; font.pixelSize: Math.round(14 * g.u); color: T.mist
                 horizontalAlignment: Text.AlignHCenter
             }
-            component Small: Words { font.family: T.mono; font.pixelSize: Math.round(11 * g.k); font.letterSpacing: 1.6 * g.k }
+            component Small: Words { font.family: T.mono; font.pixelSize: Math.round(11 * g.u); font.letterSpacing: 1.6 * g.u }
 
             Column {
-                visible: !root.still
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: g.oy + (g.tallY(142) + 6) * g.k
-                spacing: 5 * g.k
+                y: 34 * g.u
+                spacing: 5 * g.u
                 Small { anchors.horizontalCenter: parent.horizontalCenter; text: "ARTEMIS OS  //  " + Qt.formatDateTime(new Date(g.minuteTick), "dd MMM").toUpperCase() + "  //  " + g.utc + " UTC"; color: T.player }
                 Words {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.phase === "open" ? "The watch is yours." : "Who takes the watch?"
-                    font.pixelSize: Math.round(20 * g.k); font.weight: 600; color: T.white
+                    font.pixelSize: Math.round(20 * g.u); font.weight: 600; color: T.white
                 }
             }
             property real minuteTick: Date.now()
@@ -143,10 +130,9 @@ ShellRoot {
             // Name and password. The name is filled in when it is known; Tab moves between the two.
             Item {
                 id: form
-                visible: !root.still
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: g.oy + (g.tallY(614) - 128) * g.k
-                width: 336 * g.k; height: 112 * g.k
+                y: g.height - 240 * g.u
+                width: 336 * g.u; height: 112 * g.u
                 opacity: root.phase === "open" ? 0 : 1
                 Behavior on opacity { NumberAnimation { duration: 260 } }
                 component Field: Item {
@@ -155,15 +141,15 @@ ShellRoot {
                     property alias input: input
                     property bool secret: false
                     property string label
-                    width: form.width; height: 36 * g.k
+                    width: form.width; height: 36 * g.u
                     Rectangle { anchors.fill: parent; color: T.a(T.bg, 0.74); border.width: 1; border.color: root.phase === "refused" && fld.secret ? T.alert : input.activeFocus ? T.frost : T.a(T.azure, 0.75) }
                     Rectangle { visible: input.activeFocus; width: 2; height: parent.height; color: T.neon }
-                    Words { visible: input.text === ""; x: 16 * g.k; anchors.verticalCenter: parent.verticalCenter; text: fld.label; color: T.a(T.sky, 0.9) }
+                    Words { visible: input.text === ""; x: 16 * g.u; anchors.verticalCenter: parent.verticalCenter; text: fld.label; color: T.a(T.sky, 0.9) }
                     TextInput {
                         id: input
-                        x: 16 * g.k; width: parent.width - 32 * g.k; height: parent.height
+                        x: 16 * g.u; width: parent.width - 32 * g.u; height: parent.height
                         verticalAlignment: TextInput.AlignVCenter; clip: true
-                        font.family: fld.secret ? T.mono : T.font; font.pixelSize: Math.round(16 * g.k); font.weight: 600; color: T.white
+                        font.family: fld.secret ? T.mono : T.font; font.pixelSize: Math.round(16 * g.u); font.weight: 600; color: T.white
                         selectionColor: T.royal
                         echoMode: fld.secret ? TextInput.Password : TextInput.Normal
                         passwordCharacter: "\u25aa"; passwordMaskDelay: 0
@@ -180,12 +166,12 @@ ShellRoot {
                 }
                 Field {
                     id: pass
-                    y: 42 * g.k; secret: true; label: "Password"
+                    y: 42 * g.u; secret: true; label: "Password"
                     input.KeyNavigation.tab: name.input
                     input.onAccepted: { var value = text; text = ""; root.submit(name.text.trim(), value); }
                 }
                 Words {
-                    y: 85 * g.k; width: parent.width; elide: Text.ElideRight
+                    y: 85 * g.u; width: parent.width; elide: Text.ElideRight
                     text: root.said || (root.phase === "checking" ? "Checking" : "Enter signs in")
                     color: root.phase === "refused" ? T.alert : T.a(T.mist, 0.85)
                 }
@@ -194,7 +180,6 @@ ShellRoot {
             }
 
             Row {
-                visible: !root.still
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: parent.height - 34
                 spacing: 26

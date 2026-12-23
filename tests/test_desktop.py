@@ -221,6 +221,19 @@ class Look(unittest.TestCase):
     def test_the_cursor_is_the_desktops_own(self):
         self.assertIn("Artemis", config("hypr/hyprland.lua"))
         self.assertEqual(vm("test -e /run/current-system/sw/share/icons/Artemis/cursors/default && printf yes"), "yes")
+        # And it is the one drawn: the folded side of its arrow is mist, and no other cursor has that.
+        # The files alone prove nothing: the compositor once read them and drew the default.
+        was = workspace()
+        self.addCleanup(workspace, was)
+        workspace(SPARE)
+        pointer(300, 420)
+        time.sleep(0.6)
+        raw = subprocess.run(["ssh", "-o", "BatchMode=yes", "nixos-vm", SESSION + "grim -c -t ppm -g '295,415 40x40' -"],
+                             capture_output=True, timeout=60).stdout
+        w, h = (int(n) for n in raw.split(None, 4)[1:3])
+        px = raw[len(raw) - w * h * 3:]
+        mist = sum(all(abs(px[i + j] - MIST[j]) <= 12 for j in range(3)) for i in range(0, len(px), 3))
+        self.assertGreater(mist, 60)
 
     def test_angular_windows(self):
         self.assertIn("int: 0", hyprctl("getoption decoration:rounding"))

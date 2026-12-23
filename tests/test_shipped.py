@@ -31,6 +31,12 @@ class Shipped(unittest.TestCase):
                     self.assertIn(HOMES[home] + path[len(home):], FILES, f'{name} names {path}')
 
     def test_the_lock_never_draws_what_was_open(self):
+        lock = (ROOT / 'shell/lock.qml').read_text()
+        for word in ('Screencopy', 'Toplevel', 'Hyprland', 'Notification', 'IpcHandler'):
+            self.assertNotIn(word, lock)  # nothing of the session, and no way in but PAM
+        self.assertEqual(lock.count('lock.locked = false'), 1)
+        for name in ('shell/Glass.qml', 'home/hypr/hyprland.lua', 'home/hypr/hypridle.conf'):
+            self.assertIn('artemis-lock', (ROOT / name).read_text(), name)
         text = (ROOT / 'home/hypr/hyprlock.conf').read_text()
         self.assertNotRegex(text, r'(?m)^\s*path\s*=\s*screenshot')
         self.assertNotRegex(text, r'(?m)^\s*blur_passes\s*=\s*[1-9]')

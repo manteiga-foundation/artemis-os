@@ -140,7 +140,8 @@ def drawn(draw, size, step=0):
 def build(root):
     out = root / 'cursors'
     out.mkdir(parents=True)
-    (root / 'index.theme').write_text('[Icon Theme]\nName=Artemis\nComment=A folded arrow in white and mist\nInherits=Adwaita\n')
+    # No Inherits: Hyprland loads the inherited theme over this one and draws that.
+    (root / 'index.theme').write_text('[Icon Theme]\nName=Artemis\nComment=A folded arrow in white and mist\n')
     with tempfile.TemporaryDirectory() as made:
         for name, (draw, hot, frames, others) in SHAPES.items():
             lines = []

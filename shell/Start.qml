@@ -86,11 +86,6 @@ FocusScope {
         }
         chosen = id;
         if (target.kind === "watch") { close(); openWatch(); return; }
-        if (target.kind === "sample" && here) {
-            chosen = "";
-            hint = "Part of the design, not of this machine yet: " + World.byId(id).about.toLowerCase();
-            return;
-        }
         if (target.kind === "app") launch(target.id);
         else chose(id);
         close();
@@ -161,16 +156,14 @@ FocusScope {
         readonly property var target: World.destination(tool.id, s.apps)
         readonly property bool running: (s.here ? target.kind === "app" : target.kind === "sample") && s.world.running.indexOf(tool.id) >= 0
         readonly property string engine: target.kind === "missing" ? "NOT INSTALLED" : target.id === "foot" ? "Foot" : target.id === "org.gnome.TextEditor" ? "Text Editor" : tool.engine
-        readonly property string line: target.kind === "missing" ? tool.engine + " is not installed or has no visible desktop entry." : (target.kind === "sample" ? s.here ? "Planned" : "Sample" : engine) + "  //  " + tool.about
+        readonly property string line: target.kind === "missing" ? tool.engine + " is not installed or has no visible desktop entry." : (target.kind === "sample" ? "Sample" : engine) + "  //  " + tool.about
         Accessible.role: Accessible.Button
         Accessible.name: tool.name + ", " + line
         Accessible.onPressAction: s.pick(tool.id)
         readonly property var ramp: s.ramp(tool.group)
         Rectangle { anchors.fill: parent; anchors.topMargin: 1; anchors.bottomMargin: 1; color: tr.lit ? T.a(tr.ramp.royal, 0.38) : "transparent" }
-        Rectangle { y: 1; width: 2; height: 23; color: tr.ramp.mist; visible: tr.lit }
-        // What this machine cannot open yet is there to be read, not to be mistaken for a tool.
-        readonly property bool faint: s.here && target.kind === "sample"
-        Icon { name: tr.tool.id; x: 8; y: 4; width: 16; height: 16; color: tr.lit ? T.white : tr.faint ? T.steel.royal : tr.ramp.sky }
+        Rectangle { y: 1; width: 2; height: tr.height - 2; color: tr.ramp.mist; visible: tr.lit }
+        Icon { name: tr.tool.id; x: 8; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; color: tr.lit ? T.white : tr.ramp.sky }
         Text {
             id: toolName
             x: 32
@@ -178,9 +171,9 @@ FocusScope {
             text: tr.tool.name
             renderType: Text.NativeRendering
             font.family: T.font; font.pixelSize: 12; font.weight: 700; font.letterSpacing: 1.25
-            color: tr.lit ? T.white : tr.faint ? T.steel.azure : T.frost
+            color: tr.lit ? T.white : T.frost
         }
-        Rectangle { visible: tr.running; x: toolName.x + toolName.implicitWidth + 7; y: 11; width: 4; height: 4; color: tr.ramp.mist }
+        Rectangle { visible: tr.running; x: toolName.x + toolName.implicitWidth + 7; anchors.verticalCenter: parent.verticalCenter; width: 4; height: 4; color: tr.ramp.mist }
         Row {
             anchors.right: parent.right
             anchors.rightMargin: 8
@@ -202,7 +195,7 @@ FocusScope {
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: tr.target.kind === "sample" && s.here ? "PLANNED" : tr.tag !== "" ? tr.engine + "  //  " + tr.tag + (tr.target.kind === "sample" ? " SIM" : "") : tr.engine
+                text: tr.tag !== "" ? tr.engine + "  //  " + tr.tag + (tr.target.kind === "sample" ? " SIM" : "") : tr.engine
                 renderType: Text.NativeRendering
                 font.family: T.mono; font.pixelSize: 10
                 color: tr.lit ? T.steel.mist : tr.target.kind === "app" ? T.steel.sky : T.steel.azure
@@ -322,7 +315,7 @@ FocusScope {
             font.family: T.font; font.pixelSize: 13; font.weight: 700; font.letterSpacing: 2.6
             color: gr.on || gr.lit ? T.white : T.frost
         }
-        Label { x: 56; y: 26; text: World.ready(gr.g, s.apps) + " OF " + gr.g.count + " READY"; font.letterSpacing: 1.2; color: gr.on ? gr.ramp.mist : gr.ramp.sky }
+        Label { x: 56; y: 26; text: s.here ? World.ready(gr.g, s.apps) + " TOOLS" : gr.g.count + "  /  SAMPLE"; font.letterSpacing: 1.2; color: gr.on ? gr.ramp.mist : gr.ramp.sky }
         Timer { id: rest; interval: 130; onTriggered: if (gm.containsMouse && !s.searching) s.show(gr.g.id) }
         MouseArea {
             id: gm
@@ -636,7 +629,14 @@ FocusScope {
         height: s.paneH - 1
         readonly property var g: World.GROUPS.find(function (x) { return x.id === s.group; })
         readonly property var ramp: s.ramp(s.group)
-        readonly property var cols: World.columns(s.group)
+        readonly property var cols: World.columns(s.group, s.here)
+        // Fewer lines stand further apart, up to a comfortable reach; a full column keeps its pitch.
+        readonly property int lineH: {
+            var most = 0;
+            for (var c = 0; c < cols.length; c++) most = Math.max(most, cols[c].reduce(function (n, sec) { return n + sec.tools.length; }, 0));
+            var heads = Math.max(cols[0].length, cols[1].length);
+            return Math.max(25, Math.min(32, Math.floor((s.paneH - 60 - 52 - 25 * heads) / Math.max(1, most))));
+        }
         readonly property real colW: (width - 40 - 18) / 2
         readonly property var kindIcon: ({ workstation: "endpoints", server: "machines", service: "exposure", identity: "identities", cloud: "cloud", network: "connections" })
 
@@ -693,7 +693,7 @@ FocusScope {
                             }
                             Repeater {
                                 model: modelData.tools
-                                ToolRow { tool: modelData; width: col.width }
+                                ToolRow { tool: modelData; width: col.width; height: pane.lineH }
                             }
                         }
                     }

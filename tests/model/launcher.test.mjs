@@ -73,3 +73,22 @@ test('rail reserves bounded launch tiles, yielding to windows under pressure', (
   expect(Windows.place(view, m)[1].app.id).toBe('view');
   expect(Windows.measure(view, base.width, pins).width).toBe(base.width);
 });
+
+test('on this machine Start offers what can open and leaves plans to the documents', () => {
+  const kinds = (columns) => columns.flat().flatMap(s => s.tools).map(tool => Start.destination(tool.id, []).kind);
+  for (const g of Start.GROUPS) {
+    const here = Start.columns(g.id, true);
+    expect(kinds(here)).not.toContain('sample');
+    expect(here.flat().every(s => s.tools.length > 0)).toBe(true); // no heading over nothing
+    expect(here.length).toBe(2);
+    // The rehearsal keeps the whole catalogue, and nothing real is lost from the short one.
+    const all = Start.columns(g.id).flat().flatMap(s => s.tools);
+    expect(all.length).toBe(g.count);
+    expect(here.flat().flatMap(s => s.tools).length).toBe(all.filter(tool => Start.destination(tool.id, []).kind !== 'sample').length);
+  }
+  // The words of a plan lead to what this machine does have, or to nothing.
+  expect(Start.search('wireless', 0, false).tools.map(x => x.id)).toEqual(['connections']);
+  expect(Start.search('aircrack', 0, false).tools).toEqual([]);
+  expect(Start.search('aircrack', 0, true).tools.map(x => x.id)).toEqual(['wireless']);
+  expect(Start.search('nmap', 0, false).tools.map(x => x.id)).toEqual(['hosts']);
+});

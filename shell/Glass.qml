@@ -103,7 +103,7 @@ Item {
         if (!a && id !== "lock") return;
         armed = "";
         done = id;
-        if (!dry) Quickshell.execDetached(a ? a.command : ["hyprlock"]);
+        if (!dry) Quickshell.execDetached(a ? a.command : ["artemis-lock"]);
     }
 
     // Where something is, for the checks: a process, a door or a peer in the hologram, an
