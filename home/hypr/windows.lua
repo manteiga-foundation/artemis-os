@@ -26,6 +26,13 @@ local function origin(w)
     end
 end
 
+-- In use, and over the windows it overlaps: Hyprland's focus alone leaves a floating window where it
+-- lies in the pile.
+local function forward(w)
+    hl.dispatch(hl.dsp.focus({ window = w }))
+    hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top", window = w }))
+end
+
 function M.is_held(w)
     return w ~= nil and w.workspace ~= nil and w.workspace.name == M.held
 end
@@ -46,7 +53,7 @@ function M.restore(sel)
     local here = hl.get_active_workspace()
     hl.dispatch(hl.dsp.window.move({ workspace = to or (here and here.id) or 1, follow = true, window = w }))
     if tag then hl.dispatch(hl.dsp.window.tag({ tag = "-" .. tag, window = w })) end
-    hl.dispatch(hl.dsp.focus({ window = w }))
+    forward(w)
     return true
 end
 
@@ -66,7 +73,7 @@ function M.press(sel)
     if not w then return false end
     if M.is_held(w) then return M.restore(w) end
     if w.active then return M.minimize(w) end
-    hl.dispatch(hl.dsp.focus({ window = w }))
+    forward(w)
     return true
 end
 
@@ -76,7 +83,7 @@ function M.enter(sel)
     local w = pick(sel)
     if not w then return false end
     if M.is_held(w) then return M.restore(w) end
-    hl.dispatch(hl.dsp.focus({ window = w }))
+    forward(w)
     return true
 end
 

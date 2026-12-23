@@ -1525,6 +1525,29 @@ class Rail(unittest.TestCase):
         self.assertEqual(active(), a)
         self.assertCountEqual(rail()["held"], held_before)
 
+    def test_a_window_brought_forward_is_not_left_under_another(self):
+        a, b = open_window("Under", painted=True), open_window("Over")
+        c, d = window(a), window(b)
+        # Inside both, below the text and clear of both edges.
+        x = d["at"][0] + 260
+        y = min(c["at"][1] + c["size"][1], d["at"][1] + d["size"][1]) - 60
+        self.assertLess(x + 40, c["at"][0] + c["size"][0])
+        # The first one's ground as this GPU draws it, from the strip the second leaves free.
+        paint = tuple(Shot(c["at"][0] + 40, y, 20, 20).px[:3])
+        seen = lambda: Shot(x, y, 20, 20).count(paint, tol=12) > 200
+        self.assertFalse(seen(), "the second window opens over the first")
+        for call in ("enter", "press"):
+            windows_lua('%s("address:%s")' % (call, a))
+            time.sleep(0.6)
+            self.assertTrue(seen(), call)
+            windows_lua('enter("address:%s")' % b)
+            time.sleep(0.6)
+            self.assertFalse(seen(), call)
+        windows_lua('minimize("address:%s")' % a)
+        windows_lua('restore("address:%s")' % a)
+        time.sleep(0.8)
+        self.assertTrue(seen(), "restore")
+
     def test_a_window_on_another_workspace_is_a_press_away(self):
         a = open_window("One")
         workspace(SPARE - 1)
