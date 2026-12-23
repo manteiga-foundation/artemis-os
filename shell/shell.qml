@@ -76,8 +76,18 @@ ShellRoot {
     readonly property var clients: Hyprland.toplevels.values.map(function (t) { return t.lastIpcObject; }).filter(function (o) { return o && o.address; })
     readonly property string windowInUse: Hyprland.activeToplevel ? "0x" + Hyprland.activeToplevel.address : ""
     readonly property var railView: Windows.rail(clients, Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 0, windowInUse)
-    Connections { target: Hyprland; function onRawEvent(event) { windowsAsk.restart(); } }
-    Timer { id: windowsAsk; interval: 40; running: true; onTriggered: Hyprland.refreshToplevels() }
+    // Asked once things pause, and at the latest a quarter of a second after they began: a recording
+    // sends hundreds of events a second, and a title that never rests leaves no pause either.
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name.indexOf("screencast") === 0) return; // says nothing about a window
+            windowsAsk.restart();
+            if (!windowsLatest.running) windowsLatest.start();
+        }
+    }
+    Timer { id: windowsAsk; interval: 40; running: true; onTriggered: { windowsLatest.stop(); Hyprland.refreshToplevels(); } }
+    Timer { id: windowsLatest; interval: 250; onTriggered: Hyprland.refreshToplevels() }
     // An order to the compositor: a line of Lua (world/windows.mjs `lua`).
     function order(code) { Quickshell.execDetached(["hyprctl", "eval", code]); }
 

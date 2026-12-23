@@ -1525,6 +1525,41 @@ class Rail(unittest.TestCase):
         self.assertEqual(active(), a)
         self.assertCountEqual(rail()["held"], held_before)
 
+    def test_a_busy_compositor_does_not_leave_the_list_of_windows_behind(self):
+        # A recording or a title that never rests sends events without a pause between them.
+        noisy = "sh -c 'n=0; while :; do n=$((n+1)); printf \"\\\\033]2;busy %s\\\\007\" $n; sleep 0.01; done'"
+        script = "/tmp/artemis-noisy.sh"
+        vm("printf '%%s\\n' %s > %s" % (shlex.quote("exec kitty --class %s %s" % (TEST_WINDOW, noisy)), script))
+        hyprctl("dispatch 'hl.dsp.exec_cmd(\"sh %s\", { workspace = \"%d silent\" })' > /dev/null; sleep 2.5" % (script, SPARE - 1))
+        try:
+            self.assertTrue(any(c["title"].startswith("busy") for c in clients()))
+            a = open_window("Late")
+            time.sleep(1)
+            self.assertIn(a, [w for g in rail()["groups"] for w in g["windows"]])
+        finally:
+            close_test_windows()
+            vm("rm -f " + script)
+
+    def test_the_keyboard_returns_to_the_window_in_use_when_a_panel_closes(self):
+        a, b = open_window("Used"), open_window("Beside")
+        c, d = window(a), window(b)
+        windows_lua('enter("address:%s")' % a)
+        # Over the other window, where the one in use does not reach.
+        x, y = d["at"][0] + d["size"][0] - 40, d["at"][1] + 200
+        self.assertGreater(x, c["at"][0] + c["size"][0] + 20)
+        pointer(x, y)
+        active = lambda: json.loads(hyprctl("activewindow -j")).get("address")
+        self.assertEqual(active(), a)
+        for panel in ("watchPanel", "start", "apps"):
+            at = hyprctl("cursorpos").strip()
+            shell(panel)
+            time.sleep(0.6)
+            escape()
+            time.sleep(1)
+            state = json.loads(shell("read"))
+            self.assertFalse(state["watch"]["open"] or state["startOpen"], panel)
+            self.assertEqual((active(), hyprctl("cursorpos").strip()), (a, at), panel)
+
     def test_a_window_brought_forward_is_not_left_under_another(self):
         a, b = open_window("Under", painted=True), open_window("Over")
         c, d = window(a), window(b)
