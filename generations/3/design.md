@@ -29,7 +29,7 @@ Both pairs were taken on the same guest with the same four windows open, at 2560
 
 **What survives.** The night palette, Titillium Web and JetBrains Mono, chamfered or square corners, gold only for what needs the operator, red only for a confirmed incident, purple for Artemis. The core is still the centre of the picture. Super+G still means "show me the machine, then give me back my work".
 
-**One picture.** The greeter, the desktop and the lock place the core with the same arithmetic, so it does not move between them.
+**One picture.** The greeter, an empty desktop and the lock place the core with the same arithmetic. With windows open it rises a little to make room for them. The boot splash shows the mark, not the core.
 
 ## Returning to work
 

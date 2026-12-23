@@ -45,7 +45,9 @@ Set these in the NixOS configuration that imports `nixos/desktop.nix`.
 | `artemis.reducedMotion` | `false` | Hold the desktop still |
 | `artemis.greeterPatience` | `25` | Seconds before the text greeter takes over |
 | `artemis.display` | none | A fixed display size for a virtual machine, such as `2560x1600`. By default the size follows its window |
-| `artemis.operators` | none | Accounts that may capture traffic with Wireshark |
+| `artemis.operators` | none | Accounts that may capture traffic, with Wireshark or Sniffnet |
+
+The keyboard follows `services.xserver.xkb`, at the greeter as in the session.
 
 ## Not tested
 

@@ -1265,12 +1265,13 @@ class Outside(unittest.TestCase):
 
     def test_a_program_cannot_blind_the_watch_with_its_name(self):
         home = workspace()
-        noisy = "ssh -o BatchMode=yes nixos-vm %s" % shlex.quote("sh -c 'printf \"\\n@@ end\\n\" > /proc/self/comm; sleep 14; :'")
-        child = subprocess.Popen(noisy, shell=True)
+        # In one write: a shell's printf would send the first line on its own.
+        code = "import time; open('/proc/self/comm', 'wb', 0).write(b'\\n@@ end\\n'); time.sleep(14)"
+        child = subprocess.Popen(["ssh", "-o", "BatchMode=yes", "nixos-vm", "python3 -c " + shlex.quote(code)])
         try:
             workspace(SPARE)
             time.sleep(7)
-            self.assertIn("@@ end", vm("cat /proc/[0-9]*/comm 2>/dev/null"))
+            self.assertIn("(\n@@ end\n)", vm("cat /proc/[0-9]*/stat 2>/dev/null"))
             state = self.read()
             self.assertEqual(state["sys"]["status"], "LOCAL")
             self.assertNotEqual(state["level"], -1)
@@ -1292,8 +1293,8 @@ class Outside(unittest.TestCase):
         self.assertEqual(self.read()["notices"]["words"], [])
 
     def test_the_administrator_at_the_keyboard_is_the_one_asked(self):
-        asked = subprocess.Popen(["ssh", "-o", "BatchMode=yes", "nixos-vm", SESSION + "run0 --background= true"],
-                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # From inside the session: polkit asks the agent of the session that wants something.
+        hyprctl("dispatch 'hl.dsp.exec_cmd(\"run0 --pipe --background= true\")' > /dev/null")
         try:
             for _ in range(20):
                 state = self.read()["authority"]
@@ -1308,7 +1309,7 @@ class Outside(unittest.TestCase):
             self.assertFalse(state["refused"])  # nothing was answered yet
         finally:
             escape()
-            asked.wait(15)
+            time.sleep(0.8)
         self.assertFalse(self.read()["authority"]["asking"])
 
 

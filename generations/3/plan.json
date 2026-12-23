@@ -61,8 +61,8 @@
           "kind": "beauty",
           "surface": "From power to desktop",
           "before": "Boot messages scrolled by, then a text prompt asked for a name.",
-          "after": "The mark appears on night, then the core with one question, \"Who takes the watch?\", then the desktop. The core keeps its exact place in all three, and again on the lock screen.",
-          "why": "Nothing jumps between one stage and the next, so starting the machine feels like a single picture coming into focus."
+          "after": "The mark appears on night, then the core with one question, \"Who takes the watch?\", then the desktop. The core stands in the same place at the greeter, on an empty desktop and on the lock screen. With windows open it rises a little to make room for them.",
+          "why": "Little moves between one stage and the next, so starting the machine feels like a single picture coming into focus."
         },
         {
           "kind": "beauty",
@@ -85,11 +85,19 @@
         },
         {
           "kind": "security",
-          "summary": "The lock screen never draws open windows, titles or notices. If its process dies, is stopped or cannot load, the session stays locked and Hyprlock takes over."
+          "summary": "The lock screen never draws open windows, titles or notices. If its process dies the session stays locked and Hyprlock takes over. If it cannot draw within five seconds, Hyprlock starts in its place."
         },
         {
           "kind": "security",
           "summary": "The compositor writes its messages to a file of the session instead of the console behind the splash."
+        },
+        {
+          "kind": "security",
+          "summary": "Sleep waits up to five seconds for the session to be locked, so the desktop is not left open when the lid closes."
+        },
+        {
+          "kind": "added",
+          "summary": "The greeter, the desktop and the lock use the keyboard set in services.xserver.xkb. The desktop used to be US only."
         }
       ],
       "next": ""
@@ -125,7 +133,7 @@
         },
         {
           "kind": "fixed",
-          "summary": "If the shell ever does fall, it is started again within a second and its last log is kept. Three falls in a minute stop the attempts."
+          "summary": "If the shell ever does fall, it is started again within a second and its last log is kept. After three falls in a row, each within a minute of starting, it stays down."
         }
       ],
       "next": ""
@@ -187,7 +195,7 @@
         },
         {
           "kind": "added",
-          "summary": "Copy handover puts the condition, the reasons, the sources that answered and the ones that did not on the clipboard as plain text."
+          "summary": "Copy handover puts the condition, the reasons, how many sources answered and the names of those that did not on the clipboard as plain text."
         },
         {
           "kind": "added",
@@ -203,7 +211,7 @@
         },
         {
           "kind": "fixed",
-          "summary": "Read-only optical volumes and network shares no longer count as full disks."
+          "summary": "Read-only optical volumes no longer count as full disks."
         },
         {
           "kind": "security",
@@ -212,6 +220,18 @@
         {
           "kind": "known",
           "summary": "The watch covers this machine only. The dialogue under AI Simulation is scripted and calls no model."
+        },
+        {
+          "kind": "security",
+          "summary": "A program can no longer blind the machine view by putting line breaks in its own name."
+        },
+        {
+          "kind": "fixed",
+          "summary": "Refused passwords at the lock are counted with the other refused sign-ins."
+        },
+        {
+          "kind": "fixed",
+          "summary": "A machine that keeps its firewall in nftables is no longer told that its firewall is off."
         }
       ],
       "next": ""
@@ -221,7 +241,7 @@
       "goal": "Put real programs behind the Defense and Offense groups.",
       "status": "active",
       "finding": "Both groups listed sample tools. None of them opened.",
-      "action": "Choose maintained, freely licensed ARM64 programs by function. Give each command-line tool a card that says what it reads before anything runs. Hide what cannot open.",
+      "action": "Choose maintained, ARM64 programs that Nixpkgs counts as free by function. Give each command-line tool a card that says what it reads before anything runs. Hide what cannot open.",
       "acceptance": "Every entry shown in Start opens, and every program behind it answers on the guest.",
       "depends": [],
       "evidence": [
@@ -232,7 +252,7 @@
           "kind": "beauty",
           "surface": "Start",
           "before": "Twenty-one defense tools filled the menu, ten of them plans that opened nothing.",
-          "after": "Start lists only what opens on this machine, in short sections beside the core.",
+          "after": "Start lists programs that are on this machine, in short sections beside the core. One that is missing says NOT INSTALLED instead of pretending.",
           "why": "The menu is shorter and every line in it is true, so the eye stops where the hand can act."
         },
         {
@@ -245,11 +265,11 @@
         },
         {
           "kind": "added",
-          "summary": "Fifteen command-line tools open on a card in the terminal: what it is, what it reads, two examples. Nothing scans, downloads or asks for administrator rights before you press Enter."
+          "summary": "Fifteen command-line tools open on a card in the terminal: what the tool is, what it reads or whom it may be used against, and examples to start from. Nothing scans, downloads or asks for administrator rights before you press Enter."
         },
         {
           "kind": "added",
-          "summary": "artemis.operators names the accounts that may capture traffic with Wireshark. It is empty by default."
+          "summary": "artemis.operators names the accounts that may capture traffic, with Wireshark or Sniffnet. It is empty by default."
         },
         {
           "kind": "removed",
@@ -258,6 +278,14 @@
         {
           "kind": "known",
           "summary": "Intelligence feeds, case management, timelines, sandboxing, memory images and cloud posture have no program yet."
+        },
+        {
+          "kind": "security",
+          "summary": "Sniffnet captures only for the accounts named in artemis.operators. NixOS alone lets every account do so."
+        },
+        {
+          "kind": "known",
+          "summary": "Nmap comes under the Nmap Public Source License. Nixpkgs counts it as free; Fedora does not. It is a separate program and can be left out."
         }
       ],
       "next": ""
@@ -276,7 +304,7 @@
       "changes": [
         {
           "kind": "added",
-          "summary": "Notices appear under the bar at the right, with their actions. Super+B or the bell opens the list, with Quiet and Clear. A critical notice stays until you answer it, even in quiet mode."
+          "summary": "Notices appear under the bar at the right, with their actions. Super+B or the bell opens the list, with Quiet and Clear. A critical notice stays until you answer it, even in quiet mode. The list holds forty."
         },
         {
           "kind": "added",
@@ -285,6 +313,10 @@
         {
           "kind": "security",
           "summary": "Notices live in memory for the session only. Markup and pictures from senders are not rendered."
+        },
+        {
+          "kind": "fixed",
+          "summary": "A notice that its sender updates, such as a progress report, shows its latest words."
         }
       ],
       "next": ""
@@ -308,6 +340,10 @@
         {
           "kind": "security",
           "summary": "The password goes to polkit and is not logged, reported or kept. pkexec stays without setuid, as NixOS 26.11 ships it; run0 and services ask through polkit."
+        },
+        {
+          "kind": "added",
+          "summary": "Where a machine has several administrators, the one at the keyboard is asked first. Tab or Other account changes to another."
         }
       ],
       "next": ""
@@ -333,11 +369,15 @@
         },
         {
           "kind": "changed",
-          "summary": "GTK 3, GTK 4, libadwaita and Qt 6 applications start dark, with Papirus icons. Your own dconf settings and files under ~/.config take precedence."
+          "summary": "GTK 3, GTK 4, libadwaita and Qt 6 applications start dark, with Papirus icons. Your own files under ~/.config take precedence."
         },
         {
           "kind": "known",
           "summary": "KeePassXC keeps its own neutral dark theme."
+        },
+        {
+          "kind": "known",
+          "summary": "The colour sheets are night only. A light style chosen in Settings changes part of an application until you put a sheet of your own, or an empty file, in ~/.config/gtk-3.0/gtk.css and ~/.config/gtk-4.0/gtk.css."
         }
       ],
       "next": ""
@@ -369,11 +409,15 @@
         },
         {
           "kind": "breaking",
-          "summary": "nixos/desktop.nix now configures greetd, Plymouth, dconf defaults and the lock. Remove your own settings for these before importing it, or override them on purpose."
+          "summary": "nixos/desktop.nix now configures greetd, Plymouth, dconf defaults, Qt's platform theme, Wireshark and the lock. Remove your own settings for these before importing it, or override them on purpose."
         },
         {
           "kind": "added",
           "summary": "Options: artemis.lockWhenIdle, artemis.reducedMotion, artemis.greeterPatience, artemis.display and artemis.operators."
+        },
+        {
+          "kind": "fixed",
+          "summary": "Two people signed in to one machine each get their own shell."
         }
       ],
       "next": ""
@@ -499,7 +543,7 @@
       "changes": [
         {
           "kind": "security",
-          "summary": "Kept on disk: up to four pins, the doors marked as expected and the last name used at the greeter. Not kept: notices, searches, pictures of windows, passwords."
+          "summary": "Kept on disk: up to four pins, the doors marked as expected, the last name used at the greeter, and the shell's own log with the one before it. Not kept: notices, searches, pictures of windows, passwords."
         }
       ],
       "next": ""
@@ -564,7 +608,7 @@
         },
         {
           "kind": "changed",
-          "summary": "The live image starts the same session as an installed machine. It does not lock, because its account has no password."
+          "summary": "The live image starts the same session as an installed machine. It neither locks nor signs out, because its account has no password to return with."
         },
         {
           "kind": "known",
@@ -643,14 +687,19 @@
       "goal": "Produce the boot-tested target artifact, package delta, operator guide, migration and rollback, release notes, review sheet and successor handoff. Identify anything still specific to the lab.",
       "status": "active",
       "finding": "No release had carried an image, a complete report and an independent review together.",
-      "action": "Record the image's hash and location, the checks and their limits. Have the candidate reviewed by someone who did not build it.",
-      "acceptance": "The reviewer reproduces the offline checks and compares the claims with the source.",
+      "action": "Record the image's hash and location, the checks and their limits. Have the candidate reviewed by a separate agent that did not build it. Fix what it finds.",
+      "acceptance": "The reviewer reproduces the offline checks and compares the claims with the source. Its blocker and its eight serious findings are closed, each with a check that failed first where one could be written.",
       "depends": [],
       "evidence": [
         "verification.md",
         "release.md"
       ],
-      "changes": [],
+      "changes": [
+        {
+          "kind": "security",
+          "summary": "Window titles are drawn as plain text everywhere. In Generation 2 a web page could name itself with an image tag, and the rail then fetched that address from outside the browser, your own network included. If you run the Generation 2 preview, upgrade."
+        }
+      ],
       "next": ""
     }
   ]

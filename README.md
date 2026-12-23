@@ -40,13 +40,13 @@ The word beside Start is this machine's condition: CALM, WATCH or ALERT. Press i
 
 **04 &nbsp; Start**
 
-Press the mark in the corner. Start lists only what can open on this machine: Defense, Offense, Office and System. Command-line tools open on a short card that says what they read before anything runs.
+Press the mark in the corner. Start lists programs, not plans: Defense, Offense, Office and System. Command-line tools open on a short card that says what they are for before anything runs.
 
 ![The Start panel lists eleven defense tools in three sections beside the core.](docs/readme/start.png)
 
 **05 &nbsp; Arrival, interruption and leaving**
 
-The core keeps its place from the sign-in screen to the desktop and the lock. **Super + L** locks. **Super + B** opens notices, which stay in memory for the session only. A request for administrator access names the action and the account before it asks for a password.
+The same core stands on the sign-in screen, the desktop and the lock. **Super + L** locks, and so do ten idle minutes and sleep. **Super + B** opens notices, which stay in memory for the session only. A request for administrator access names the action and the account before it asks for a password.
 
 ![The sign-in screen: the core with one question, who takes the watch.](docs/readme/arrival.png)
 
