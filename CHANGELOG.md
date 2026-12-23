@@ -1,5 +1,9 @@
 # Artemis OS changelog
 
+## Generation 3
+
+[Full changelog](generations/3/CHANGELOG.md)
+
 ## Generation 2
 
 [Live preview, 16 December 2026](https://github.com/manteiga-foundation/artemis-os/releases/tag/generation-2-live) · [Source](https://github.com/manteiga-foundation/artemis-os/tree/generation-2-live) · [Release notes](generations/2/release.md) · [Verification](generations/2/verification.md)
