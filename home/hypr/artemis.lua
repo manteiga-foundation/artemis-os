@@ -104,7 +104,7 @@ function artemis.frames(plugin, large)
     -- (home/gtk-4.0, nixos/appearance.nix): two bars on one window is one too many.
     hl.window_rule({
         name = "own-header",
-        match = { class = "^(org\\.gnome\\..*|firefox|thunderbird|org\\.pulseaudio\\.pavucontrol|nwg-look)$" },
+        match = { class = "^(org\\.gnome\\..*|firefox|thunderbird|org\\.pulseaudio\\.pavucontrol)$" },
         ["hyprbars:no_bar"] = true,
     })
     -- Keep the application's own title, including directory and document changes.

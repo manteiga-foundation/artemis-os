@@ -1431,6 +1431,20 @@ class Windows(unittest.TestCase):
         time.sleep(0.6)
         self.assertEqual(window(a)["workspace"]["id"], SPARE)
 
+    def test_a_program_without_a_header_of_its_own_is_given_one(self):
+        # nwg-look is GTK and leaves its frame to the compositor.
+        before = {c["address"] for c in clients()}
+        hyprctl("dispatch 'hl.dsp.exec_cmd(\"nwg-look\", { workspace = \"%d silent\" })' > /dev/null; sleep 4" % SPARE)
+        new = [c for c in clients() if c["address"] not in before]
+        self.assertEqual([c["class"] for c in new], ["nwg-look"])
+        try:
+            hyprctl("dispatch 'hl.dsp.focus({ window = \"address:%s\" })' > /dev/null; sleep 0.5" % new[0]["address"])
+            for n in range(3):
+                x, y = mark_spot(window(new[0]["address"]), n)
+                self.assertGreater(Shot(x - 11, y - 11, 22, 22).count(STEEL, tol=40), 12, n)
+        finally:
+            hyprctl("dispatch 'hl.dsp.window.close({ window = \"address:%s\" })' > /dev/null; sleep 0.6" % new[0]["address"])
+
     def test_an_edge_is_dragged_to_resize(self):
         self.assertIn("bool: true", hyprctl("getoption general:resize_on_border"))
         a = open_window('Resize')
