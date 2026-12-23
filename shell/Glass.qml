@@ -94,7 +94,7 @@ Item {
         if (a.confirm) { sessionAction(id); return; }
         armed = "";
         done = id;
-        Quickshell.execDetached(a.command);
+        Quickshell.execDetached({ command: a.command, environment: appLauncher.surroundings });
     }
     // Start and the Glass confirm independently. Never inherit a first click
     // from the other surface; only the fixed session commands are eligible.

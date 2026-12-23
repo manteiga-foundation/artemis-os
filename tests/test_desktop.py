@@ -921,6 +921,11 @@ class Glass(unittest.TestCase):
             time.sleep(0.8)
             g = glass()
             self.assertEqual(g["opened"], "kitty")
+            # It gets the session's surroundings, not the shell's own: the palette for Qt programs,
+            # and neither the shell's scale nor its import path.
+            env = dict(l.split("=", 1) for l in vm("tr '\\0' '\\n' < /proc/%d/environ" % new[0]["pid"]).splitlines() if "=" in l)
+            self.assertEqual(env.get("QT_QPA_PLATFORMTHEME"), "qt5ct")
+            self.assertEqual([k for k in ("QT_SCALE_FACTOR", "QML_IMPORT_PATH") if k in env], [])
             self.assertFalse(g["live"], "the window it opened is over the Glass and it still moves")
         finally:
             for c in new:  # closed as the operator would: kitty does not always go on a plain kill
@@ -1242,6 +1247,26 @@ class Windows(unittest.TestCase):
         self.assertAlmostEqual(first['at'][0], layout_width() - fourth['at'][0] - fourth['size'][0], delta=2)
         self.assertIn('bool: true', hyprctl('getoption general:snap:enabled'))
         self.assertIn('int: 0', hyprctl('getoption input:follow_mouse'))
+
+    def test_a_window_that_insists_on_more_room_still_opens_on_the_screen(self):
+        # Wireshark takes no less than about 1200 x 760, whatever frame it is offered.
+        hyprctl("dispatch 'hl.dsp.exec_cmd(\"wireshark\", { workspace = \"%d silent\" })' > /dev/null" % SPARE)
+        c = None
+        for _ in range(24):
+            c = next((c for c in clients() if c["class"] == "org.wireshark.Wireshark"), None)
+            if c:
+                break
+            time.sleep(0.5)
+        self.assertIsNotNone(c)
+        self.addCleanup(hyprctl, "dispatch 'hl.dsp.window.close({ window = \"address:%s\" })' > /dev/null; sleep 1" % c["address"])
+        time.sleep(2.5)
+        c = window(c["address"])
+        (x, y), (w, h) = c["at"], c["size"]
+        self.assertGreater(w, 1020)  # it did insist
+        self.assertGreaterEqual(x, 0)
+        self.assertLessEqual(x + w, layout_width())
+        self.assertGreaterEqual(y - BAR, STRIP_H - 14)
+        self.assertLessEqual(y + h, rail()["box"][1])
 
     def test_a_new_frame_does_not_hide_the_survivor_when_the_first_closes(self):
         first = open_window('First')

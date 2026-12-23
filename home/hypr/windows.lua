@@ -158,6 +158,22 @@ local function place(w)
     hl.dispatch(hl.dsp.window.float({ window = w, action = "set" }))
     hl.dispatch(hl.dsp.window.resize({ window = w, x = width, y = height, relative = false }))
     hl.dispatch(hl.dsp.window.move({ window = w, x = x + slot * dx, y = y + slot * dy, relative = false }))
+
+    -- An application may insist on more room than its frame, and then grows from the middle, past the
+    -- edge of the screen. Once it has its size, bring it back in: the title bar first, then the rest.
+    local address = "address:" .. w.address
+    local function settle()
+        local now = hl.get_window(address)
+        if not now or not now.floating or now.fullscreen ~= 0 or not now.workspace or now.workspace.special then return end
+        if now.size.x <= width + 2 and now.size.y <= height + 2 then return end
+        local left, high = m.position.x + 14, m.position.y + m.reserved.top + 44
+        local nx = math.max(left, math.min(now.at.x, m.position.x + sw - 14 - now.size.x))
+        local ny = math.max(high, math.min(now.at.y, m.position.y + bottom - now.size.y))
+        if nx ~= now.at.x or ny ~= now.at.y then
+            hl.dispatch(hl.dsp.window.move({ window = now, x = nx, y = ny, relative = false }))
+        end
+    end
+    for _, wait in ipairs({ 250, 1200 }) do hl.timer(settle, { timeout = wait, type = "oneshot" }) end
 end
 
 -- Keys, and an application asking to be minimised (its own button, a toolkit's shortcut).

@@ -1,4 +1,31 @@
-# Generation 2 • ARM lab checkpoint
+# Generation 2 • installed guest, 23 December 2026
+
+**Target.** A new ARM64 Parallels guest: 4 processors, 5 GB, virtio GPU, its own 64 GB disk, a throwaway account. Installed from `tests/guest.nix` with `nixos-install`, then upgraded in place through several system generations. Input: NixOS 26.11.3221, revision `1fbe61b5b2777efca71359c92e61e1a638760997`.
+
+| Check | Result |
+| --- | --- |
+| Desktop suite against the guest, 2560 x 1600 | 99 passed, 423 s |
+| Model tests | 126 passed |
+| Install, boot from disk, sign in | Passed. First measured boot 8.6 s |
+| Wrong, then right password at the greeter | Refused, then signed in |
+| Greeter that cannot draw | The text greeter took over |
+| Lock: wrong and right password; asked twice; desktop shell restarted behind it | Stayed locked until the right password |
+| Lock process killed, ended by SIGTERM, or unable to load | Hyprlock took over each time |
+| Administrator request: wrong, right, cancelled | Refused, granted, denied |
+| Test password in the shell's and the lock's logs | Not found |
+| Rollback to the previous system generation and forward again | The desktop's files followed |
+| Windows closing while the desktop pictures them | Shell lost 25 of 25 before the fix, 0 of 30 after |
+| Command-line tools | All 15 have an entry and a card, and every program behind them starts. NetExec prints its version but exits 1 |
+
+**Cost** over 15 s at 2560 x 1600, percent of one core for the shell: open work 7, machine view 18, under windows 0. Resident memory 286 to 323 MB. The earlier 22 percent was measured on another machine at another size and is not a matched comparison.
+
+**Found on the way.** `prlctl capture` returns unfinished frames of a moving screen, so pixels are judged from `grim`. Kitty at an opacity of 0.99 or more loses its colour on this virtual GPU; it runs at 0.985. Hyprland draws an inherited cursor theme over the one named, so this one inherits nothing. NixOS 26.11 ships `pkexec` without setuid and it stays that way; `run0` and services ask through polkit.
+
+**Not checked.** Suspend and resume, real brightness and media keys, more than one display, restoring a home from backup, long and translated names, reduced motion on the new surfaces, encrypted disks at the splash, x86-64. No independent review.
+
+---
+
+# Earlier: ARM lab checkpoint
 
 ## UEFI live ISO · generation-2-live
 

@@ -26,7 +26,9 @@ export QML_IMPORT_PATH=/run/current-system/sw/lib/qt-6/qml
 # The shell has no window of its own, so the first application opened from it would take that
 # mark and open on the workspace of the login, not the one in view.
 unset HL_INITIAL_WORKSPACE_TOKEN
-# The palette for Qt applications (nixos/appearance.nix) is theirs; the shell draws its own.
+# The palette for Qt applications (nixos/appearance.nix) is theirs; the shell draws its own, and hands
+# this back to what it opens (AppLauncher.qml).
+export ARTEMIS_QT_THEME="${QT_QPA_PLATFORMTHEME:-}"
 unset QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE
 # On a large screen the shell is drawn a quarter larger, and so is the pointer (hyprland.lua).
 across=$(hyprctl monitors | awk '/^\t[0-9]+x[0-9]+@/ { split($1, a, "x"); w = a[1] } /scale:/ { print int(w / $2); exit }')

@@ -6,6 +6,16 @@ The default branch contains the [Generation 2 live preview](https://github.com/m
 
 Artemis OS began as a series of desktop experiments on an ARM64 NixOS virtual machine. The earlier design studies, local branches and short commit IDs mentioned in the design plan and genome refer to the private workshop. Public history starts with Generation 1.
 
+## Generation 2 candidate, 23 December 2026
+
+Built on NixOS 26.11.3221, installed on an empty disk in a disposable ARM64 guest and applied to the operator's own virtual machine. It is not a release: `GENERATION` is still 1 and nothing has been published.
+
+- **Redesigned at the operator's request:** window bars, shadow, desktop, top bar and pointer. See the [reasons](../generations/2/design.md).
+- **Reads this machine:** the condition, its reasons and the handover. The estate is a rehearsal.
+- **New:** open work on the desktop, notices, administrator requests, volume and brightness level, boot splash, graphical greeter with a text fallback, lock with Hyprlock behind it, night palette for GTK and Qt, fifteen command-line tools with cards, Wireshark and Sniffnet.
+- **Checked:** see [verification](../generations/2/verification.md) for results and limits.
+- **Open:** a new film, a matching live ISO, restoring a home from backup, long and translated names, reduced motion on the new surfaces and an independent review.
+
 ## Generation 1 reference desktop
 
 - The Glass reads local CPU, memory, storage, network, processes and sessions. Its central view switches between a live process scene and a scripted conversation. The script takes one real reading per turn. It calls no AI provider.

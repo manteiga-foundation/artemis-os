@@ -80,7 +80,7 @@ headerbar { min-height: 36px; box-shadow: none; border-bottom: 1px solid alpha(#
 windowcontrols > button { min-width: 22px; min-height: 22px; margin: 0 2px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: #a5afc3; }
 windowcontrols > button:hover { background: alpha(#4c6fe0, 0.28); color: #ffffff; }
 windowcontrols > button.close:hover { background: #b12431; color: #ffffff; }
-windowcontrols > button > image { background: none; border-radius: 0; box-shadow: none; padding: 3px; -gtk-icon-size: 15px; }
+windowcontrols > button > image { background: none; border-radius: 0; box-shadow: none; padding: 1px; -gtk-icon-size: 20px; }
 
 /* The same three marks as the compositor's title bar. */
 windowcontrols > button.minimize > image { -gtk-icon-source: -gtk-recolor(url("file:///etc/artemis/marks/minimize-symbolic.svg")); }

@@ -23,45 +23,33 @@ https://github.com/user-attachments/assets/e670b1f5-c81a-4d48-92f2-6d6175fb9e99
 
 ## The desktop
 
-![Generation 2 running from the live ISO with Local Apps open.](generations/2/live-apps.png)
+The pictures below show the Generation 2 candidate on a fresh NixOS guest. The film above and the [live ISO](docs/live.md) predate this redesign.
 
-*Generation 2 booted from the ISO with no hard disk or network attached. [See Calculator launched from Local Apps](generations/2/live-calculator.png). The reference images below show Generation 1.*
+**01 &nbsp; The desktop**
 
-**01 &nbsp; The Glass**
+Press **Super + G**. Your open windows step back and stand around the core, the last one used in front. Turn them with **Super + Left** and **Super + Right** or the wheel; **Super + Return** or a press goes back to one. Below them, one sentence says what deserves attention and one row opens your applications.
 
-CPU, memory and network activity sit on the left. Applications and session controls sit on the right. Switch to **Processes** to explore the live process tree in 3D.
+**Machine**, at the end of the row, opens the detailed view: processor, memory, network, doors, sessions and the live process tree. **AI Simulation** is there too. Its dialogue is scripted, takes one real reading and calls no model.
 
-In **AI Simulation**, choose **Memory**, **Processor** or **Uptime**. A white line marks the selected topic. [Watch one complete exchange](docs/glass/exchange.mp4) or [inspect the controls up close](docs/glass/wings.png).
-
-In the candidate, **SIM** marks the sample watch, including its clock. **SYS** uses the Glass collector instead. A dash means no current reading. Reveal the Glass to resume collection. The scripted exchange shows the UTC time of the reading it holds; switching to Processes cancels the turn.
-
-![The curved Glass surrounds a blue hologram with a memory reading, system charts and application controls.](docs/readme/glass.png)
+![Three open windows stand around a luminous core, above one sentence and a row of applications.](docs/readme/glass.png)
 
 **02 &nbsp; Windows and the rail**
 
-A thin white edge marks the active window. Hover over a window in the rail to preview it without switching tasks.
+Each window has one slim bar on its own ground, a hairline edge and a neutral shadow. Applications with a header of their own keep it, with the same three marks. Hover over a window in the rail to preview it.
 
-The candidate assigns **Super + E** to Files and keeps **Super + Q** for Kitty. Both shortcuts previously opened Kitty.
+**Super + E** opens Files, **Super + Q** Kitty, **Super + N** minimizes, **Super + F** maximizes. Applications start in the night palette; a theme you choose yourself takes precedence. On a layout 2,560 pixels wide or more, the bar, title bars and pointer grow by a quarter.
 
-The speaker in the header opens Sound. The cog opens appearance settings. Calendar uses a local data service without requiring an account. Media and brightness keys require a compatible player or backlight device.
+![Files, a terminal and a text editor overlap, each with a slim header on a dark ground.](docs/readme/windows.png)
 
-The live Start footer offers Restart and Shut Down with confirmation. Escape cancels. The regular lab profile also offers Lock and Sign Out. Files opens plain text in Text Editor and PDFs in Papers unless you have chosen another application.
+**03 &nbsp; Start and the watch**
 
-The [candidate workbench](generations/2/apps.md) adds Firefox, Thunderbird, Calendar, Element, LibreOffice, Joplin, Papers, KeePassXC, Calculator, VSCodium, JupyterLab and system utilities. Meetings opens Jitsi in Firefox rather than using an unsupported Electron runtime. It requires a network connection.
+Press the mark in the corner. On this machine Start lists only what can open: Defense, Offense, Office and System. Command-line tools open on a short card that says what they read before anything runs. **Super + A** searches every local application.
 
-![A terminal floats over the process monitor, with both windows visible on the workspace rail.](docs/readme/windows.png)
+The word beside Start is this machine's condition: CALM, WATCH or ALERT. Press it, or **Super + W**, for the reasons, each with its source, its UTC time and a next step. A source that does not answer reads as a gap, never as zero. **Copy handover** puts the same facts on the clipboard. The sample shift is now a rehearsal, entered from that panel.
 
-**03 &nbsp; Start**
+**Super + B** opens notices. They stay in memory for the session only. **Super + L** locks. Requests for administrator access name the program's action and the account before they ask for a password.
 
-**Generation 2 candidate:** Open **Office** or **System** to launch a local application directly. Missing entries say so. Defense, Offense and the suggested actions are still samples. The gallery below shows Generation 1.
-
-Press **Super + A**, choose **Software**, or select **All** on the Glass to browse every local app. Tab switches between Groups and Local Apps. Search by name or desktop ID, select with Up or Down, then press Enter to launch or Ctrl+P to pin or unpin. Up to four shortcuts appear in Start and, when space allows, beside Glass on the rail. Escape clears the search before closing.
-
-In Local Apps, use **Ctrl+1** through **Ctrl+4** to launch a pin directly. The shelf shrinks as search narrows and clears the query on dismissal. [Compare three approaches](generations/2/design.md). The original view below groups tools by task in a sample shift. The catalogue is not a list of installed tools.
-
-A square marks an open tool in the sample shift. Hover over a tool to see its description below the list. [Compare all four menu groups](docs/start/groups.png).
-
-![The Start panel shows the defense category with search, suggested actions and a sample case.](docs/readme/start.png)
+![The Start panel lists eleven defense tools in three sections beside the core.](docs/readme/start.png)
 
 ## How Artemis evolves
 

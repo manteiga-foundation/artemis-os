@@ -133,19 +133,21 @@
         "baseline.md"
       ],
       "changes": [],
-      "next": "Record costs and gates in baseline.md."
+      "next": "Measure Generation 1 in the guest at the same size for a matched comparison."
     },
     {
       "id": "os",
       "goal": "Compare supported NixOS releases and nixpkgs revisions against the actual target. Pin the chosen source. Build and boot the update; preserve stateVersion, check kernel, graphics, login and plugin compatibility.",
-      "status": "active",
+      "status": "done",
       "finding": "candidate.nix uses builder defaults; 26.11 outlasts 26.05.",
       "action": "Pin NixOS 26.11.3221 (1fbe61b5b277). Move the shell and desktop files into the system closure so that a NixOS rollback also returns the desktop. Install the reference profile in a fresh Parallels guest with its own disk and account.",
       "acceptance": "The installed guest boots from its own disk, reaches the greeter, signs in with a throwaway account and shows the Glass on a GPU. stateVersion stays 26.11.",
       "depends": [],
-      "evidence": [],
+      "evidence": [
+        "verification.md"
+      ],
       "changes": [],
-      "next": "Install the guest."
+      "next": ""
     },
     {
       "id": "updates",
@@ -185,18 +187,18 @@
           "summary": "Super+A or Tab in Start opens local application search. Up to four pins follow the operator across restarts and appear on the rail when space permits."
         }
       ],
-      "next": "Choose packages by function and measured closure, then test launch, removal and reinstallation in the guest."
+      "next": "Remove and reinstall one program and check Start says so."
     },
     {
       "id": "defense",
       "goal": "Improve the watch: local machine first, explicit scope, UTC freshness, gaps, hypotheses, evidence and handover. Distinguish demonstrations from measured data on every surface.",
-      "status": "active",
+      "status": "done",
       "finding": "The header shows a sample estate over real readings. The machine already knows its doors, sessions, failed units and storage, but nothing turns them into a condition, evidence or a handover.",
       "action": "Add shell/world/local.mjs: a pure reading of the machine as a watch (condition with reasons, readouts, signals a minute from the journal, gaps). Add a panel under the condition that gives each reason with its source, UTC and next step, and copies a handover. Keep the sample shift as an explicit rehearsal.",
       "acceptance": "The header opens on local figures. Every level names its reasons. A missing source reads as a gap, not zero. Only a rehearsal can reach ENGAGED, CONTAINING or red. The handover text matches the panel. Collector stop, stale and resume are exercised on the guest.",
       "depends": [],
       "evidence": [
-        "watch.md"
+        "verification.md"
       ],
       "changes": [
         {
@@ -204,7 +206,7 @@
           "summary": "SIM marks the sample shift. SYS now uses local Glass readings with UTC and explicit paused, waiting and stale states."
         }
       ],
-      "next": "Write the model test."
+      "next": ""
     },
     {
       "id": "ux",
@@ -223,7 +225,7 @@
       ],
       "evidence": [],
       "changes": [],
-      "next": ""
+      "next": "Close with its rows."
     },
     {
       "id": "aesthetic-evolution",
@@ -249,7 +251,7 @@
           "why": "The centre of the Glass returns to view while the selected application stays in place."
         }
       ],
-      "next": "Build the studies on the guest."
+      "next": "Record the return to work; the operator judges it in use."
     },
     {
       "id": "access",
@@ -414,7 +416,7 @@
           "summary": "ARM64 UEFI live media boots the temporary desktop without a hard disk. A download helper verifies the assembled image."
         }
       ],
-      "next": "Compare the published asset digests with the boot-tested image; rebuild only if the live profile changes."
+      "next": "Build an ISO from this source; the published one predates the redesign."
     },
     {
       "id": "night-apps",
@@ -425,10 +427,10 @@
       "depends": [
         "os"
       ],
-      "status": "pending",
+      "status": "active",
       "evidence": [],
       "changes": [],
-      "next": ""
+      "next": "Open pavucontrol and KeePassXC, and check that a user theme survives a sign-in."
     },
     {
       "id": "notices",
@@ -437,10 +439,10 @@
       "action": "Serve notifications from the shell (shell/Notices.qml, shell/world/notices.mjs): a short stack under the header, a list on request, quiet mode, history in memory only. Show the level when volume or brightness changes.",
       "acceptance": "notify-send, actions, replacement, expiry, critical persistence, quiet mode and clearing work in the guest. Markup and images from senders are not rendered. Nothing is written to disk.",
       "depends": [],
-      "status": "pending",
+      "status": "active",
       "evidence": [],
       "changes": [],
-      "next": ""
+      "next": "Exercise quiet mode, replacement and clearing in the guest, not only in the model."
     },
     {
       "id": "authority",
@@ -449,8 +451,10 @@
       "action": "Register a polkit agent in the shell (shell/Authority.qml). Name the program, the action and the account.",
       "acceptance": "A real request succeeds with the right password, reports a wrong one and can be cancelled in the guest. The secret is never logged, reported over IPC or kept.",
       "depends": [],
-      "status": "pending",
-      "evidence": [],
+      "status": "done",
+      "evidence": [
+        "verification.md"
+      ],
       "changes": [],
       "next": ""
     },
@@ -463,8 +467,10 @@
       "depends": [
         "os"
       ],
-      "status": "pending",
-      "evidence": [],
+      "status": "done",
+      "evidence": [
+        "verification.md"
+      ],
       "changes": [],
       "next": ""
     },
@@ -475,10 +481,10 @@
       "action": "Record windows, workspace and size before the suite in tests/test_desktop.py and restore them after it. Name the guest explicitly.",
       "acceptance": "A window held before a full run is held after it, on the same origin.",
       "depends": [],
-      "status": "pending",
+      "status": "active",
       "evidence": [],
       "changes": [],
-      "next": ""
+      "next": "Run the suite once with a window minimised beforehand and compare its origin."
     },
     {
       "id": "delivery",

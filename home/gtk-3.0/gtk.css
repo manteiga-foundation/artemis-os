@@ -49,3 +49,4 @@ headerbar button.titlebutton.close image { -gtk-icon-source: -gtk-recolor(url("f
 
 /* Nothing here is round. */
 tooltip, tooltip.background, popover > contents, popover.background, menu, .menu, button, entry, row, .card { border-radius: 0; }
+headerbar button.titlebutton image { -gtk-icon-transform: scale(1.25); }
