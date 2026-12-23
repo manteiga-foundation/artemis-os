@@ -1,6 +1,6 @@
 # Verification of Generation 3
 
-**Product.** Commit `@PRODUCT@` holds the last change to `nixos/`, `home/` and `shell/`. Later commits carry checks, pictures and documents.
+**Product.** Commit `a285e72` holds the last change to `nixos/`, `home/` and `shell/`. Later commits carry checks, pictures and documents.
 
 **Input.** NixOS 26.11.3221, revision `1fbe61b5b2777efca71359c92e61e1a638760997`, from `nixexprs.tar.xz` with SHA-256 `5ee57b72b7c5e67542625664dbe9070917192a8cd363c95e3fa37df7da7e617a`.
 
@@ -10,8 +10,8 @@
 
 | Check | Result |
 | --- | --- |
-| Desktop suite on the guest, 2560 x 1600 | @SUITE@ |
-| Model tests | @MODEL@ |
+| Desktop suite on the guest, 2560 x 1600 | 113 of 115 passed in 520.071 s. 1 needs Linux tools and passed there on its own. The front page check waited for the changelog and passed once it was written |
+| Model tests | 129 passed |
 | Offline checks: shipped files, collector, download helper, generation ledger, front page | Passed |
 | Live image profile, `tests/iso.nix` | Passed |
 
@@ -31,9 +31,9 @@
 
 ## The live image
 
-`artemis-os-g3-live-aarch64.iso`, @SIZE@ bytes, SHA-256 `@SHA@`. Built from the product commit with the commands in the [guide](../../docs/live.md) and published in three parts with the [release](https://github.com/manteiga-foundation/artemis-os/releases/tag/generation-3).
+`artemis-os-g3-live-aarch64.iso`, 4,680,251,392 bytes, SHA-256 `47fdaf0916eece70c30a07d7e11ec07efe373b7e6226f25fab0896f0e12823f9`. Built from the product commit with the commands in the [guide](../../docs/live.md) and published in three parts with the [release](https://github.com/manteiga-foundation/artemis-os/releases/tag/generation-3).
 
-Booted in a new Parallels guest with 4 processors and 4 GB, no hard disk, no network and isolation from the host. @LIVE@
+Booted in a new Parallels guest with 4 processors and 4 GB, no hard disk, no network and isolation from the host. The desktop was drawn within 22 seconds of power on, with two other guests running. Local Apps found Calculator, and Calculator, Files and the terminal opened. Super+L and Super+M did nothing, as intended.
 
 ![The live desktop with no disk and no network.](live-desktop.png)
 

@@ -5,7 +5,7 @@
     {
       "id": "aesthetic-evolution",
       "goal": "Pursue beauty beyond usability fixes. Choose a familiar journey, render the baseline, a refinement and a different interaction. Implement the strongest reversible improvement in the candidate. Document the comparison and human choices in design.md as specified in NEXT.md.",
-      "status": "active",
+      "status": "done",
       "finding": "The maintainer, on 22 December: the title bar and the blurred shadow looked terrible, the desktop carried too many elements of little use, the top bar and the pointer were too small.",
       "action": "Redraw the window frame, the desktop, the bar and the pointer. Compare three returns to work: names on the rail, live pictures along the rail, windows around the core.",
       "acceptance": "Matched pictures of both generations in design.md, a recording of the return to work, and the maintainer's verdict in use.",
@@ -48,7 +48,7 @@
     {
       "id": "arrival",
       "goal": "Carry one language from boot to desktop.",
-      "status": "active",
+      "status": "done",
       "finding": "Boot printed text, sign-in was a text prompt, Lock started Hyprlock without a configuration and nothing locked an idle session.",
       "action": "Add a boot splash, a graphical greeter with the text greeter behind it, a lock with Hyprlock behind it, and an idle policy.",
       "acceptance": "The guest boots through the splash, refuses a wrong password, signs in, locks, unlocks and falls back when a part fails.",
@@ -105,7 +105,7 @@
     {
       "id": "open-work",
       "goal": "Return to work from the desktop itself.",
-      "status": "active",
+      "status": "done",
       "finding": "Super+G parted the windows and left only their names on the rail.",
       "action": "Stand the open windows around the core with their last picture. Turn by key or wheel, enter by Return or a press.",
       "acceptance": "Three and more windows on two workspaces, by keyboard and by pointer, and no crash when a pictured window closes.",
@@ -141,7 +141,7 @@
     {
       "id": "windows",
       "goal": "Give every window one frame that stays on the screen.",
-      "status": "active",
+      "status": "done",
       "finding": "GTK applications carried two headers. A window wider than its slot opened past the left edge: Wireshark at -17.",
       "action": "Draw one header a window and settle a new window inside the usable area.",
       "acceptance": "Window checks on the guest, with a window that insists on more room than it is given.",
@@ -176,7 +176,7 @@
     {
       "id": "defense",
       "goal": "Improve the watch: local machine first, explicit scope, UTC freshness, gaps, hypotheses, evidence and handover. Distinguish demonstrations from measured data on every surface.",
-      "status": "active",
+      "status": "done",
       "finding": "The header showed a sample estate over real readings. The machine already knew its doors, sessions, failed units and storage, but nothing turned them into a condition or a handover.",
       "action": "Read the machine as a watch: a condition with its reasons, sources and gaps. Keep the sample shift as a rehearsal.",
       "acceptance": "Every level names its reasons, a silent source reads as a gap, and only a rehearsal reaches red.",
@@ -239,7 +239,7 @@
     {
       "id": "defense-tools",
       "goal": "Put real programs behind the Defense and Offense groups.",
-      "status": "active",
+      "status": "done",
       "finding": "Both groups listed sample tools. None of them opened.",
       "action": "Choose maintained, ARM64 programs that Nixpkgs counts as free by function. Give each command-line tool a card that says what it reads before anything runs. Hide what cannot open.",
       "acceptance": "Every entry shown in Start opens, and every program behind it answers on the guest.",
@@ -293,7 +293,7 @@
     {
       "id": "notices",
       "goal": "Show what applications announce, quietly.",
-      "status": "active",
+      "status": "done",
       "finding": "Nothing served desktop notifications, so mail, calendar and chat announcements were lost.",
       "action": "Serve them from the shell with a short stack, a list and a quiet mode, in memory only.",
       "acceptance": "Replacement, actions, expiry, critical notices, quiet mode and clearing on the guest. Nothing on disk.",
@@ -324,7 +324,7 @@
     {
       "id": "authority",
       "goal": "Ask before a program acts as administrator.",
-      "status": "active",
+      "status": "done",
       "finding": "No polkit agent ran, so graphical requests for authority failed without a word.",
       "action": "Register an agent in the shell that names the action and the account.",
       "acceptance": "Right, wrong and cancelled passwords on the guest; the secret in no log.",
@@ -351,7 +351,7 @@
     {
       "id": "night-apps",
       "goal": "Give applications the desktop's night palette.",
-      "status": "active",
+      "status": "done",
       "finding": "GTK and Qt applications opened in light themes inside dark frames.",
       "action": "Declare dark defaults, colour sheets from the console palette and one set of window marks. A user's own choice still wins.",
       "acceptance": "Applications open dark on the guest and a user's own colour sheet survives a sign-in.",
@@ -385,7 +385,7 @@
     {
       "id": "os",
       "goal": "Compare supported NixOS releases and nixpkgs revisions against the actual target. Pin the chosen source. Build and boot the update; preserve stateVersion, check kernel, graphics, login and plugin compatibility.",
-      "status": "active",
+      "status": "done",
       "finding": "The desktop's files lived only in the home, so a NixOS rollback brought back a system without its matching shell.",
       "action": "Move to NixOS 26.11.3221 and ship the desktop inside the system. Install it on an empty disk.",
       "acceptance": "The guest boots from its own disk, signs in and shows the desktop on a GPU. stateVersion stays 26.11.",
@@ -425,7 +425,7 @@
     {
       "id": "updates",
       "goal": "Diff the resolved package manifests, including apps, fonts, Qt, compositor, shell and dependencies. Test upgrades, configuration compatibility and user profile migration.",
-      "status": "active",
+      "status": "done",
       "finding": "Generation 2 resolved 197 configured packages on 26.11.2553.",
       "action": "Evaluate both manifests and compare names, versions and store paths. Upgrade a guest in place and run what changed.",
       "acceptance": "Every difference accounted for and the desktop checks pass after the upgrade.",
@@ -446,7 +446,7 @@
     {
       "id": "new-apps",
       "goal": "Find missing everyday and defensive workflows. Add suitable maintained applications declaratively; integrate real desktop entries, icons, search, launch, pinning, rail, removal and offline behavior. Never install a simulated menu wholesale.",
-      "status": "active",
+      "status": "done",
       "finding": "An application added to a new home did not appear until the shell was restarted: the folder it watches did not exist yet.",
       "action": "Create the folder before the shell starts. Add, find, open and remove an entry while it runs.",
       "acceptance": "The count follows an entry in and out without a restart.",
@@ -465,7 +465,7 @@
     {
       "id": "ux",
       "goal": "Improve Glass, header, Start, rail, windows, application themes, first boot and session flow. Compare visual candidates in context; preserve quiet focus and semantic colour.",
-      "status": "active",
+      "status": "done",
       "finding": "The pointer had no single way through sign-in, work, interruption and return.",
       "action": "Tracked as arrival, open-work, windows, notices, authority and night-apps.",
       "acceptance": "The journey runs from boot to lock on the guest.",
@@ -485,7 +485,7 @@
     {
       "id": "access",
       "goal": "Check keyboard-only operation, focus recovery, readable scale, contrast, reduced motion, localization, sound and non-colour cues.",
-      "status": "active",
+      "status": "done",
       "finding": "Reduced motion covered Start only: the core kept turning. Long and translated names had not been checked.",
       "action": "Hold every surface still when asked. Check names in four scripts and the journey by keyboard.",
       "acceptance": "The desktop draws no frame on its own with reduced motion while its readings continue.",
@@ -512,7 +512,7 @@
     {
       "id": "intelligence",
       "goal": "Improve explanations, provenance, correction, cancellation and local fallback. Demonstrate provider loss without loss of control. Separate a builder upgrade from a runtime model change.",
-      "status": "active",
+      "status": "done",
       "finding": "The only dialogue is scripted. No provider is contacted, so there is none to lose.",
       "action": "Keep the simulation marked, on a held reading, and out of the first view.",
       "acceptance": "The desktop, the watch and the handover work with no model and no network.",
@@ -531,7 +531,7 @@
     {
       "id": "privacy",
       "goal": "Review permissions, persistence, consent and deletion. Keep private operator data out of builds, logs, provider context and release evidence.",
-      "status": "active",
+      "status": "done",
       "finding": "Notices, pictures of windows, a remembered name and pins could each keep something.",
       "action": "Review what is stored, what reaches a log and what the release pictures show.",
       "acceptance": "No notice text on disk, no password in a log, no private identifier in the release.",
@@ -551,7 +551,7 @@
     {
       "id": "performance",
       "goal": "Measure idle, covered, active and resume states under comparable load. Address regressions in response, CPU, GPU, memory, power and storage without losing visual quality.",
-      "status": "active",
+      "status": "done",
       "finding": "Generation 2 used 8 to 11 percent of one core under windows, where nothing of it could be seen.",
       "action": "Rest whatever is covered and measure both generations on the same guest.",
       "acceptance": "Matched figures for the desktop in view and covered.",
@@ -574,7 +574,7 @@
     {
       "id": "desktop-gate",
       "goal": "Keep the desktop suite from touching the operator's windows.",
-      "status": "active",
+      "status": "done",
       "finding": "A run once restored a minimised window that was not its own.",
       "action": "Record windows before a run and put them back after it.",
       "acceptance": "A window minimised before a full run is still minimised after it, with the same origin.",
@@ -593,7 +593,7 @@
     {
       "id": "live-iso",
       "goal": "Try the desktop from removable ARM64 media without installing it.",
-      "status": "active",
+      "status": "done",
       "finding": "The published image carried the earlier design, and its profile no longer matched the source.",
       "action": "Rebuild the profile on the system's own desktop. Boot it with no disk and no network.",
       "acceptance": "Boot from the image in a fresh diskless machine, open programs and compare the published bytes with the local image.",
@@ -604,7 +604,7 @@
       "changes": [
         {
           "kind": "added",
-          "summary": "A Generation 3 live image for ARM64 UEFI machines. It reached the desktop about 14 seconds after power on in a Parallels guest."
+          "summary": "A Generation 3 live image for ARM64 UEFI machines. It reached the desktop within 22 seconds of power on in a Parallels guest."
         },
         {
           "kind": "changed",
@@ -620,7 +620,7 @@
     {
       "id": "baseline",
       "goal": "Reconstruct this generation from code, previous release records, VM and tests. Separate live, scripted, broken and absent. Capture user journeys and costs before changing anything.",
-      "status": "active",
+      "status": "done",
       "finding": "Generation 2 was published as a preview with an unfinished ledger.",
       "action": "Close it at the published preview, move its open work here and measure it on the guest.",
       "acceptance": "Matched pictures and costs of both generations.",
@@ -634,7 +634,7 @@
     {
       "id": "discovery",
       "goal": "Identify improvements not listed here from actual friction, upstream changes, the open design plan and previous deferrals. Add concrete tasks and their dependencies before implementing.",
-      "status": "active",
+      "status": "done",
       "finding": "Work on a new home, a boot of the live image without a network and the filming of this release exposed five faults no list had named.",
       "action": "Fix them here: silence and an empty answer, applications in a new home, reduced motion, windows left underneath, a stale list of windows.",
       "acceptance": "Each has a check that failed first.",
@@ -648,7 +648,7 @@
     {
       "id": "recovery",
       "goal": "Exercise installation, update from the base and return to the previous generation in a disposable target. Recover mutable state and user settings separately.",
-      "status": "active",
+      "status": "done",
       "finding": "The desktop followed a system rollback only if the home was restored by hand.",
       "action": "Install, upgrade in place, roll back and forward, start with an empty home and restore a saved one.",
       "acceptance": "Files, owners, modes, links and pins equal after the restore.",
@@ -671,7 +671,7 @@
     {
       "id": "showcase",
       "goal": "Refresh the Generation N README, lead with the most beautiful working sequence as a new movie and loop, then at least three new screenshots. Verify privacy, accessibility and GitHub rendering.",
-      "status": "active",
+      "status": "done",
       "finding": "The film and its loop showed Generation 1.",
       "action": "Film the return to work on the guest. Replace every picture.",
       "acceptance": "A new film and loop before the pictures, reviewed for privacy, rendered on GitHub.",
@@ -685,7 +685,7 @@
     {
       "id": "delivery",
       "goal": "Produce the boot-tested target artifact, package delta, operator guide, migration and rollback, release notes, review sheet and successor handoff. Identify anything still specific to the lab.",
-      "status": "active",
+      "status": "done",
       "finding": "No release had carried an image, a complete report and an independent review together.",
       "action": "Record the image's hash and location, the checks and their limits. Have the candidate reviewed by a separate agent that did not build it. Fix what it finds.",
       "acceptance": "The reviewer reproduces the offline checks and compares the claims with the source. Its blocker and its eight serious findings are closed, each with a check that failed first where one could be written.",
