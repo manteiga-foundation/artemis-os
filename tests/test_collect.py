@@ -15,7 +15,7 @@ def collect(**tools):
                  'systemctl': 'exit 1', **tools}
         for name, body in tools.items():
             file = Path(folder) / name
-            file.write_text('#!/bin/bash\n' + body + '\n')
+            file.write_text('#!/usr/bin/env bash\n' + body + '\n')
             file.chmod(0o755)
         done = subprocess.run(['bash', str(SCRIPT), '2'], text=True, capture_output=True, timeout=20, check=False,
                               env={**os.environ, 'PATH': folder + ':' + os.environ['PATH']})
@@ -52,7 +52,7 @@ class Collector(unittest.TestCase):
             script = SCRIPT.read_text().split('\n')
             line = next(row for row in script if '"@@ procs"' in row)
             out = subprocess.run(['bash', '-c', 'proc=%s; %s' % (proc, line)], text=True, capture_output=True, check=False).stdout
-            self.assertEqual(out.strip().split('\n'), ['@@ procs', '12 ( @@ end ) S 1 12 12 0', '13 (plain) S 1 13 13 0'])
+            self.assertEqual([row.rstrip() for row in out.strip().split('\n')], ['@@ procs', '12 ( @@ end ) S 1 12 12 0', '13 (plain) S 1 13 13 0'])
 
 
 if __name__ == '__main__':

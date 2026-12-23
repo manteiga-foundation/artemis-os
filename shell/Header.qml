@@ -564,14 +564,16 @@ Item {
             // Notices: the bell, and how many came since the list was last open.
             Item {
                 id: bell
-                width: h.unread > 0 ? 50 : 30; height: 29
+                // Where the strip is full the number takes the bell's place instead of standing beside it.
+                readonly property bool tight: h.unread > 0 && h.compact >= 5
+                width: h.unread > 0 && !tight ? 50 : 30; height: 29
                 anchors.verticalCenter: parent.verticalCenter
                 Accessible.role: Accessible.Button
                 Accessible.name: "Notices, " + h.unread + " new"
                 Accessible.onPressAction: h.toggleNotices()
                 Chamfer { visible: nm.containsMouse || h.unread > 0; anchors.fill: parent; fill: nm.containsMouse ? T.a(T.royal, 0.4) : T.a(T.base, 0.2); border: h.unread > 0 ? T.a(T.mist, 0.85) : T.a(T.azure, 0.5) }
-                Icon { name: h.quiet ? "notices-quiet" : "notices"; x: 7; y: 7; width: 16; height: 16; color: nm.containsMouse || h.unread > 0 ? T.white : T.sky }
-                Text { textFormat: Text.PlainText; visible: h.unread > 0; x: 28; anchors.verticalCenter: parent.verticalCenter; text: h.unread > 9 ? "9+" : String(h.unread); renderType: Text.NativeRendering; font.family: T.mono; font.pixelSize: 13; font.weight: 500; color: T.white }
+                Icon { visible: !bell.tight; name: h.quiet ? "notices-quiet" : "notices"; x: 7; y: 7; width: 16; height: 16; color: nm.containsMouse || h.unread > 0 ? T.white : T.sky }
+                Text { textFormat: Text.PlainText; visible: h.unread > 0; x: bell.tight ? (bell.width - width) / 2 : 28; anchors.verticalCenter: parent.verticalCenter; text: h.unread > 9 ? "9+" : String(h.unread); renderType: Text.NativeRendering; font.family: T.mono; font.pixelSize: 13; font.weight: 500; color: T.white }
                 MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: h.toggleNotices() }
             }
             IconButton { icon: "speaker"; label: "Sound"; tool: "sound"; anchors.verticalCenter: parent.verticalCenter }

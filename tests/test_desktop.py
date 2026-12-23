@@ -471,6 +471,8 @@ class Header(unittest.TestCase):
 
     def test_sys_unfolds_processor_memory_and_network_under_the_pointer(self):
         self.hold(DEVELOPING)
+        # With something unread the bell carries a number: the strip at its fullest.
+        vm(SESSION + "notify-send -t 4000 'Artemis check' 'unread'")
         # Measured again with this minute's figures, whatever the strip carried before.
         shell("width", 1280)
         time.sleep(0.7)
@@ -1169,14 +1171,21 @@ class OnWatch(unittest.TestCase):
         self.assertFalse(self.read()["watch"]["open"])
 
     def test_a_silent_collector_is_said_and_forgotten_when_it_answers(self):
-        shell("deaf", "true")
-        time.sleep(9)
-        s = self.read()
-        self.assertEqual(s["watch"]["condition"], "unknown")
-        self.assertIsNone(s["watch"]["doors"])
-        shell("deaf", "false")
-        time.sleep(5)
-        self.assertNotEqual(self.read()["watch"]["condition"], "unknown")
+        # On an empty workspace it reads every two seconds; under windows every ten, and is patient for longer.
+        home = workspace()
+        try:
+            workspace(SPARE)
+            time.sleep(3)
+            shell("deaf", "true")
+            time.sleep(9)
+            s = self.read()
+            self.assertEqual(s["watch"]["condition"], "unknown")
+            self.assertIsNone(s["watch"]["doors"])
+            shell("deaf", "false")
+            time.sleep(5)
+            self.assertNotEqual(self.read()["watch"]["condition"], "unknown")
+        finally:
+            workspace(home)
 
     def test_the_handover_carries_the_same_reasons(self):
         watch = self.read()["watch"]

@@ -17,3 +17,5 @@ jobs:
       - run: python3 -m unittest discover -s tests -p 'test_gen*.py' -v
       - run: python3 -m unittest discover -s tests -p test_showcase.py -v
       - run: python3 -m unittest discover -s tests -p test_live_download.py -v
+      - run: python3 -m unittest discover -s tests -p test_shipped.py -v
+      - run: python3 -m unittest discover -s tests -p test_collect.py -v
