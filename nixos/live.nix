@@ -12,6 +12,10 @@ let
     chmod -R u+w $out
     substituteInPlace $out/shell/Start.qml \
       --replace-fail '["lock", "LOCK"], ["signout", "SIGN OUT"], ' ""
+    sed -i "/^  { id: 'signout'/d" $out/shell/world/machine.mjs
+    ! grep -q "id: 'signout'" $out/shell/world/machine.mjs
+    sed -i '/mainMod .. " + M"/d' $out/hypr/hyprland.lua
+    ! grep -q '" + M"' $out/hypr/hyprland.lua
     # The lab's scale is for a Retina display. A smaller one is drawn pixel for pixel.
     substituteInPlace $out/hypr/hyprland.lua \
       --replace-fail 'local scale = 1.6' 'local scale = (tonumber(mode:match("^(%d+)x")) or 0) >= 2400 and 1.6 or 1' \
@@ -40,6 +44,7 @@ in {
     ];
   };
   artemis.lockWhenIdle = false;
+  artemis.operators = [ "live" ]; # the only account: it may look at its own traffic
   environment.etc."xdg/hypr".source = lib.mkForce "${desktop}/hypr";
   environment.etc."xdg/quickshell/artemis".source = lib.mkForce "${desktop}/shell";
   boot.loader.timeout = lib.mkForce 4;

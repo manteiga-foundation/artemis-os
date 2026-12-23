@@ -77,7 +77,7 @@ FocusScope {
     Glow {
         x: 20; y: 16; width: word.implicitWidth; height: word.implicitHeight
         glow: T.a(p.tone, 0.5); blur: 0.7; blurMax: 16; pad: 14
-        Text { id: word; text: p.words[p.world.condition]; renderType: Text.NativeRendering; font.family: T.font; font.pixelSize: 21; font.weight: 700; font.letterSpacing: 3.6; color: p.tone }
+        Text { textFormat: Text.PlainText; id: word; text: p.words[p.world.condition]; renderType: Text.NativeRendering; font.family: T.font; font.pixelSize: 21; font.weight: 700; font.letterSpacing: 3.6; color: p.tone }
     }
     Small { anchors.right: parent.right; anchors.rightMargin: 20; y: 25; text: p.local ? (p.world.at ? "THIS MACHINE  //  " + p.world.at : "THIS MACHINE") : "SAMPLE SHIFT  //  REHEARSAL"; color: p.local ? T.ice : T.steel.mist }
     Words { x: 20; y: 49; width: p.width - 40; text: p.local ? p.world.line : "A written morning. Nobody is being attacked and nothing here is measured."; font.pixelSize: 14; color: T.mist }

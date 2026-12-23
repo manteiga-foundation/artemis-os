@@ -20,6 +20,9 @@ hl.config({
     animations = { enabled = false },
     ecosystem = { no_update_news = true, no_donation_nag = true },
 })
+-- A password is typed here: on the keyboard the machine declares, not on a US one.
+local keys = artemis.keyboard()
+hl.config({ input = { kb_layout = keys.layout, kb_variant = keys.variant, kb_model = keys.model, kb_options = keys.options } })
 hl.env("XCURSOR_THEME", "Artemis")
 hl.env("XCURSOR_SIZE", "32")
 hl.config({ cursor = { inactive_timeout = 3 } })

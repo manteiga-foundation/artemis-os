@@ -20,6 +20,12 @@
     extraGroups = [ "wheel" "networkmanager" ];
     hashedPasswordFile = "/var/lib/artemis-guest/password.hash";
   };
+  # A second administrator, listed first: the one at the keyboard must still be the one who is asked.
+  users.users.auditor = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" ];
+    hashedPassword = "!";
+  };
   artemis.display = "2560x1600"; # a headless guest has no window to follow
   artemis.operators = [ "operator" ];
   security.sudo.wheelNeedsPassword = lib.mkForce false;

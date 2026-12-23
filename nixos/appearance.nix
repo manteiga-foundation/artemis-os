@@ -34,8 +34,8 @@
 
   # qt5ct names both toolkits' plugin; Qt 6 programs read ~/.config/qt6ct.
   qt = {
-    enable = true;
-    platformTheme = "qt5ct";
+    enable = lib.mkDefault true;
+    platformTheme = lib.mkDefault "qt5ct";
   };
 
   environment.systemPackages = with pkgs; [

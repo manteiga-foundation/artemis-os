@@ -193,6 +193,7 @@ ShellRoot {
                         spacing: 7
                         Icon { name: exit.modelData[0]; width: 12; height: 12; anchors.verticalCenter: parent.verticalCenter; color: exit.armed ? T.alert : hit.containsMouse ? T.white : T.steel.sky }
                         Text {
+                            textFormat: Text.PlainText
                             text: exit.armed ? "PRESS AGAIN" : exit.modelData[1]
                             font.family: T.mono; font.pixelSize: 10; font.letterSpacing: 1.4
                             color: exit.armed ? T.alert : hit.containsMouse ? T.white : T.steel.sky

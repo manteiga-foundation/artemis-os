@@ -23,6 +23,7 @@ Item {
         }
     }
     Text {
+        textFormat: Text.PlainText
         anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
         text: l.what === "silent" ? "MUTE" : String(l.figure)
         renderType: Text.NativeRendering; font.family: T.mono; font.pixelSize: 12; font.weight: 500; color: T.white

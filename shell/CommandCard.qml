@@ -79,6 +79,7 @@ Reveal {
 
     // Title: COMMAND ... COSMOS, or the hovered command's name and key
     Text {
+        textFormat: Text.PlainText
         x: 16; y: 12
         text: "COMMAND"
         renderType: Text.NativeRendering
@@ -90,6 +91,7 @@ Reveal {
         y: 15
         spacing: 4
         Text {
+            textFormat: Text.PlainText
             text: card.hovered ? card.hovered.name.toUpperCase() : "CYBER DEFENSE"
             renderType: Text.NativeRendering
             font.family: T.mono; font.pixelSize: 11; font.weight: 500; font.letterSpacing: 0.66
@@ -100,7 +102,7 @@ Reveal {
             width: kbd.implicitWidth + 10; height: 15
             color: "transparent"
             border.width: 1; border.color: T.a(T.sky, 0.5)
-            Text { id: kbd; anchors.centerIn: parent; text: card.hovered ? card.hovered.key : ""; renderType: Text.NativeRendering; font.family: T.mono; font.pixelSize: 10; color: T.white }
+            Text { textFormat: Text.PlainText; id: kbd; anchors.centerIn: parent; text: card.hovered ? card.hovered.key : ""; renderType: Text.NativeRendering; font.family: T.mono; font.pixelSize: 10; color: T.white }
         }
     }
 
@@ -123,6 +125,7 @@ Reveal {
     }
 
     Text {
+        textFormat: Text.PlainText
         x: 16; y: 275
         width: 234
         wrapMode: Text.WordWrap

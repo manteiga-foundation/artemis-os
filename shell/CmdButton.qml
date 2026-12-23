@@ -68,6 +68,7 @@ Reveal {
     }
 
     Text {
+        textFormat: Text.PlainText
         text: b.key
         renderType: Text.NativeRendering
         x: 70 - 7 - width; y: 70 - 5 - height

@@ -8,10 +8,10 @@
 # line that mentions it (this script's, an ssh session's).
 P='^[^ ]*quickshell[^ ]* -c artemis' # and not the lock, which is a process of its own
 if [ "${1:-}" = restart ]; then
-    pkill -f "$P"
-    while pgrep -f "$P" > /dev/null; do sleep 0.1; done
+    pkill -u "$(id -u)" -f "$P"
+    while pgrep -u "$(id -u)" -f "$P" > /dev/null; do sleep 0.1; done
 fi
-pgrep -f "$P" > /dev/null && exit 0
+pgrep -u "$(id -u)" -f "$P" > /dev/null && exit 0 # another account's shell is not this one
 mkdir -p "$HOME/.cache"
 # The shell watches this folder for applications the operator adds, if it is there when it starts.
 mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/applications"

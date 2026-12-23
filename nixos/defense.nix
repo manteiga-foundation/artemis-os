@@ -25,16 +25,22 @@ in
     type = lib.types.listOf lib.types.str;
     default = [ ];
     example = [ "operator" ];
-    description = "Accounts that may capture network traffic with Wireshark.";
+    description = "Accounts that may capture network traffic, with Wireshark or Sniffnet.";
   };
 
   config = {
     programs.wireshark = {
       enable = true;
-      package = pkgs.wireshark;
+      package = lib.mkDefault pkgs.wireshark;
     };
     users.groups.wireshark.members = config.artemis.operators;
     programs.sniffnet.enable = true;
+    # NixOS lets every account run it with the right to capture. Here, those named above; the others get
+    # the same program without it.
+    security.wrappers.sniffnet = {
+      group = lib.mkForce "wireshark";
+      permissions = "u+rx,g+x";
+    };
 
     environment.systemPackages = with pkgs; [
       bench

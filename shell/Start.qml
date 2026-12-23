@@ -140,6 +140,7 @@ FocusScope {
     // ---- parts ----
 
     component Label: Text {
+        textFormat: Text.PlainText
         renderType: Text.NativeRendering
         font.family: T.mono; font.pixelSize: 9; font.weight: 500; font.letterSpacing: 1.8
         color: T.azure
@@ -165,6 +166,7 @@ FocusScope {
         Rectangle { y: 1; width: 2; height: tr.height - 2; color: tr.ramp.mist; visible: tr.lit }
         Icon { name: tr.tool.id; x: 8; anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; color: tr.lit ? T.white : tr.ramp.sky }
         Text {
+            textFormat: Text.PlainText
             id: toolName
             x: 32
             anchors.verticalCenter: parent.verticalCenter
@@ -185,6 +187,7 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 color: tr.badge && tr.badge.asks ? T.alert : T.a(T.azure, 0.35)
                 Text {
+                    textFormat: Text.PlainText
                     id: count
                     anchors.centerIn: parent
                     text: tr.badge ? tr.badge.text : ""
@@ -194,6 +197,7 @@ FocusScope {
                 }
             }
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: tr.tag !== "" ? tr.engine + "  //  " + tr.tag + (tr.target.kind === "sample" ? " SIM" : "") : tr.engine
                 renderType: Text.NativeRendering
@@ -228,6 +232,7 @@ FocusScope {
         Rectangle { anchors.fill: parent; anchors.topMargin: 1; anchors.bottomMargin: 1; color: lr.lit ? T.a(T.royal, 0.38) : "transparent" }
         Icon { name: lr.icon; x: 8; y: 4; width: 16; height: 16; color: lr.lit ? T.white : lr.tone }
         Text {
+            textFormat: Text.PlainText
             id: leadText
             x: 32
             anchors.verticalCenter: parent.verticalCenter
@@ -237,6 +242,7 @@ FocusScope {
             color: lr.lit ? T.white : lr.tone
         }
         Text {
+            textFormat: Text.PlainText
             x: leadText.x + leadText.implicitWidth + 12
             width: lr.width - x - tagText.implicitWidth - 20
             anchors.verticalCenter: parent.verticalCenter
@@ -247,6 +253,7 @@ FocusScope {
             color: T.frost
         }
         Text {
+            textFormat: Text.PlainText
             id: tagText
             anchors.right: parent.right
             anchors.rightMargin: 8
@@ -273,6 +280,7 @@ FocusScope {
         }
         Icon { name: chip.tool.id; x: 10; y: (chip.height - 18) / 2; width: 18; height: 18; color: chip.sug.asks ? T.alert : T.player }
         Text {
+            textFormat: Text.PlainText
             x: 38; y: chip.height / 2 - 15
             text: chip.tool.name
             renderType: Text.NativeRendering
@@ -280,6 +288,7 @@ FocusScope {
             color: chip.sug.asks ? T.alert : T.white
         }
         Text {
+            textFormat: Text.PlainText
             x: 38; y: chip.height / 2 + 1
             width: chip.width - 46
             elide: Text.ElideRight
@@ -309,6 +318,7 @@ FocusScope {
         }
         Icon { name: "group-" + gr.g.id; x: 22; y: 11; width: 22; height: 22; color: gr.on || gr.lit ? T.white : gr.ramp.sky }
         Text {
+            textFormat: Text.PlainText
             x: 56; y: 6
             text: gr.g.name
             renderType: Text.NativeRendering
@@ -345,6 +355,7 @@ FocusScope {
             spacing: 7
             Icon { name: pb.icon; width: 11; height: 11; anchors.verticalCenter: parent.verticalCenter; color: pb.lit ? T.white : T.sky }
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: pb.armed ? "CONFIRM" : pb.label
                 renderType: Text.NativeRendering
@@ -417,12 +428,14 @@ FocusScope {
                             id: words
                             spacing: 9
                             Text {
+                                textFormat: Text.PlainText
                                 text: "ARTEMIS"
                                 renderType: Text.CurveRendering
                                 font.family: T.font; font.pixelSize: 21; font.weight: 700; font.letterSpacing: 7
                                 color: T.neon
                             }
                             Text {
+                                textFormat: Text.PlainText
                                 text: "OS"
                                 renderType: Text.CurveRendering
                                 font.family: T.font; font.pixelSize: 21; font.weight: 300; font.letterSpacing: 7
@@ -446,6 +459,7 @@ FocusScope {
             Rectangle { anchors.fill: parent; color: T.a(T.base, 0.2); border.color: field.text.length ? T.mist : T.a(T.azure, field.activeFocus ? 0.68 : 0.42) }
             Icon { name: "search"; x: 9; y: 8; width: 14; height: 14; color: field.text.length ? T.white : T.sky }
             Text {
+                textFormat: Text.PlainText
                 visible: field.text === ""
                 x: 32
                 anchors.verticalCenter: parent.verticalCenter
@@ -552,6 +566,7 @@ FocusScope {
                     Rectangle { x: 8; y: 1; width: rr.width - 16; height: 22; color: rm.containsMouse ? T.a(T.royal, 0.3) : "transparent" }
                     Icon { name: rr.tool.id; x: 25; y: 5; width: 14; height: 14; color: rm.containsMouse ? T.white : s.ramp(rr.tool.group).sky }
                     Text {
+                        textFormat: Text.PlainText
                         x: 56
                         anchors.verticalCenter: parent.verticalCenter
                         text: rr.tool.name
@@ -578,6 +593,7 @@ FocusScope {
             spacing: 8
             Icon { name: "operator"; width: 13; height: 13; anchors.verticalCenter: parent.verticalCenter; color: T.sky }
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: s.pendingExit ? "ESC  /  CANCEL" : "OPERATOR"
                 renderType: Text.NativeRendering
@@ -585,6 +601,7 @@ FocusScope {
                 color: T.azure
             }
             Text {
+                textFormat: Text.PlainText
                 anchors.verticalCenter: parent.verticalCenter
                 text: s.pendingExit ? ({ signout: "SIGN OUT?", restart: "RESTART?", shutdown: "SHUT DOWN?" })[s.pendingExit] : s.world.operator.watch + " " + s.world.operator.time
                 renderType: Text.NativeRendering
@@ -646,6 +663,7 @@ FocusScope {
             visible: !s.searching
             Icon { name: "group-" + s.group; x: 20; y: 13; width: 26; height: 26; color: pane.ramp.mist }
             Text {
+                textFormat: Text.PlainText
                 x: 58; y: 9
                 text: pane.g.name
                 renderType: Text.NativeRendering
@@ -653,6 +671,7 @@ FocusScope {
                 color: T.white
             }
             Text {
+                textFormat: Text.PlainText
                 x: 58; y: 30
                 text: pane.g.purpose
                 renderType: Text.NativeRendering
@@ -708,6 +727,7 @@ FocusScope {
             readonly property int n: s.found.tools.length + s.found.assets.length + s.found.cases.length
             Icon { name: "search"; x: 22; y: 15; width: 22; height: 22; color: T.white }
             Text {
+                textFormat: Text.PlainText
                 x: 58; y: 9
                 text: "RESULTS"
                 renderType: Text.NativeRendering
@@ -715,6 +735,7 @@ FocusScope {
                 color: T.white
             }
             Text {
+                textFormat: Text.PlainText
                 x: 58; y: 30
                 text: results.n + " for \u201C" + s.found.query + "\u201D"
                 renderType: Text.NativeRendering
@@ -750,6 +771,7 @@ FocusScope {
         Rectangle { x: 20; y: pane.height - 33; width: pane.width - 40; height: 1; color: T.a(T.azure, 0.35) }
         Rectangle { visible: pane.showKey; x: 20; y: pane.height - 19; width: 5; height: 5; color: pane.ramp.mist }
         Text {
+            textFormat: Text.PlainText
             x: pane.showKey ? 31 : 20; y: pane.height - 25
             width: pane.width - x - 20 - (pane.showKey ? backgroundNote.width + 12 : 0)
             elide: Text.ElideRight
@@ -759,6 +781,7 @@ FocusScope {
             color: s.hint !== "" ? T.frost : T.a(T.mist, 0.74)
         }
         Text {
+            textFormat: Text.PlainText
             id: backgroundNote
             visible: pane.showKey && !s.here; anchors.right: parent.right; anchors.rightMargin: 20
             y: pane.height - 25; text: "Active tools run in the background"

@@ -68,6 +68,7 @@ Item {
     }
 
     component Label: Text {
+        textFormat: Text.PlainText
         renderType: Text.NativeRendering
         font.family: T.font; font.pixelSize: 11; font.weight: 600
         color: T.mist

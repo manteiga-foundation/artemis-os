@@ -7,7 +7,24 @@ import "Theme.js" as T
 FocusScope {
     id: a
     property var flow: null             // Quickshell's AuthFlow
-    property bool failed: flow ? flow.failed : false
+    property string me: ""              // the account of this session
+    property bool answered: false       // changing account ends a session too; only an answer is refused
+    property bool failed: flow !== null && answered && flow.failed
+    readonly property int accounts: flow ? flow.identities.length : 0
+    onFlowChanged: { secret.text = ""; answered = false; own(); }
+    // polkit lists every administrator. The one at the keyboard is asked first.
+    function own() {
+        if (!flow) return;
+        for (var i = 0; i < flow.identities.length; i++)
+            if (!flow.identities[i].isGroup && flow.identities[i].string === me) { flow.selectedIdentity = flow.identities[i]; return; }
+    }
+    function other() {
+        if (accounts < 2) return;
+        secret.text = ""; answered = false;
+        for (var i = 0; i < accounts; i++)
+            if (flow.identities[i] === flow.selectedIdentity) { flow.selectedIdentity = flow.identities[(i + 1) % accounts]; break; }
+        secret.forceActiveFocus();
+    }
     signal cancel()
     width: 470
     height: 232 + (said.visible ? 24 : 0)
@@ -17,6 +34,7 @@ FocusScope {
         if (!flow || !flow.isResponseRequired) return;
         var value = secret.text;
         secret.text = "";
+        answered = true;
         flow.submit(value);
     }
     Keys.onEscapePressed: { secret.text = ""; cancel(); }
@@ -61,6 +79,7 @@ FocusScope {
             font.family: T.mono; font.pixelSize: 16; color: T.white; clip: true; focus: true
             enabled: a.flow !== null
             onAccepted: a.give()
+            Keys.onTabPressed: a.other()
         }
     }
     Words { id: said; visible: a.failed || (a.flow !== null && a.flow.supplementaryMessage !== ""); x: 24; y: 166; width: a.width - 48; elide: Text.ElideRight; font.pixelSize: 13; color: T.alert; text: a.failed ? "That password was not accepted. Try again or cancel." : a.flow ? a.flow.supplementaryMessage : "" }
@@ -70,5 +89,6 @@ FocusScope {
         Press { label: "CANCEL"; onPressed: { secret.text = ""; a.cancel(); } }
         Press { label: "ALLOW"; lead: true; onPressed: a.give() }
     }
-    Small { x: 24; y: a.height - 40; text: "ESC CANCELS"; font.pixelSize: 9; color: T.steel.azure }
+    Press { visible: a.accounts > 1; x: 24; y: a.height - 48; label: "OTHER ACCOUNT"; onPressed: a.other() }
+    Small { visible: a.accounts < 2; x: 24; y: a.height - 40; text: "ESC CANCELS"; font.pixelSize: 9; color: T.steel.azure }
 }

@@ -158,6 +158,7 @@ Item {
                 color: T.azure
             }
             Text {
+                textFormat: Text.PlainText
                 id: val
                 text: s.value
                 renderType: Text.NativeRendering
@@ -166,6 +167,7 @@ Item {
                 color: T.white
             }
             Text {
+                textFormat: Text.PlainText
                 visible: s.plus !== ""
                 text: s.plus
                 renderType: Text.NativeRendering
@@ -194,6 +196,7 @@ Item {
         Behavior on y { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: 130 } }
         Text {
+            textFormat: Text.PlainText
             visible: h.compact < 7
             text: st.time.day
             renderType: Text.NativeRendering
@@ -202,6 +205,7 @@ Item {
             color: T.mist
         }
         Text {
+            textFormat: Text.PlainText
             visible: h.compact < 7
             text: "//"
             renderType: Text.NativeRendering
@@ -215,12 +219,13 @@ Item {
             glow: T.a(T.azure, 0.7); blur: 1.0; blurMax: 20; pad: 14
             Row {
                 id: digits
-                Text { id: hh; text: st.time.hh; renderType: Text.NativeRendering; font.family: T.mono; font.pixelSize: 16; font.weight: 500; font.letterSpacing: 1.04; color: T.white }
+                Text { textFormat: Text.PlainText; id: hh; text: st.time.hh; renderType: Text.NativeRendering; font.family: T.mono; font.pixelSize: 16; font.weight: 500; font.letterSpacing: 1.04; color: T.white }
                 Text { text: ":"; opacity: st.dim ? 0.15 : 1; renderType: Text.NativeRendering; font: hh.font; color: T.white }
-                Text { text: st.time.mm; renderType: Text.NativeRendering; font: hh.font; color: T.white }
+                Text { textFormat: Text.PlainText; text: st.time.mm; renderType: Text.NativeRendering; font: hh.font; color: T.white }
             }
         }
         Text {
+            textFormat: Text.PlainText
             text: st.zone
             renderType: Text.NativeRendering
             anchors.verticalCenter: parent.verticalCenter
@@ -320,7 +325,7 @@ Item {
                 opacity: 0
                 Repeater {
                     model: h.ladder
-                    Text { text: modelData; font: word.font }
+                    Text { textFormat: Text.PlainText; text: modelData; font: word.font }
                 }
             }
             Row {
@@ -473,7 +478,7 @@ Item {
             implicitHeight: 29
             implicitWidth: presence.implicitWidth + 24
             Layout.alignment: Qt.AlignVCenter
-            Text { id: longest; visible: false; text: h.stateWords.waiting; font: stateWord.font }
+            Text { textFormat: Text.PlainText; id: longest; visible: false; text: h.stateWords.waiting; font: stateWord.font }
             Chamfer {
                 anchors.fill: parent
                 cut: 6
@@ -529,6 +534,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     color: T.alert
                     Text {
+                        textFormat: Text.PlainText
                         text: String(h.world.waitingOnYou)
                         anchors.centerIn: parent
                         renderType: Text.NativeRendering
@@ -565,7 +571,7 @@ Item {
                 Accessible.onPressAction: h.toggleNotices()
                 Chamfer { visible: nm.containsMouse || h.unread > 0; anchors.fill: parent; fill: nm.containsMouse ? T.a(T.royal, 0.4) : T.a(T.base, 0.2); border: h.unread > 0 ? T.a(T.mist, 0.85) : T.a(T.azure, 0.5) }
                 Icon { name: h.quiet ? "notices-quiet" : "notices"; x: 7; y: 7; width: 16; height: 16; color: nm.containsMouse || h.unread > 0 ? T.white : T.sky }
-                Text { visible: h.unread > 0; x: 28; anchors.verticalCenter: parent.verticalCenter; text: h.unread > 9 ? "9+" : String(h.unread); renderType: Text.NativeRendering; font.family: T.mono; font.pixelSize: 13; font.weight: 500; color: T.white }
+                Text { textFormat: Text.PlainText; visible: h.unread > 0; x: 28; anchors.verticalCenter: parent.verticalCenter; text: h.unread > 9 ? "9+" : String(h.unread); renderType: Text.NativeRendering; font.family: T.mono; font.pixelSize: 13; font.weight: 500; color: T.white }
                 MouseArea { id: nm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: h.toggleNotices() }
             }
             IconButton { icon: "speaker"; label: "Sound"; tool: "sound"; anchors.verticalCenter: parent.verticalCenter }
@@ -590,6 +596,7 @@ Item {
                     spacing: 9
                     anchors.verticalCenter: parent.verticalCenter
                     Text {
+                        textFormat: Text.PlainText
                         text: "SYS"
                         renderType: Text.NativeRendering
                         anchors.verticalCenter: parent.verticalCenter

@@ -177,9 +177,9 @@ ShellRoot {
                 watch: { open: root.watchOpen, line: root.localWorld.line, condition: root.localWorld.condition, reasons: root.localWorld.reasons.map(function (r) { return r.id; }),
                          gaps: root.localWorld.sources.filter(function (s) { return !s.ok; }).map(function (s) { return s.id; }), doors: root.localWorld.doors, peers: root.localWorld.peers,
                          refused: root.localWorld.refused, signals: root.localWorld.pulse.now, expected: expected.doors },
-                notices: { list: root.listOpen, unread: root.box.unread, quiet: root.box.quiet, kept: root.box.kept.length, serving: true,
+                notices: { list: root.listOpen, unread: root.box.unread, quiet: root.box.quiet, kept: root.box.kept.length, serving: true, words: glass.dry ? root.box.kept.slice(0, 3).map(function (n) { return { title: n.title, body: n.body }; }) : [],
                            standing: Announced.standing(root.box, root.noticeNow).map(function (n) { return n.id; }) },
-                level: root.world.level, shown: levelBar.shown ? levelBar.what + " " + levelBar.figure : "", authority: { registered: agent.isRegistered, asking: agent.isActive },
+                level: root.world.level, shown: levelBar.shown ? levelBar.what + " " + levelBar.figure : "", authority: { registered: agent.isRegistered, asking: agent.isActive, account: agent.flow && agent.flow.selectedIdentity ? agent.flow.selectedIdentity.string : "", accounts: agent.flow ? agent.flow.identities.length : 0, refused: authority.failed },
                 minute: root.minute, condition: root.world.condition,
                 artemis: root.world.artemis.state, waiting: root.world.waitingOnYou,
                 startOpen: root.startOpen, cardPinned: root.cardPinned,
@@ -289,6 +289,7 @@ ShellRoot {
                 x: 16; y: 15
                 spacing: 8
                 Text {
+                    textFormat: Text.PlainText
                     text: "THIS MACHINE  /  " + header.reading.status + "  " + header.reading.utc
                     font.family: T.mono; font.pixelSize: 11; color: T.ice
                 }
@@ -299,6 +300,7 @@ ShellRoot {
                         readonly property var r: header.sysRows[index]
                         spacing: 10
                         Text {
+                            textFormat: Text.PlainText
                             text: line.r[0]
                             width: 30
                             anchors.verticalCenter: parent.verticalCenter
@@ -307,6 +309,7 @@ ShellRoot {
                             color: T.azure
                         }
                         Text {
+                            textFormat: Text.PlainText
                             text: line.r[1]
                             width: 190
                             fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9
@@ -389,6 +392,22 @@ ShellRoot {
         persistenceSupported: true
         onNotification: n => {
             n.tracked = true;
+            root.announce(n);
+            // A sender that uses its own number again changes this object in place, without a word here.
+            var again = function () { root.renew(n.id); };
+            [n.summaryChanged, n.bodyChanged, n.urgencyChanged, n.actionsChanged, n.expireTimeoutChanged].forEach(function (s) { s.connect(again); });
+            n.closed.connect(function (reason) { if (reason === NotificationCloseReason.CloseRequested) root.box = Announced.remove(root.box, n.id); });
+        }
+    }
+    // Several words of one notice change together: they are read once, when all have.
+    property var renewed: []
+    function renew(id) { if (renewed.indexOf(id) < 0) renewed.push(id); Qt.callLater(readAgain); }
+    function readAgain() {
+        var ids = renewed;
+        renewed = [];
+        ids.forEach(function (id) { var n = root.live(id); if (n) root.announce(n); });
+    }
+    function announce(n) {
             root.noticeNow = Date.now();
             // notify-send names its icon in the image hint; a picture sent as data is not drawn.
             var hinted = String(n.image || "").indexOf("image://icon/") === 0 ? String(n.image).slice(13).split("?")[0] : "";
@@ -398,8 +417,9 @@ ShellRoot {
                 urgency: n.urgency === NotificationUrgency.Critical ? "critical" : "normal",
                 actions: n.actions.filter(function (a) { return a.identifier !== "default"; }).map(function (a) { return { id: a.identifier, text: a.text }; })
             }, root.noticeNow);
-            n.closed.connect(function (reason) { if (reason === NotificationCloseReason.CloseRequested) root.box = Announced.remove(root.box, n.id); });
-        }
+            // What has left the list can no longer be answered, and its sender is told so.
+            var kept = root.box.kept.map(function (k) { return k.id; });
+            server.trackedNotifications.values.slice().forEach(function (t) { if (kept.indexOf(t.id) < 0) t.expire(); });
     }
     PanelWindow {
         visible: noticePile.items.length > 0 || root.listOpen
@@ -485,6 +505,7 @@ ShellRoot {
             id: authority
             anchors.centerIn: parent
             flow: agent.flow
+            me: Quickshell.env("USER") || ""
             onCancel: if (agent.flow) agent.flow.cancelAuthenticationRequest()
         }
     }

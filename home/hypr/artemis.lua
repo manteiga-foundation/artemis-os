@@ -61,6 +61,13 @@ function artemis.apply()
     })
 end
 
+-- What nixos/arrival.nix writes from the machine's configuration; US where there is nothing to read.
+function artemis.keyboard()
+    local found, keys = pcall(dofile, "/etc/artemis/keyboard.lua")
+    keys = found and type(keys) == "table" and keys or {}
+    return { layout = keys.layout or "us", variant = keys.variant or "", model = keys.model or "", options = keys.options or "" }
+end
+
 -- A title bar on every window (the hyprbars plugin, the system's: nixos/desktop.nix): the
 -- window's own title at the left; at the right minimise, maximise and close, drawn as marks
 -- with no disc behind them (the plugin draws a button as a disc, and nothing here is round).

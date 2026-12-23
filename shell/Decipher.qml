@@ -4,6 +4,7 @@ import QtQuick
 import "Theme.js" as T
 
 Text {
+    textFormat: Text.PlainText
     id: t
     property string value: ""
     property bool active: false

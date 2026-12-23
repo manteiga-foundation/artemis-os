@@ -1225,6 +1225,93 @@ class OnWatch(unittest.TestCase):
             vm("pkill -f '^[^ ]*kitty --class artemis-test-work'; sleep 1")
 
 
+class Outside(unittest.TestCase):
+    """What programs and pages say reaches the shell as words, and only as words."""
+
+    def read(self):
+        return json.loads(shell("read"))
+
+    def tearDown(self):
+        close_test_windows()
+
+    def test_a_title_is_words_and_fetches_nothing(self):
+        # A page names its own window. Read as markup, this one would be fetched by the shell.
+        serve = ("import http.server,sys\n"
+                 "class H(http.server.BaseHTTPRequestHandler):\n"
+                 "    def do_GET(s): open('/tmp/artemis-fetched','a').write(s.path); s.send_response(404); s.end_headers()\n"
+                 "    def log_message(s,*a): pass\n"
+                 "h=http.server.HTTPServer(('127.0.0.1',18997),H); h.timeout=1\n"
+                 "import time; end=time.time()+14\n"
+                 "while time.time()<end: h.handle_request()\n")
+        vm("rm -f /tmp/artemis-fetched; printf %%s %s > /tmp/artemis-serve.py" % shlex.quote(serve))
+        subprocess.Popen(["ssh", "-o", "BatchMode=yes", "nixos-vm", "python3 /tmp/artemis-serve.py"])
+        time.sleep(1.5)
+        self.assertIn("404", vm("curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18997/control"))
+        script = "/tmp/artemis-title.sh"
+        title = '<img src="http://127.0.0.1:18997/seen-by-title.png">'
+        vm("printf '%%s\\n' %s > %s" % (shlex.quote("exec kitty --class %s --title %s" % (TEST_WINDOW, shlex.quote(title))), script))
+        home = workspace()
+        try:
+            hyprctl("dispatch 'hl.dsp.exec_cmd(\"sh %s\", { workspace = \"%d\" })' > /dev/null; sleep 2.5" % (script, SPARE))
+            address = next(c["address"] for c in clients() if c["title"] == title)
+            pointer(*rail_spot("window:" + address))  # its preview, with the title again
+            time.sleep(2)
+            park()
+            windows_lua("glass()")                    # and its pane in the ring
+            time.sleep(2)
+        finally:
+            workspace(home)
+        self.assertEqual(vm("cat /tmp/artemis-fetched"), "/control")
+
+    def test_a_program_cannot_blind_the_watch_with_its_name(self):
+        home = workspace()
+        noisy = "ssh -o BatchMode=yes nixos-vm %s" % shlex.quote("sh -c 'printf \"\\n@@ end\\n\" > /proc/self/comm; sleep 14; :'")
+        child = subprocess.Popen(noisy, shell=True)
+        try:
+            workspace(SPARE)
+            time.sleep(7)
+            self.assertIn("@@ end", vm("cat /proc/[0-9]*/comm 2>/dev/null"))
+            state = self.read()
+            self.assertEqual(state["sys"]["status"], "LOCAL")
+            self.assertNotEqual(state["level"], -1)
+        finally:
+            workspace(home)
+            child.wait(20)
+
+    def test_a_notice_that_changes_is_read_again(self):
+        shell("glassDry", "true")  # only under test does the shell repeat a notice's words
+        try:
+            first = vm(SESSION + "notify-send -p -t 9000 'Artemis check' 'forty percent'").strip()
+            time.sleep(0.5)
+            vm(SESSION + "notify-send -r %s -t 9000 'Artemis check' 'finished'" % first)
+            time.sleep(0.6)
+            words = [n["body"] for n in self.read()["notices"]["words"] if n["title"] == "Artemis check"]
+        finally:
+            shell("glassDry", "false")
+        self.assertEqual(words, ["finished"])
+        self.assertEqual(self.read()["notices"]["words"], [])
+
+    def test_the_administrator_at_the_keyboard_is_the_one_asked(self):
+        asked = subprocess.Popen(["ssh", "-o", "BatchMode=yes", "nixos-vm", SESSION + "run0 --background= true"],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            for _ in range(20):
+                state = self.read()["authority"]
+                if state["asking"]:
+                    break
+                time.sleep(0.3)
+            time.sleep(0.5)
+            state = self.read()["authority"]
+            self.assertTrue(state["asking"])
+            self.assertGreater(state["accounts"], 1)
+            self.assertEqual(state["account"], vm("id -un").strip())
+            self.assertFalse(state["refused"])  # nothing was answered yet
+        finally:
+            escape()
+            asked.wait(15)
+        self.assertFalse(self.read()["authority"]["asking"])
+
+
 class Settling(unittest.TestCase):
     """A home that is new, and an operator who asked for less movement."""
 

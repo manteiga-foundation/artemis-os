@@ -285,12 +285,14 @@ hl.config({
 ---- INPUT ----
 ---------------
 
+-- The machine's own keyboard (services.xserver.xkb in its NixOS configuration), as at the greeter.
+local keys = require("artemis").keyboard()
 hl.config({
     input = {
-        kb_layout  = "us",
-        kb_variant = "",
-        kb_model   = "",
-        kb_options = "",
+        kb_layout  = keys.layout,
+        kb_variant = keys.variant,
+        kb_model   = keys.model,
+        kb_options = keys.options,
         kb_rules   = "",
 
         follow_mouse = 1,

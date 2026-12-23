@@ -36,7 +36,12 @@ export function add(box, n, now) {
     icon: n.icon || '', critical: n.urgency === 'critical', at: now, until: stays ? 0 : now + stay,
     actions: (n.actions || []).slice(0, 3).map((a) => ({ id: a.id, text: plain(a.text).slice(0, 24) })).filter((a) => a.text),
   };
-  const kept = [item].concat(box.kept.filter((x) => x.id !== n.id)).slice(0, KEEP);
+  const kept = [item].concat(box.kept.filter((x) => x.id !== n.id));
+  // Room is made by what can be missed; what still needs the operator goes last.
+  while (kept.length > KEEP) {
+    const missable = kept.findLastIndex((x) => !x.critical || x.away);
+    kept.splice(missable > 0 ? missable : kept.length - 1, 1);
+  }
   return Object.assign({}, box, { kept, unread: Math.min(kept.length, box.unread + 1) });
 }
 

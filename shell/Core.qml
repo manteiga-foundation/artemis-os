@@ -265,6 +265,7 @@ Item {
 
     // --- Over the scene ------------------------------------------------------------------------
     component Cap: Text {
+        textFormat: Text.PlainText
         renderType: Text.CurveRendering
         font.family: T.font; font.pixelSize: Math.round(7.5 * core.k); font.weight: 600; font.letterSpacing: 1.3 * core.k
         color: T.sky

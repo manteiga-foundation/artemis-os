@@ -37,6 +37,21 @@ test('quiet holds everything but what needs the operator', () => {
   expect(Notices.read(box).unread).toBe(0);
 });
 
+test('what needs the operator is not pushed out by what does not', () => {
+  let box = Notices.add(Notices.empty(), n(1, { urgency: 'critical' }), 0);
+  for (let i = 2; i <= 90; i++) box = Notices.add(box, n(i), i);
+  expect(box.kept.length).toBe(Notices.KEEP);
+  expect(Notices.standing(box, 100).map(x => x.id)).toContain(1);
+  // Answered, it is a line like any other.
+  box = Notices.dismiss(box, 1);
+  for (let i = 91; i <= 140; i++) box = Notices.add(box, n(i), i);
+  expect(box.kept.some(x => x.id === 1)).toBe(false);
+  // A sender that calls everything critical does not grow the list either.
+  for (let i = 200; i <= 300; i++) box = Notices.add(box, n(i, { urgency: 'critical' }), i);
+  expect(box.kept.length).toBe(Notices.KEEP);
+  expect(box.kept[0].id).toBe(300);
+});
+
 test('the stack is short, the list bounded, and both can be emptied', () => {
   let box = Notices.empty();
   for (let i = 1; i <= 80; i++) box = Notices.add(box, n(i, { at: i }), i);

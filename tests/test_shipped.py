@@ -41,6 +41,24 @@ class Shipped(unittest.TestCase):
         self.assertNotRegex(text, r'(?m)^\s*path\s*=\s*screenshot')
         self.assertNotRegex(text, r'(?m)^\s*blur_passes\s*=\s*[1-9]')
 
+    def test_words_from_outside_are_never_read_as_markup(self):
+        # Qt guesses: a title such as <img src="http://..."> would be fetched by the shell itself.
+        loose = []
+        for name in sorted(n for n in FILES if n.startswith('shell/') and n.endswith('.qml')):
+            text = (ROOT / name).read_text()
+            for found in re.finditer(r'(?<![\w.])(Text|TextEdit|TextArea)\s*\{', text):
+                depth, end = 0, found.end() - 1
+                for end in range(found.end() - 1, len(text)):
+                    depth += (text[end] == '{') - (text[end] == '}')
+                    if not depth:
+                        break
+                body = text[found.end():end]
+                said = re.search(r'(?<![\w.])text:\s*("[^"\n]*")?\s*([;\n}]|$)?', body)
+                literal = said and said[1] and said[2] is not None
+                if 'textFormat: Text.PlainText' not in body and not literal:
+                    loose.append('%s:%d' % (name, text.count('\n', 0, found.start()) + 1))
+        self.assertFalse(loose, '\n'.join(loose))
+
     def test_the_editor_scheme_is_one_gtksourceview_accepts(self):
         scheme = xml.parse(ROOT / 'home/gtksourceview-5/artemis.xml').getroot()
         self.assertEqual(scheme.get('version'), '1.0')

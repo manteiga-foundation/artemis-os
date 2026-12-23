@@ -34,7 +34,7 @@ let
     export QML_IMPORT_PATH=/run/current-system/sw/lib/qt-6/qml
     unset QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE
     rm -f "$ARTEMIS_LOCK_READY"
-    ${lib.getExe pkgs.quickshell} -p /etc/xdg/quickshell/artemis/lock.qml > "$XDG_RUNTIME_DIR/artemis-lock.log" 2>&1 &
+    ${lib.getExe pkgs.quickshell} -p /etc/xdg/quickshell/artemis/lock.qml > "$XDG_RUNTIME_DIR/artemis-lock.log" 2>&1 9>&- & # nothing it leaves behind may hold the claim
     screen=$!
     for _ in $(seq 25); do
       [ -e "$ARTEMIS_LOCK_READY" ] && break
@@ -128,6 +128,10 @@ in
     environment.systemPackages = [ session lock ];
     security.pam.services.artemis-lock = { };
     environment.etc."artemis/display" = lib.mkIf (config.artemis.display != null) { text = config.artemis.display + "\n"; };
+    # Read by home/hypr/artemis.lua. JSON strings are Lua strings for anything a layout is called.
+    environment.etc."artemis/keyboard.lua".text = with config.services.xserver.xkb; ''
+      return { layout = ${builtins.toJSON layout}, variant = ${builtins.toJSON variant}, model = ${builtins.toJSON model}, options = ${builtins.toJSON options} }
+    '';
     environment.etc."artemis/lock-when-idle".text = if config.artemis.lockWhenIdle then "on\n" else "off\n";
   };
 }

@@ -145,6 +145,7 @@ Item {
 
     // --- Type ----------------------------------------------------------------------------------
     component Txt: Text {
+        textFormat: Text.PlainText
         renderType: Text.CurveRendering
         font.family: T.font; font.pixelSize: 10; font.weight: 600; font.letterSpacing: 0.7
         color: T.sky

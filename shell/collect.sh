@@ -10,6 +10,7 @@
 # The journal is counted here, not passed on: no message, name or address leaves this script.
 every=${1:-2}
 light=${2:-}
+proc=/proc
 turn=0
 journal() {
   now=$(date +%s)
@@ -22,10 +23,16 @@ journal() {
     | awk '{ n[int($1 / 60)]++ } END { for (k in n) if (k > 0) print "m", k, n[k] }'
   journalctl --system -q --no-pager -o short-unix -p err --since "@$((now - 3600))" 2>/dev/null \
     | awk '{ n[int($1 / 60)]++ } END { for (k in n) if (k > 0) print "e", k, n[k] }'
-  # Refused sign-ins of the last day: at the machine, by ssh, sudo or the lock.
-  journalctl --system -q --no-pager -o short-unix --since "@$((now - 86400))" SYSLOG_FACILITY=4 SYSLOG_FACILITY=10 \
+  # Refused sign-ins of the last day: at the machine, by ssh, sudo or the lock. The lock is the operator's
+  # own program, so what it is told is in the operator's journal: this one asks for both.
+  journalctl -q --no-pager -o short-unix --since "@$((now - 86400))" SYSLOG_FACILITY=4 SYSLOG_FACILITY=10 \
     -g 'authentication failure|Failed (password|publickey|keyboard)|Invalid user' 2>/dev/null \
     | awk '{ t = int($1); if (t > 0 && t != last && n++ < 200) print "r", t; last = t }'
+}
+# The firewall by any of its services: NixOS keeps it in `firewall`, or in `nftables` where that is chosen.
+firewall() {
+  states=$(systemctl is-active firewall nftables firewalld ufw 2>/dev/null)
+  case " $(echo $states) " in "  ") ;; *" active "*) echo active ;; *) echo inactive ;; esac
 }
 while :; do
   echo "@@ time"; date +%s.%N | cut -c1-14
@@ -37,7 +44,8 @@ while :; do
   echo "@@ load"; cat /proc/loadavg
   echo "@@ uptime"; cat /proc/uptime
   if [ -z "$light" ]; then
-    echo "@@ procs"; cat /proc/[0-9]*/stat 2>/dev/null
+    # A program chooses its own name, line breaks included: one record a file, and one line a record.
+    echo "@@ procs"; grep -ahzs '' "$proc"/[0-9]*/stat | tr '\n\0' ' \n'
     echo "@@ owners"; stat -c '%n %U' /proc/[0-9]* 2>/dev/null
   fi
   echo "@@ listen"; ss -Hltnu 2>/dev/null && echo "@@ listen-read"
@@ -51,7 +59,7 @@ while :; do
     echo "kernel $(uname -r)"
     ( . /etc/os-release 2>/dev/null; echo "os $PRETTY_NAME" )
     echo "generation $(readlink /nix/var/nix/profiles/system 2>/dev/null)"
-    echo "firewall $(systemctl is-active firewall 2>/dev/null)"
+    echo "firewall $(firewall)"
     echo "user $(id -un)"
     echo "page $(getconf PAGESIZE)"
   fi
