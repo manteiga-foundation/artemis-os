@@ -1289,13 +1289,14 @@ class Outside(unittest.TestCase):
             child.wait(20)
 
     def test_a_notice_that_changes_is_read_again(self):
+        title = "Artemis check %d" % time.time()
         shell("glassDry", "true")  # only under test does the shell repeat a notice's words
         try:
-            first = vm(SESSION + "notify-send -p -t 9000 'Artemis check' 'forty percent'").strip()
+            first = vm(SESSION + "notify-send -p -t 9000 '%s' 'forty percent'" % title).strip()
             time.sleep(0.5)
-            vm(SESSION + "notify-send -r %s -t 9000 'Artemis check' 'finished'" % first)
+            vm(SESSION + "notify-send -r %s -t 9000 '%s' 'finished'" % (first, title))
             time.sleep(0.6)
-            words = [n["body"] for n in self.read()["notices"]["words"] if n["title"] == "Artemis check"]
+            words = [n["body"] for n in self.read()["notices"]["words"] if n["title"] == title]
         finally:
             shell("glassDry", "false")
         self.assertEqual(words, ["finished"])

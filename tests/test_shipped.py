@@ -22,10 +22,13 @@ class Shipped(unittest.TestCase):
         self.assertEqual({n for n in names if 'nixos/splash/' + n not in FILES}, set())
 
     def test_every_system_path_in_a_configuration_exists(self):
+        system = '\n'.join((ROOT / n).read_text() for n in FILES if n.startswith('nixos/') and n.endswith('.nix'))
         for name in sorted(FILES):
             if not name.startswith(('home/', 'nixos/')) or name.endswith(('.png', '.md')):
                 continue
             for path in re.findall(r'/etc/(?:xdg|artemis)/[\w./-]+\.\w+', (ROOT / name).read_text()):
+                if '"%s".text' % path[len('/etc/'):] in system:
+                    continue  # written by the system from the machine's own configuration
                 home = next((h for h in HOMES if path.startswith(h)), None)
                 if home:
                     self.assertIn(HOMES[home] + path[len(home):], FILES, f'{name} names {path}')
