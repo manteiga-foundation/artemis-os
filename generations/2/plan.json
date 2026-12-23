@@ -10,27 +10,12 @@
       "action": "Snapshot the current VM and use it as a builder with a separate candidate environment. Resolve Office and System selections against installed desktop IDs. Label missing or simulated actions, never run a sample command. Do not replace the live shell or switch the system profile.",
       "acceptance": "Verify the declared app closure on ARM Linux, exercise grouped rows, search and recent entries, confirm actual app windows in an isolated session and distinguish uninstalled, unsupported and sample items.",
       "depends": [],
-      "evidence": [
-        "apps.md",
-        "windows.json"
-      ],
+      "evidence": ["apps.md", "windows.json"],
       "changes": [
-        {
-          "kind": "added",
-          "summary": "Office and System open registered applications directly. Software and the Glass All control open Local Apps."
-        },
-        {
-          "kind": "added",
-          "summary": "The ARM profile adds an office suite, mail, calendar, messaging, web meetings, notes, document and development tools and system clients."
-        },
-        {
-          "kind": "fixed",
-          "summary": "The Glass keeps the terminal visible in large registries and reports only reachable shortcut coordinates."
-        },
-        {
-          "kind": "fixed",
-          "summary": "Missing firewall service status no longer appears as a confirmed outage."
-        }
+        {"kind":"added", "summary":"Office and System open registered applications directly. Software and the Glass All control open Local Apps."},
+        {"kind":"added", "summary":"The ARM profile adds an office suite, mail, calendar, messaging, web meetings, notes, document and development tools and system clients."},
+        {"kind":"fixed", "summary":"The Glass keeps the terminal visible in large registries and reports only reachable shortcut coordinates."},
+        {"kind":"fixed", "summary":"Missing firewall service status no longer appears as a confirmed outage."}
       ],
       "next": ""
     },
@@ -41,20 +26,8 @@
       "finding": "The repeated compositor test dispatched Calendar but no window appeared. The profile lacked session bus activation for the calendar backend; the test environment also lacked zoneinfo. Existing Lua bindings referred to missing brightnessctl and playerctl binaries.",
       "action": "Check pinned desktop dependencies in nixos/desktop.nix. Exercise Calendar from an empty offline home and test shortcut binary availability without changing real hardware settings.",
       "acceptance": "All 25 grouped programs map expected windows in one fresh session. Media command providers run in the closure and the local calendar backend activates.",
-      "depends": [
-        "menu-links"
-      ],
-      "evidence": [
-        "apps.md",
-        "candidate.json"
-      ],
-      "changes": [
-        {
-          "kind": "fixed",
-          "summary": "Calendar can activate its local source registry and calendar factory; volume, playback and brightness shortcuts have command providers."
-        }
-      ],
-      "next": ""
+      "depends": ["menu-links"],
+      "evidence": ["apps.md", "candidate.json"], "changes": [{"kind":"fixed", "summary":"Calendar can activate its local source registry and calendar factory; volume, playback and brightness shortcuts have command providers."}], "next": ""
     },
     {
       "id": "header-links",
@@ -62,20 +35,7 @@
       "finding": "Header.qml has two icon buttons that only react to hover.",
       "action": "Use the existing System IDs and registry. Fall back to the System group if a program disappears; never assume a launch succeeded.",
       "acceptance": "Both controls emit the correct request at compact and full widths, and map the expected application windows on the private desktop.",
-      "status": "done",
-      "depends": [
-        "menu-links"
-      ],
-      "evidence": [
-        "apps.md"
-      ],
-      "changes": [
-        {
-          "kind": "fixed",
-          "summary": "The speaker and cog open Sound and appearance settings from the header."
-        }
-      ],
-      "next": ""
+      "status": "done", "depends": ["menu-links"], "evidence": ["apps.md"], "changes": [{"kind":"fixed", "summary":"The speaker and cog open Sound and appearance settings from the header."}], "next": ""
     },
     {
       "id": "session-links",
@@ -83,21 +43,7 @@
       "finding": "The four footer buttons only select catalogue IDs. No locker is installed.",
       "action": "Declare the NixOS locker and connect the three exits to the existing local actions. Arm only inside the current menu, require a separate confirmation and cancel on dismissal, timeout or navigation.",
       "acceptance": "Qt verifies cancellation and explicit confirmation. Exercise dispatch only in a private dry run. No real lock, logout, restart or shutdown on the builder.",
-      "status": "done",
-      "depends": [
-        "menu-links"
-      ],
-      "evidence": [
-        "apps.md",
-        "confirm.png"
-      ],
-      "changes": [
-        {
-          "kind": "added",
-          "summary": "The Start footer offers Lock and confirmed session exits. Escape cancels the pending action."
-        }
-      ],
-      "next": ""
+      "status": "done", "depends": ["menu-links"], "evidence": ["apps.md", "confirm.png"], "changes": [{"kind":"added", "summary":"The Start footer offers Lock and confirmed session exits. Escape cancels the pending action."}], "next": ""
     },
     {
       "id": "boot-smoke",
@@ -106,26 +52,16 @@
       "finding": "The existing ARM VM lacks /dev/kvm. Its QEMU offers TCG and the pinned NixOS VM module can make a private store image.",
       "action": "Add a separate lab-only direct kernel boot check under generations/2. Do not add an account or change the target system.",
       "acceptance": "Observe an independent kernel and init, verify the workbench, shell and greeter service inside the new guest and shut it down. Not an installer or graphical login check.",
-      "depends": [
-        "menu-links"
-      ],
-      "evidence": [
-        "boot.nix",
-        "verification.md"
-      ],
-      "changes": [
-        {
-          "kind": "added",
-          "summary": "A noninteractive ARM test checks the greeter and Nix registration in an offline guest with a private store image."
-        }
-      ],
+      "depends": ["menu-links"],
+      "evidence": ["boot.nix", "verification.md"],
+      "changes": [{"kind":"added", "summary":"A noninteractive ARM test checks the greeter and Nix registration in an offline guest with a private store image."}],
       "next": ""
     },
     {
       "id": "baseline",
       "goal": "Reconstruct this generation from code, previous release records, VM and tests. Separate live, scripted, broken and absent. Capture user journeys and costs before changing anything.",
-      "status": "active",
-      "finding": "docs/lab.md describes a reference profile, not installed state. The operator has approved the current VM, so a real compositor baseline is possible: 67 of 68 desktop checks pass at 1600 x 1000. The failure is real: the header drops SYS, its only live cell, before any sample figure. The suite can also pull an operator window out of the minimised set.",
+      "status": "blocked",
+      "finding": "docs/lab.md describes a reference profile, not installed state.",
       "action": "Preserve base tests and log guest inventory, launches and costs in baseline.md.",
       "acceptance": "Snapshot, profile, package list, two scales and covered/idle measurements before guest changes.",
       "depends": [],
@@ -133,21 +69,19 @@
         "baseline.md"
       ],
       "changes": [],
-      "next": "Measure Generation 1 in the guest at the same size for a matched comparison."
+      "next": "Builder, snapshot and base closure verified. Capture matched graphical baseline costs and original desktop gates in an isolated Hyprland login, not the operator session."
     },
     {
       "id": "os",
       "goal": "Compare supported NixOS releases and nixpkgs revisions against the actual target. Pin the chosen source. Build and boot the update; preserve stateVersion, check kernel, graphics, login and plugin compatibility.",
-      "status": "done",
+      "status": "blocked",
       "finding": "candidate.nix uses builder defaults; 26.11 outlasts 26.05.",
-      "action": "Pin NixOS 26.11.3221 (1fbe61b5b277). Move the shell and desktop files into the system closure so that a NixOS rollback also returns the desktop. Install the reference profile in a fresh Parallels guest with its own disk and account.",
-      "acceptance": "The installed guest boots from its own disk, reaches the greeter, signs in with a throwaway account and shows the Glass on a GPU. stateVersion stays 26.11.",
+      "action": "Pin release input per baseline.md; integrate home and shell in portable profile separate from lab labels.",
+      "acceptance": "Fresh boot, stateVersion unchanged, graphics, greeter, kernel and hyprbars verified.",
       "depends": [],
-      "evidence": [
-        "verification.md"
-      ],
+      "evidence": [],
       "changes": [],
-      "next": ""
+      "next": "Builder and pinned input verified. A separate fresh boot target is still needed for portable installation and rollback."
     },
     {
       "id": "updates",
@@ -169,9 +103,9 @@
     {
       "id": "new-apps",
       "goal": "Find missing everyday and defensive workflows. Add suitable maintained applications declaratively; integrate real desktop entries, icons, search, launch, pinning, rail, removal and offline behavior. Never install a simulated menu wholesale.",
-      "status": "active",
+      "status": "blocked",
       "finding": "Start.pick only closes; Glass offers eight slots; desktop.nix lacks graphical editing.",
-      "action": "Declare Text Editor, add local Start mode, search, desktop ID dispatch, pins and rail shortcuts. Give the Defense and Offense groups real programs where a maintained ARM64 package exists, opened through desktop entries; leave the rest marked as samples.",
+      "action": "Declare Text Editor, add local Start mode, search, desktop ID dispatch, pins and rail shortcuts.",
       "acceptance": "Search, launch offline by key and mouse, pin, restart, reopen, uninstall and reinstall; no stale or demo launch.",
       "depends": [],
       "evidence": [
@@ -187,18 +121,18 @@
           "summary": "Super+A or Tab in Start opens local application search. Up to four pins follow the operator across restarts and appear on the rail when space permits."
         }
       ],
-      "next": "Remove and reinstall one program and check Start says so."
+      "next": "The private shell reopened a real pinned application. Rehearse actual Nix package removal and reinstallation, not only a desktop entry change, on the disposable graphical profile."
     },
     {
       "id": "defense",
       "goal": "Improve the watch: local machine first, explicit scope, UTC freshness, gaps, hypotheses, evidence and handover. Distinguish demonstrations from measured data on every surface.",
-      "status": "done",
-      "finding": "The header shows a sample estate over real readings. The machine already knows its doors, sessions, failed units and storage, but nothing turns them into a condition, evidence or a handover.",
-      "action": "Add shell/world/local.mjs: a pure reading of the machine as a watch (condition with reasons, readouts, signals a minute from the journal, gaps). Add a panel under the condition that gives each reason with its source, UTC and next step, and copies a handover. Keep the sample shift as an explicit rehearsal.",
-      "acceptance": "The header opens on local figures. Every level names its reasons. A missing source reads as a gap, not zero. Only a rehearsal can reach ENGAGED, CONTAINING or red. The handover text matches the panel. Collector stop, stale and resume are exercised on the guest.",
+      "status": "blocked",
+      "finding": "Header.sysRows shows simulated rates over real Glass readings.",
+      "action": "Mark scenarios; derive SYS from timestamped Glass data and mark gaps at handover.",
+      "acceptance": "First, fresh, paused, stale and resumed states distinguish unknown from zero and demo from evidence.",
       "depends": [],
       "evidence": [
-        "verification.md"
+        "watch.md"
       ],
       "changes": [
         {
@@ -206,34 +140,30 @@
           "summary": "SIM marks the sample shift. SYS now uses local Glass readings with UTC and explicit paused, waiting and stale states."
         }
       ],
-      "next": ""
+      "next": "Verify actual collector interruptions, handover and SYS hover with the isolated guest; compare original SYS gate per watch.md."
     },
     {
       "id": "ux",
       "goal": "Improve Glass, header, Start, rail, windows, application themes, first boot and session flow. Compare visual candidates in context; preserve quiet focus and semantic colour.",
-      "status": "active",
-      "finding": "Observed on the VM: GTK applications open in a light theme, no service owns org.freedesktop.Notifications, no polkit agent runs, hyprlock and hypridle have no configuration although Start offers Lock, and login is a text prompt.",
-      "action": "Track as the smaller rows night-apps, notices, authority and arrival.",
+      "status": "pending",
+      "finding": "docs/plan.md leaves themes and arrival open; start-shell.sh expects populated homes.",
+      "action": "Test dark defaults, first login, Glass confirmation, rail return and window focus.",
       "acceptance": "Fresh and upgraded homes retain choices; exits cancel and focus returns.",
       "depends": [
         "os",
-        "new-apps",
-        "night-apps",
-        "notices",
-        "authority",
-        "arrival"
+        "new-apps"
       ],
       "evidence": [],
       "changes": [],
-      "next": "Close with its rows."
+      "next": ""
     },
     {
       "id": "aesthetic-evolution",
       "goal": "Pursue beauty beyond usability fixes. Choose a familiar journey, render the baseline, a refinement and a different interaction. Implement the strongest reversible improvement in the candidate. Document the comparison and human choices in design.md as specified in NEXT.md.",
-      "status": "active",
-      "finding": "Start.qml emphasizes fictional suggestions when seeking a local editor. Return to work is weaker: Super+G parts the windows and leaves only their names on the rail.",
-      "action": "Compare three returns in context: the rail (today), live pictures along the rail, and open windows standing around the core of the Glass. Implement the strongest reversibly.",
-      "acceptance": "The same three windows at two scales, a recording, keyboard and pointer return, frame cost, and a reason for the choice in design.md.",
+      "status": "blocked",
+      "finding": "Start.qml emphasizes fictional suggestions when seeking a local editor.",
+      "action": "Compare original editor lookup, a local list and a spatial picker in design.md.",
+      "acceptance": "Matched scenes at two scales, motion, contrast, focus and performance evidence; reversible recommendation.",
       "depends": [],
       "evidence": [
         "design.md"
@@ -251,12 +181,12 @@
           "why": "The centre of the Glass returns to view while the selected application stays in place."
         }
       ],
-      "next": "Record the return to work; the operator judges it in use."
+      "next": "Reproduce the study with live icons and effects on the guest, measure frame cost and review the three alternatives."
     },
     {
       "id": "access",
       "goal": "Check keyboard-only operation, focus recovery, readable scale, contrast, reduced motion, localization, sound and non-colour cues.",
-      "status": "pending",
+      "status": "blocked",
       "finding": "Start only supports Enter-first and flickers at opening.",
       "action": "Add shortcut in hyprland.lua and visible keyboard focus, reduced motion and Escape to Start.",
       "acceptance": "Keyboard and pointer journeys at 1280 and 1440 with long names and no colour or sound dependency; focus restored.",
@@ -270,12 +200,12 @@
           "summary": "Ctrl+1 through Ctrl+4 launch pinned entries in Local Apps; ARTEMIS_REDUCED_MOTION=1 skips the Start transitions."
         }
       ],
-      "next": ""
+      "next": "Check real Wayland focus return, translated names, large-scale and reduced-motion operation with the guest."
     },
     {
       "id": "intelligence",
       "goal": "Improve explanations, provenance, correction, cancellation and local fallback. Demonstrate provider loss without loss of control. Separate a builder upgrade from a runtime model change.",
-      "status": "pending",
+      "status": "blocked",
       "finding": "dialogue.mjs trusts ready after collection stops.",
       "action": "Gate new turns on current local readings; show UTC and cancellation in Exchange.qml.",
       "acceptance": "Hold evidence through reply, reject stale turns and change topic or leave without a provider.",
@@ -289,12 +219,12 @@
           "summary": "The scripted exchange holds a UTC sample, cancels on leaving and waits for valid evidence after a gap."
         }
       ],
-      "next": ""
+      "next": "Verify topic changes, stale input and cancellation on the rendered 3D Glass without a provider."
     },
     {
       "id": "privacy",
       "goal": "Review permissions, persistence, consent and deletion. Keep private operator data out of builds, logs, provider context and release evidence.",
-      "status": "pending",
+      "status": "blocked",
       "finding": "Glass.report contains local details; pins introduce persistence.",
       "action": "Review Glass, stored preferences and gallery; isolate state from Nix and public evidence.",
       "acceptance": "Verify deletion, no search history or saved commands, no private identifiers in release media.",
@@ -308,7 +238,7 @@
           "summary": "Start clears searches on dismissal and omits the active Local Apps query from its IPC report."
         }
       ],
-      "next": ""
+      "next": "Audit guest diagnostics, editor drafts and all real captures before any gallery or artifact leaves the lab."
     },
     {
       "id": "performance",
@@ -373,8 +303,7 @@
       "id": "files",
       "goal": "Open local documents from Super+E.",
       "evidence": [
-        "release.md",
-        "apps.md"
+        "release.md", "apps.md"
       ],
       "changes": [
         {
@@ -402,89 +331,10 @@
       "finding": "The lab bundle links the shell but supplies neither EFI media nor an integrated live account.",
       "action": "Build a clean NixOS live image with a transient user, the desktop and application routes. Test under ARM UEFI and publish the preview separately from a stable generation.",
       "acceptance": "Boot from the ISO in a fresh diskless VM, inspect the desktop and verify the published bytes against the local image.",
-      "depends": [
-        "boot-smoke"
-      ],
-      "evidence": [
-        "verification.md",
-        "live-apps.png",
-        "live-calculator.png"
-      ],
-      "changes": [
-        {
-          "kind": "added",
-          "summary": "ARM64 UEFI live media boots the temporary desktop without a hard disk. A download helper verifies the assembled image."
-        }
-      ],
-      "next": "Build an ISO from this source; the published one predates the redesign."
-    },
-    {
-      "id": "night-apps",
-      "goal": "Give applications the desktop's night palette.",
-      "finding": "GTK 3 and 4, libadwaita and Qt applications use light defaults inside dark frames; client-side window buttons duplicate the title bar.",
-      "action": "Declare dark defaults, a GTK colour sheet from the console palette, square corners and one set of window controls in nixos/desktop.nix and home/gtk. User choices still win.",
-      "acceptance": "Text Editor, Files, Calculator, pavucontrol, Wireshark and KeePassXC open dark in the guest; pixels match the palette; a user override survives.",
-      "depends": [
-        "os"
-      ],
-      "status": "active",
-      "evidence": [],
-      "changes": [],
-      "next": "Open pavucontrol and KeePassXC, and check that a user theme survives a sign-in."
-    },
-    {
-      "id": "notices",
-      "goal": "Show what applications announce, quietly.",
-      "finding": "No process owns org.freedesktop.Notifications on the VM, so mail, calendar and chat announcements are lost.",
-      "action": "Serve notifications from the shell (shell/Notices.qml, shell/world/notices.mjs): a short stack under the header, a list on request, quiet mode, history in memory only. Show the level when volume or brightness changes.",
-      "acceptance": "notify-send, actions, replacement, expiry, critical persistence, quiet mode and clearing work in the guest. Markup and images from senders are not rendered. Nothing is written to disk.",
-      "depends": [],
-      "status": "active",
-      "evidence": [],
-      "changes": [],
-      "next": "Exercise quiet mode, replacement and clearing in the guest, not only in the model."
-    },
-    {
-      "id": "authority",
-      "goal": "Ask before a program acts as administrator.",
-      "finding": "polkitd runs without an agent, so graphical requests for authority fail silently.",
-      "action": "Register a polkit agent in the shell (shell/Authority.qml). Name the program, the action and the account.",
-      "acceptance": "A real request succeeds with the right password, reports a wrong one and can be cancelled in the guest. The secret is never logged, reported over IPC or kept.",
-      "depends": [],
-      "status": "done",
-      "evidence": [
-        "verification.md"
-      ],
-      "changes": [],
-      "next": ""
-    },
-    {
-      "id": "arrival",
-      "goal": "Carry one language from boot to desktop.",
-      "finding": "Boot prints text, login is tuigreet, Lock starts hyprlock without a configuration and hypridle never runs.",
-      "action": "Add a boot splash, a graphical greeter with the text greeter as fallback, a lock screen and an idle policy in nixos/arrival.nix, home/hypr and shell/greeter.",
-      "acceptance": "The guest boots through the splash to the greeter, rejects a wrong password, signs in with the right one, locks, unlocks and falls back to text when the greeter cannot draw.",
-      "depends": [
-        "os"
-      ],
-      "status": "done",
-      "evidence": [
-        "verification.md"
-      ],
-      "changes": [],
-      "next": ""
-    },
-    {
-      "id": "desktop-gate",
-      "goal": "Keep the desktop suite from touching the operator's windows.",
-      "finding": "A baseline run restored one of the operator's minimised windows onto the workspace under test.",
-      "action": "Record windows, workspace and size before the suite in tests/test_desktop.py and restore them after it. Name the guest explicitly.",
-      "acceptance": "A window held before a full run is held after it, on the same origin.",
-      "depends": [],
-      "status": "active",
-      "evidence": [],
-      "changes": [],
-      "next": "Run the suite once with a window minimised beforehand and compare its origin."
+      "depends": ["boot-smoke"],
+      "evidence": ["verification.md", "live-apps.png", "live-calculator.png"],
+      "changes": [{"kind": "added", "summary": "ARM64 UEFI live media boots the temporary desktop without a hard disk. A download helper verifies the assembled image."}],
+      "next": "Verify public download assets against the boot-tested image."
     },
     {
       "id": "delivery",
@@ -499,10 +349,7 @@
         "showcase",
         "access",
         "performance",
-        "intelligence",
-        "ux",
-        "desktop-gate",
-        "defense"
+        "intelligence"
       ],
       "evidence": [],
       "changes": [],

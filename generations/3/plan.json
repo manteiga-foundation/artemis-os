@@ -1,0 +1,657 @@
+{
+  "target": "Generation 3",
+  "base": "38f86e7f2edf512fc7739cc3ea7c80de5ca0d5fb",
+  "tasks": [
+    {
+      "id": "aesthetic-evolution",
+      "goal": "Pursue beauty beyond usability fixes. Choose a familiar journey, render the baseline, a refinement and a different interaction. Implement the strongest reversible improvement in the candidate. Document the comparison and human choices in design.md as specified in NEXT.md.",
+      "status": "active",
+      "finding": "The maintainer, on 22 December: the title bar and the blurred shadow looked terrible, the desktop carried too many elements of little use, the top bar and the pointer were too small.",
+      "action": "Redraw the window frame, the desktop, the bar and the pointer. Compare three returns to work: names on the rail, live pictures along the rail, windows around the core.",
+      "acceptance": "Matched pictures of both generations in design.md, a recording of the return to work, and the maintainer's verdict in use.",
+      "depends": [],
+      "evidence": [
+        "design.md"
+      ],
+      "changes": [
+        {
+          "kind": "beauty",
+          "surface": "The desktop",
+          "before": "Two wings of small figures, a curved bezel and a honeycomb surrounded the core. An application was one of eight icons in a corner, and the open windows were nowhere to be seen.",
+          "after": "The windows you have open stand around the core, the last one used in front and lit by a white edge. Below them one sentence says what deserves attention and one row opens applications. The figures moved behind Machine, one press away.",
+          "why": "The core has air around it again and the eye has one place to rest. What surrounds it is your own work rather than a second set of gauges."
+        },
+        {
+          "kind": "beauty",
+          "surface": "Window frames",
+          "before": "A 36-pixel blue bar with coloured marks sat on every window, inside a two-pixel gradient edge and a blue glow. GTK applications showed a second header under it.",
+          "after": "One 30-pixel bar in the window's own colour, three quiet grey marks, a one-pixel edge and a neutral shadow that falls straight down. Applications with a header of their own keep it and get no second one.",
+          "why": "The bar now belongs to the window. Depth comes from shadow alone, so no coloured light spills over the text beside it."
+        },
+        {
+          "kind": "beauty",
+          "surface": "The top bar",
+          "before": "A 30-pixel bar floated under the screen's edge with up to eight readouts in small type.",
+          "after": "A 44-pixel bar meets the edge of the screen and holds four things: Start, which still reads ARTEMIS and CYBER DEFENSE, the condition, three controls and the clock. On a layout 2,560 pixels wide or more it grows by a quarter.",
+          "why": "Fewer things, each large enough to read at a glance and to press without aiming. The corner of the screen itself opens Start."
+        },
+        {
+          "kind": "beauty",
+          "surface": "The pointer",
+          "before": "The stock black Adwaita arrow at 24 pixels.",
+          "after": "A folded arrow drawn for this desktop, one face white and the other mist, at 32 pixels and at 40 on a large screen. The same arrow lights up over something to press; the text, resize and busy marks follow its angles.",
+          "why": "It shares the chamfered geometry of the frames and reads clearly on night and on white."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "arrival",
+      "goal": "Carry one language from boot to desktop.",
+      "status": "active",
+      "finding": "Boot printed text, sign-in was a text prompt, Lock started Hyprlock without a configuration and nothing locked an idle session.",
+      "action": "Add a boot splash, a graphical greeter with the text greeter behind it, a lock with Hyprlock behind it, and an idle policy.",
+      "acceptance": "The guest boots through the splash, refuses a wrong password, signs in, locks, unlocks and falls back when a part fails.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "beauty",
+          "surface": "From power to desktop",
+          "before": "Boot messages scrolled by, then a text prompt asked for a name.",
+          "after": "The mark appears on night, then the core with one question, \"Who takes the watch?\", then the desktop. The core keeps its exact place in all three, and again on the lock screen.",
+          "why": "Nothing jumps between one stage and the next, so starting the machine feels like a single picture coming into focus."
+        },
+        {
+          "kind": "beauty",
+          "surface": "The lock screen",
+          "before": "Hyprlock's bare default field on a blank screen.",
+          "after": "A large clock with UTC and local time, the core turning slowly in a dimmer light, and one field that shows whose session it is.",
+          "why": "It tells you the hour from across the room and gives away nothing about the work behind it."
+        },
+        {
+          "kind": "added",
+          "summary": "Boot splash with progress and a field for a disk passphrase. Escape shows the boot messages."
+        },
+        {
+          "kind": "added",
+          "summary": "Graphical greeter. It remembers the last name used and nothing else. If it has not drawn within 25 seconds (artemis.greeterPatience), the text greeter takes over."
+        },
+        {
+          "kind": "added",
+          "summary": "Super+L locks. Ten idle minutes lock as well, and so does sleep. Set artemis.lockWhenIdle to false to stop the idle lock; sleep still locks."
+        },
+        {
+          "kind": "security",
+          "summary": "The lock screen never draws open windows, titles or notices. If its process dies, is stopped or cannot load, the session stays locked and Hyprlock takes over."
+        },
+        {
+          "kind": "security",
+          "summary": "The compositor writes its messages to a file of the session instead of the console behind the splash."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "open-work",
+      "goal": "Return to work from the desktop itself.",
+      "status": "active",
+      "finding": "Super+G parted the windows and left only their names on the rail.",
+      "action": "Stand the open windows around the core with their last picture. Turn by key or wheel, enter by Return or a press.",
+      "acceptance": "Three and more windows on two workspaces, by keyboard and by pointer, and no crash when a pictured window closes.",
+      "depends": [],
+      "evidence": [
+        "verification.md",
+        "design.md"
+      ],
+      "changes": [
+        {
+          "kind": "added",
+          "summary": "On the desktop, Super+Left and Super+Right or the wheel turn the ring of open windows. Super+Return or a press enters the one in front, on whatever workspace it is. Minimised windows are included. Seven stand at once; the count under the front one says how many there are."
+        },
+        {
+          "kind": "added",
+          "summary": "A row of eight applications, All apps and Machine at the foot of the desktop."
+        },
+        {
+          "kind": "changed",
+          "summary": "The detailed view (processor, memory, network, storage, doors, sessions and the process tree) opens from Machine. AI Simulation is there as well."
+        },
+        {
+          "kind": "fixed",
+          "summary": "The shell crashed when a window closed while the desktop was taking its picture: 25 of 25 attempts before the fix, none of 30 after."
+        },
+        {
+          "kind": "fixed",
+          "summary": "If the shell ever does fall, it is started again within a second and its last log is kept. Three falls in a minute stop the attempts."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "windows",
+      "goal": "Give every window one frame that stays on the screen.",
+      "status": "active",
+      "finding": "GTK applications carried two headers. A window wider than its slot opened past the left edge: Wireshark at -17.",
+      "action": "Draw one header a window and settle a new window inside the usable area.",
+      "acceptance": "Window checks on the guest, with a window that insists on more room than it is given.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "fixed",
+          "summary": "A window that asks for more room than it was given opens inside the screen. Wireshark used to start 17 pixels beyond the left edge."
+        },
+        {
+          "kind": "changed",
+          "summary": "A window with its own header (Files, Text Editor, Calculator and other GTK applications) carries the minimise, maximise and close marks there."
+        },
+        {
+          "kind": "improved",
+          "summary": "Long names end in an ellipsis in title bars, on the rail, in the ring and in notices. Checked with English, German, Japanese and Arabic."
+        },
+        {
+          "kind": "fixed",
+          "summary": "Going to a window from the rail now brings it over the windows that cover it, and so does restoring one. It used to receive the keyboard and stay underneath."
+        },
+        {
+          "kind": "fixed",
+          "summary": "The rail and the desktop keep an up-to-date list of windows while the screen is recorded or shared, or while a title changes without rest. New windows used to be missing until things went quiet."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "defense",
+      "goal": "Improve the watch: local machine first, explicit scope, UTC freshness, gaps, hypotheses, evidence and handover. Distinguish demonstrations from measured data on every surface.",
+      "status": "active",
+      "finding": "The header showed a sample estate over real readings. The machine already knew its doors, sessions, failed units and storage, but nothing turned them into a condition or a handover.",
+      "action": "Read the machine as a watch: a condition with its reasons, sources and gaps. Keep the sample shift as a rehearsal.",
+      "acceptance": "Every level names its reasons, a silent source reads as a gap, and only a rehearsal reaches red.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "changed",
+          "summary": "The word beside Start is now this machine's condition: CALM, WATCH or ALERT. The sample estate no longer runs by default; Rehearse a shift, in the watch panel, starts it."
+        },
+        {
+          "kind": "added",
+          "summary": "Super+W, or a press on the condition, opens the watch: each reason with its source, its UTC time and a next step. A door you recognise can be marked as expected."
+        },
+        {
+          "kind": "added",
+          "summary": "Copy handover puts the condition, the reasons, the sources that answered and the ones that did not on the clipboard as plain text."
+        },
+        {
+          "kind": "added",
+          "summary": "Reasons drawn from the machine: open doors, refused sign-ins, failed services, a full volume, short memory, the firewall being off and a remote session."
+        },
+        {
+          "kind": "fixed",
+          "summary": "A machine with no open port said \"Doors did not answer\". An empty answer now counts as an answer."
+        },
+        {
+          "kind": "fixed",
+          "summary": "A service manager that did not answer read as \"nothing failed\". It now reads as a gap."
+        },
+        {
+          "kind": "fixed",
+          "summary": "Read-only optical volumes and network shares no longer count as full disks."
+        },
+        {
+          "kind": "security",
+          "summary": "The journal is counted, not copied: no message, name or address from it reaches the shell."
+        },
+        {
+          "kind": "known",
+          "summary": "The watch covers this machine only. The dialogue under AI Simulation is scripted and calls no model."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "defense-tools",
+      "goal": "Put real programs behind the Defense and Offense groups.",
+      "status": "active",
+      "finding": "Both groups listed sample tools. None of them opened.",
+      "action": "Choose maintained, freely licensed ARM64 programs by function. Give each command-line tool a card that says what it reads before anything runs. Hide what cannot open.",
+      "acceptance": "Every entry shown in Start opens, and every program behind it answers on the guest.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "beauty",
+          "surface": "Start",
+          "before": "Twenty-one defense tools filled the menu, ten of them plans that opened nothing.",
+          "after": "Start lists only what opens on this machine, in short sections beside the core.",
+          "why": "The menu is shorter and every line in it is true, so the eye stops where the hand can act."
+        },
+        {
+          "kind": "added",
+          "summary": "Defense: Signals (journal), Detections (Sigma 4.0.1 and Chainsaw 2.18.0), Network (Sniffnet 1.5.1), Endpoints (osquery 5.24.1), Hunt (YARA-X 1.23.0), Packets (Wireshark 4.6.10), Disk (Sleuth Kit 4.15.0), Reverse (Rizin 0.9.1), Weaknesses (vulnix 1.12.5) and Baselines (Lynis 3.1.7)."
+        },
+        {
+          "kind": "added",
+          "summary": "Offense, for systems you are authorised to test: Hosts (Nmap 7.991), Names (Amass 5.1.3), Web checks (Nuclei 3.11.1), Content (ffuf 2.3.0), Protocols (Impacket 0.13.1), Sweep (NetExec 1.5.1) and Password audit (John the Ripper)."
+        },
+        {
+          "kind": "added",
+          "summary": "Fifteen command-line tools open on a card in the terminal: what it is, what it reads, two examples. Nothing scans, downloads or asks for administrator rights before you press Enter."
+        },
+        {
+          "kind": "added",
+          "summary": "artemis.operators names the accounts that may capture traffic with Wireshark. It is empty by default."
+        },
+        {
+          "kind": "removed",
+          "summary": "Start no longer lists sample tools on a real machine. They remain in the rehearsal. Volatility is not included: its licence is not a free one."
+        },
+        {
+          "kind": "known",
+          "summary": "Intelligence feeds, case management, timelines, sandboxing, memory images and cloud posture have no program yet."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "notices",
+      "goal": "Show what applications announce, quietly.",
+      "status": "active",
+      "finding": "Nothing served desktop notifications, so mail, calendar and chat announcements were lost.",
+      "action": "Serve them from the shell with a short stack, a list and a quiet mode, in memory only.",
+      "acceptance": "Replacement, actions, expiry, critical notices, quiet mode and clearing on the guest. Nothing on disk.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "added",
+          "summary": "Notices appear under the bar at the right, with their actions. Super+B or the bell opens the list, with Quiet and Clear. A critical notice stays until you answer it, even in quiet mode."
+        },
+        {
+          "kind": "added",
+          "summary": "A level appears when volume or brightness changes."
+        },
+        {
+          "kind": "security",
+          "summary": "Notices live in memory for the session only. Markup and pictures from senders are not rendered."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "authority",
+      "goal": "Ask before a program acts as administrator.",
+      "status": "active",
+      "finding": "No polkit agent ran, so graphical requests for authority failed without a word.",
+      "action": "Register an agent in the shell that names the action and the account.",
+      "acceptance": "Right, wrong and cancelled passwords on the guest; the secret in no log.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "added",
+          "summary": "A request for administrator rights opens a panel that names the action and the account before it asks for the password. Escape refuses."
+        },
+        {
+          "kind": "security",
+          "summary": "The password goes to polkit and is not logged, reported or kept. pkexec stays without setuid, as NixOS 26.11 ships it; run0 and services ask through polkit."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "night-apps",
+      "goal": "Give applications the desktop's night palette.",
+      "status": "active",
+      "finding": "GTK and Qt applications opened in light themes inside dark frames.",
+      "action": "Declare dark defaults, colour sheets from the console palette and one set of window marks. A user's own choice still wins.",
+      "acceptance": "Applications open dark on the guest and a user's own colour sheet survives a sign-in.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "beauty",
+          "surface": "Applications",
+          "before": "Files, Text Editor, Calculator and Wireshark opened as white panels in a night desktop.",
+          "after": "They open on night blue with the console's accents, square marks and Titillium Web. The editor has a colour scheme of its own.",
+          "why": "A window no longer flashes white when it opens, and the applications look like parts of one instrument."
+        },
+        {
+          "kind": "changed",
+          "summary": "GTK 3, GTK 4, libadwaita and Qt 6 applications start dark, with Papirus icons. Your own dconf settings and files under ~/.config take precedence."
+        },
+        {
+          "kind": "known",
+          "summary": "KeePassXC keeps its own neutral dark theme."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "os",
+      "goal": "Compare supported NixOS releases and nixpkgs revisions against the actual target. Pin the chosen source. Build and boot the update; preserve stateVersion, check kernel, graphics, login and plugin compatibility.",
+      "status": "active",
+      "finding": "The desktop's files lived only in the home, so a NixOS rollback brought back a system without its matching shell.",
+      "action": "Move to NixOS 26.11.3221 and ship the desktop inside the system. Install it on an empty disk.",
+      "acceptance": "The guest boots from its own disk, signs in and shows the desktop on a GPU. stateVersion stays 26.11.",
+      "depends": [],
+      "evidence": [
+        "verification.md",
+        "candidate.json"
+      ],
+      "changes": [
+        {
+          "kind": "changed",
+          "summary": "NixOS 26.11.2553 becomes 26.11.3221. The kernel moves from Linux 6.18.67 to 6.18.70 and Firefox from 162.0 to 162.0.1. system.stateVersion is unchanged."
+        },
+        {
+          "kind": "changed",
+          "summary": "The desktop ships in the system under /etc/xdg, so a NixOS upgrade or rollback carries the matching shell, compositor and terminal settings."
+        },
+        {
+          "kind": "breaking",
+          "summary": "A copy of the desktop in ~/.config hides the one in the system. After upgrading, move ~/.config/hypr, ~/.config/kitty, ~/.config/foot and ~/.config/quickshell/artemis aside to follow the system; keep any one of them to override that program alone."
+        },
+        {
+          "kind": "breaking",
+          "summary": "nixos/desktop.nix now configures greetd, Plymouth, dconf defaults and the lock. Remove your own settings for these before importing it, or override them on purpose."
+        },
+        {
+          "kind": "added",
+          "summary": "Options: artemis.lockWhenIdle, artemis.reducedMotion, artemis.greeterPatience, artemis.display and artemis.operators."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "updates",
+      "goal": "Diff the resolved package manifests, including apps, fonts, Qt, compositor, shell and dependencies. Test upgrades, configuration compatibility and user profile migration.",
+      "status": "active",
+      "finding": "Generation 2 resolved 197 configured packages on 26.11.2553.",
+      "action": "Evaluate both manifests and compare names, versions and store paths. Upgrade a guest in place and run what changed.",
+      "acceptance": "Every difference accounted for and the desktop checks pass after the upgrade.",
+      "depends": [],
+      "evidence": [
+        "base.json",
+        "candidate.json",
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "changed",
+          "summary": "241 configured packages, from 197: 44 added, none removed. The list is below."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "new-apps",
+      "goal": "Find missing everyday and defensive workflows. Add suitable maintained applications declaratively; integrate real desktop entries, icons, search, launch, pinning, rail, removal and offline behavior. Never install a simulated menu wholesale.",
+      "status": "active",
+      "finding": "An application added to a new home did not appear until the shell was restarted: the folder it watches did not exist yet.",
+      "action": "Create the folder before the shell starts. Add, find, open and remove an entry while it runs.",
+      "acceptance": "The count follows an entry in and out without a restart.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "fixed",
+          "summary": "An application added to a new home appears in Start at once, and leaves when it is removed."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "ux",
+      "goal": "Improve Glass, header, Start, rail, windows, application themes, first boot and session flow. Compare visual candidates in context; preserve quiet focus and semantic colour.",
+      "status": "active",
+      "finding": "The pointer had no single way through sign-in, work, interruption and return.",
+      "action": "Tracked as arrival, open-work, windows, notices, authority and night-apps.",
+      "acceptance": "The journey runs from boot to lock on the guest.",
+      "depends": [],
+      "evidence": [
+        "verification.md",
+        "design.md"
+      ],
+      "changes": [
+        {
+          "kind": "changed",
+          "summary": "Shortcuts added: Super+W watch, Super+B notices, Super+L lock, Super+Return into the window in front. Super+A, E, G, N, F, Q and V keep their meaning."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "access",
+      "goal": "Check keyboard-only operation, focus recovery, readable scale, contrast, reduced motion, localization, sound and non-colour cues.",
+      "status": "active",
+      "finding": "Reduced motion covered Start only: the core kept turning. Long and translated names had not been checked.",
+      "action": "Hold every surface still when asked. Check names in four scripts and the journey by keyboard.",
+      "acceptance": "The desktop draws no frame on its own with reduced motion while its readings continue.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "design",
+          "summary": "artemis.reducedMotion, or ARTEMIS_REDUCED_MOTION=1, now also stops the turning core, the clock's blink, the greeter's core and all window animation. Readings continue."
+        },
+        {
+          "kind": "design",
+          "summary": "The watch, notices, Start, Local Apps and the ring of windows work from the keyboard. The condition is given by a word and by marks as well as by colour."
+        },
+        {
+          "kind": "known",
+          "summary": "Screen readers have not been tested. The interface is in English only."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "intelligence",
+      "goal": "Improve explanations, provenance, correction, cancellation and local fallback. Demonstrate provider loss without loss of control. Separate a builder upgrade from a runtime model change.",
+      "status": "active",
+      "finding": "The only dialogue is scripted. No provider is contacted, so there is none to lose.",
+      "action": "Keep the simulation marked, on a held reading, and out of the first view.",
+      "acceptance": "The desktop, the watch and the handover work with no model and no network.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "changed",
+          "summary": "The scripted dialogue left the first view of the desktop. It is under Machine, still marked as a simulation."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "privacy",
+      "goal": "Review permissions, persistence, consent and deletion. Keep private operator data out of builds, logs, provider context and release evidence.",
+      "status": "active",
+      "finding": "Notices, pictures of windows, a remembered name and pins could each keep something.",
+      "action": "Review what is stored, what reaches a log and what the release pictures show.",
+      "acceptance": "No notice text on disk, no password in a log, no private identifier in the release.",
+      "depends": [],
+      "evidence": [
+        "verification.md",
+        "recovery.md"
+      ],
+      "changes": [
+        {
+          "kind": "security",
+          "summary": "Kept on disk: up to four pins, the doors marked as expected and the last name used at the greeter. Not kept: notices, searches, pictures of windows, passwords."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "performance",
+      "goal": "Measure idle, covered, active and resume states under comparable load. Address regressions in response, CPU, GPU, memory, power and storage without losing visual quality.",
+      "status": "active",
+      "finding": "Generation 2 used 8 to 11 percent of one core under windows, where nothing of it could be seen.",
+      "action": "Rest whatever is covered and measure both generations on the same guest.",
+      "acceptance": "Matched figures for the desktop in view and covered.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "performance",
+          "summary": "On the desktop the shell uses 9 percent of one core, from 13 to 16. Covered by windows it uses less than 1, from 8 to 11. Same guest, same windows, 2560 x 1600."
+        },
+        {
+          "kind": "performance",
+          "summary": "Resident memory is 279 to 283 MB, from 274 to 277."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "desktop-gate",
+      "goal": "Keep the desktop suite from touching the operator's windows.",
+      "status": "active",
+      "finding": "A run once restored a minimised window that was not its own.",
+      "action": "Record windows before a run and put them back after it.",
+      "acceptance": "A window minimised before a full run is still minimised after it, with the same origin.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "fixed",
+          "summary": "The desktop checks put every window that was open before a run back where it was."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "live-iso",
+      "goal": "Try the desktop from removable ARM64 media without installing it.",
+      "status": "active",
+      "finding": "The published image carried the earlier design, and its profile no longer matched the source.",
+      "action": "Rebuild the profile on the system's own desktop. Boot it with no disk and no network.",
+      "acceptance": "Boot from the image in a fresh diskless machine, open programs and compare the published bytes with the local image.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [
+        {
+          "kind": "added",
+          "summary": "A Generation 3 live image for ARM64 UEFI machines. It reached the desktop about 14 seconds after power on in a Parallels guest."
+        },
+        {
+          "kind": "changed",
+          "summary": "The live image starts the same session as an installed machine. It does not lock, because its account has no password."
+        },
+        {
+          "kind": "known",
+          "summary": "The image is ARM64 only, runs from memory and does not install to a disk."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "baseline",
+      "goal": "Reconstruct this generation from code, previous release records, VM and tests. Separate live, scripted, broken and absent. Capture user journeys and costs before changing anything.",
+      "status": "active",
+      "finding": "Generation 2 was published as a preview with an unfinished ledger.",
+      "action": "Close it at the published preview, move its open work here and measure it on the guest.",
+      "acceptance": "Matched pictures and costs of both generations.",
+      "depends": [],
+      "evidence": [
+        "baseline.md"
+      ],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "discovery",
+      "goal": "Identify improvements not listed here from actual friction, upstream changes, the open design plan and previous deferrals. Add concrete tasks and their dependencies before implementing.",
+      "status": "active",
+      "finding": "Work on a new home, a boot of the live image without a network and the filming of this release exposed five faults no list had named.",
+      "action": "Fix them here: silence and an empty answer, applications in a new home, reduced motion, windows left underneath, a stale list of windows.",
+      "acceptance": "Each has a check that failed first.",
+      "depends": [],
+      "evidence": [
+        "verification.md"
+      ],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "recovery",
+      "goal": "Exercise installation, update from the base and return to the previous generation in a disposable target. Recover mutable state and user settings separately.",
+      "status": "active",
+      "finding": "The desktop followed a system rollback only if the home was restored by hand.",
+      "action": "Install, upgrade in place, roll back and forward, start with an empty home and restore a saved one.",
+      "acceptance": "Files, owners, modes, links and pins equal after the restore.",
+      "depends": [],
+      "evidence": [
+        "recovery.md"
+      ],
+      "changes": [
+        {
+          "kind": "improved",
+          "summary": "Rolling the system back brings the earlier desktop with it, and rolling forward returns the new one. A saved home restores by hash with its pins and its own colour sheet."
+        },
+        {
+          "kind": "known",
+          "summary": "Suspend and resume, encrypted disks at the splash, several displays and x86-64 have not been tested."
+        }
+      ],
+      "next": ""
+    },
+    {
+      "id": "showcase",
+      "goal": "Refresh the Generation N README, lead with the most beautiful working sequence as a new movie and loop, then at least three new screenshots. Verify privacy, accessibility and GitHub rendering.",
+      "status": "active",
+      "finding": "The film and its loop showed Generation 1.",
+      "action": "Film the return to work on the guest. Replace every picture.",
+      "acceptance": "A new film and loop before the pictures, reviewed for privacy, rendered on GitHub.",
+      "depends": [],
+      "evidence": [
+        "design.md"
+      ],
+      "changes": [],
+      "next": ""
+    },
+    {
+      "id": "delivery",
+      "goal": "Produce the boot-tested target artifact, package delta, operator guide, migration and rollback, release notes, review sheet and successor handoff. Identify anything still specific to the lab.",
+      "status": "active",
+      "finding": "No release had carried an image, a complete report and an independent review together.",
+      "action": "Record the image's hash and location, the checks and their limits. Have the candidate reviewed by someone who did not build it.",
+      "acceptance": "The reviewer reproduces the offline checks and compares the claims with the source.",
+      "depends": [],
+      "evidence": [
+        "verification.md",
+        "release.md"
+      ],
+      "changes": [],
+      "next": ""
+    }
+  ]
+}

@@ -1,37 +1,28 @@
-# Artemis OS · Generation 2 live preview
+# Artemis OS · Generation 3
 
-Artemis OS is an experimental NixOS desktop for cyber defense. Press **Super + G** to reveal the Glass, a live view of your machine beneath your windows. Press it again to return to your work.
+Artemis OS is an experimental NixOS desktop for cyber defense. Press **Super + G** and the windows you have open stand around a luminous core, above one sentence that says what deserves your attention. Press it again to return to your work.
 
-[![Stage: preview](https://img.shields.io/badge/stage-preview-294a95?style=flat-square&labelColor=182440)](docs/status.md) [![Base: NixOS](https://img.shields.io/badge/base-NixOS-1034a6?style=flat-square&labelColor=182440)](nixos/desktop.nix) [![Desktop: Hyprland](https://img.shields.io/badge/desktop-Hyprland-005d50?style=flat-square&labelColor=182440)](home/hypr/) [![Shell: Quickshell](https://img.shields.io/badge/shell-Quickshell-4e4690?style=flat-square&labelColor=182440)](shell/)
+[![Generation: 3](https://img.shields.io/badge/generation-3-294a95?style=flat-square&labelColor=182440)](generations/3/release.md) [![Stage: experimental](https://img.shields.io/badge/stage-experimental-294a95?style=flat-square&labelColor=182440)](docs/status.md) [![Base: NixOS](https://img.shields.io/badge/base-NixOS-1034a6?style=flat-square&labelColor=182440)](nixos/desktop.nix) [![Desktop: Hyprland](https://img.shields.io/badge/desktop-Hyprland-005d50?style=flat-square&labelColor=182440)](home/hypr/) [![Shell: Quickshell](https://img.shields.io/badge/shell-Quickshell-4e4690?style=flat-square&labelColor=182440)](shell/)
 
-**[Download Generation 2 · ARM64 live ISO](https://github.com/manteiga-foundation/artemis-os/releases/tag/generation-2-live)** · [Verify and boot](docs/live.md) · [Boot test results](generations/2/verification.md)
+**[Download Generation 3 · ARM64 live ISO](https://github.com/manteiga-foundation/artemis-os/releases/tag/generation-3)** · [Verify and boot](docs/live.md) · [What changed](generations/3/CHANGELOG.md) · [Test results](generations/3/verification.md)
 
-Try the desktop in an ARM64 UEFI virtual machine without installing it. Press **Super + A** to search 38 local applications. Open **Office** or **System** to launch an app directly.
+Try the desktop in an ARM64 UEFI virtual machine without installing it. Press **Super + A** to search every application on it.
 
-![A rotating hologram follows a simulated question about memory, then reveals the full desktop.](docs/readme/artemis.gif)
+![Four open windows step back and stand around a luminous core. Two turns bring another to the front, it opens over the rest, and the watch panel shows this machine's condition.](docs/readme/artemis.gif)
 
-*The Glass in motion · Generation 1 film, 14 seconds. Simulated dialogue, live memory reading.* [Download MP4](docs/readme/artemis.mp4)
-
-<details>
-<summary>Play the full-resolution video on GitHub</summary>
-
-https://github.com/user-attachments/assets/e670b1f5-c81a-4d48-92f2-6d6175fb9e99
-
-</details>
+*The return to work · filmed on a disposable guest. The windows and the readings are live; the note in the editor is an example.* [Download MP4](docs/readme/artemis.mp4)
 
 <p align="center"><a href="#the-desktop">Desktop</a> &nbsp; · &nbsp; <a href="#how-artemis-evolves">Generations</a> &nbsp; · &nbsp; <a href="#try-the-project">Quick start</a> &nbsp; · &nbsp; <a href="docs/plan.md">Design plan</a> &nbsp; · &nbsp; <a href="CONTRIBUTING.md">Contribute</a></p>
 
 ## The desktop
 
-The pictures below show the Generation 2 candidate on a fresh NixOS guest. The film above and the [live ISO](docs/live.md) predate this redesign.
+**01 &nbsp; Your open work**
 
-**01 &nbsp; The desktop**
+Press **Super + G**. The last window you used stands in front. Turn the ring with **Super + Left** and **Super + Right** or the wheel; **Super + Return** or a press goes into the one in front. One row below opens your applications.
 
-Press **Super + G**. Your open windows step back and stand around the core, the last one used in front. Turn them with **Super + Left** and **Super + Right** or the wheel; **Super + Return** or a press goes back to one. Below them, one sentence says what deserves attention and one row opens your applications.
+**Machine**, at the end of the row, opens the detailed view: processor, memory, network, doors, sessions and the live process tree. **AI Simulation** is there too. Its dialogue is simulated: a script that takes one real reading and calls no model.
 
-**Machine**, at the end of the row, opens the detailed view: processor, memory, network, doors, sessions and the live process tree. **AI Simulation** is there too. Its dialogue is scripted, takes one real reading and calls no model.
-
-![Three open windows stand around a luminous core, above one sentence and a row of applications.](docs/readme/glass.png)
+![Open windows stand around a luminous core, above one sentence and a row of applications.](docs/readme/glass.png)
 
 **02 &nbsp; Windows and the rail**
 
@@ -39,17 +30,25 @@ Each window has one slim bar on its own ground, a hairline edge and a neutral sh
 
 **Super + E** opens Files, **Super + Q** Kitty, **Super + N** minimizes, **Super + F** maximizes. Applications start in the night palette; a theme you choose yourself takes precedence. On a layout 2,560 pixels wide or more, the bar, title bars and pointer grow by a quarter.
 
-![Files, a terminal and a text editor overlap, each with a slim header on a dark ground.](docs/readme/windows.png)
+![Files, a text editor, a calculator and a terminal overlap, each with one slim header on a dark ground.](docs/readme/windows.png)
 
-**03 &nbsp; Start and the watch**
+**03 &nbsp; The watch**
 
-Press the mark in the corner. On this machine Start lists only what can open: Defense, Offense, Office and System. Command-line tools open on a short card that says what they read before anything runs. **Super + A** searches every local application.
+The word beside Start is this machine's condition: CALM, WATCH or ALERT. Press it, or **Super + W**, for the reasons, each with its source, its UTC time and a next step. A source that does not answer reads as a gap, never as zero. **Copy handover** puts the same facts on the clipboard. The sample estate is now a rehearsal, entered from that panel.
 
-The word beside Start is this machine's condition: CALM, WATCH or ALERT. Press it, or **Super + W**, for the reasons, each with its source, its UTC time and a next step. A source that does not answer reads as a gap, never as zero. **Copy handover** puts the same facts on the clipboard. The sample shift is now a rehearsal, entered from that panel.
+![The watch panel lists the reasons behind the condition, each with its source and a next step, and the sources that answered.](docs/readme/watch.png)
 
-**Super + B** opens notices. They stay in memory for the session only. **Super + L** locks. Requests for administrator access name the program's action and the account before they ask for a password.
+**04 &nbsp; Start**
+
+Press the mark in the corner. Start lists only what can open on this machine: Defense, Offense, Office and System. Command-line tools open on a short card that says what they read before anything runs.
 
 ![The Start panel lists eleven defense tools in three sections beside the core.](docs/readme/start.png)
+
+**05 &nbsp; Arrival, interruption and leaving**
+
+The core keeps its place from the sign-in screen to the desktop and the lock. **Super + L** locks. **Super + B** opens notices, which stay in memory for the session only. A request for administrator access names the action and the account before it asks for a password.
+
+![The sign-in screen: the core with one question, who takes the watch.](docs/readme/arrival.png)
 
 ## How Artemis evolves
 
@@ -65,7 +64,9 @@ The [build guide](NEXT.md) directs the agent to inspect the current system, plan
 
 ## Try the project
 
-Download [get-live.py](https://github.com/manteiga-foundation/artemis-os/releases/download/generation-2-live/get-live.py) into an empty folder and run `python3 get-live.py`. It fetches both parts, joins them and verifies the ISO against its SHA-256 checksum. [Boot the assembled image](docs/live.md) in an ARM64 UEFI VM. This is a temporary desktop, not a disk installer. Your live home disappears at shutdown. The AI conversation is scripted and calls no model.
+Download [get-live.py](https://github.com/manteiga-foundation/artemis-os/releases/download/generation-3/get-live.py) into an empty folder and run `python3 get-live.py`. It fetches the three parts, joins them and verifies the ISO against its SHA-256 checksum. [Boot the assembled image](docs/live.md) in an ARM64 UEFI VM. This is a temporary desktop, not a disk installer. Your live home disappears at shutdown.
+
+To use it on a NixOS machine you administer, read the [upgrade and rollback notes](generations/3/recovery.md) first.
 
 With Git, Python 3.9 or later and [Bun](https://bun.sh/), you can inspect the genome and run the desktop logic tests without changing your system:
 
@@ -77,13 +78,13 @@ bun test tests/model
 python3 -m unittest discover -s tests -p 'test_gen*.py'
 ```
 
-For the Nix build, follow the [lab guide](docs/lab.md). The [current status](docs/status.md) separates live features from prototypes and lists the next experiments.
+For the Nix build, follow the [lab guide](docs/lab.md). The [current status](docs/status.md) separates live features from prototypes and lists what comes next.
 
 | Explore | Start here |
 | --- | --- |
-| Curved display and 3D scene | [Glass.qml](shell/Glass.qml) · [Core.qml](shell/Core.qml) · [Exchange.qml](shell/Exchange.qml) |
+| Open work and the 3D scene | [Work.qml](shell/Work.qml) · [Core.qml](shell/Core.qml) · [Glass.qml](shell/Glass.qml) |
 | Machine readings and window state | [Desktop models](shell/world/) · [Tests](tests/model/) |
-| Appearance and interaction | [Theme](shell/Theme.js) · [Window controls](home/hypr/windows.lua) |
+| Appearance and interaction | [Theme](shell/Theme.js) · [Window controls](home/hypr/windows.lua) · [Pointer](home/cursor/cursor.py) |
 | Design decisions and continuity | [Decision history](genome/decisions.json) · [Ontology](genome/ontology.jsonld) |
 
 ## Contribute
@@ -97,3 +98,4 @@ Which part of the desktop would you change first? [Join the design discussion](h
 - The [Artemis console](https://github.com/manteiga-foundation/artemis) contributed the mark and visual language. The curved bezel adapts the Quantum Ready Labs display.
 - [Game-icons.net](https://game-icons.net/) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)) and [Font Awesome Free](https://fontawesome.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), via `react-icons`. The [icon script](scripts/icons.py) adapts the outlines for Qt Quick.
 - [Titillium Web](shell/fonts/TitilliumWeb-OFL.txt) and [JetBrains Mono](shell/fonts/JetBrainsMono-OFL.txt) via Fontsource, SIL Open Font License. Window controls use hyprbars and Symbols Nerd Font.
+- The system installs [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) icons, the [adw-gtk3](https://github.com/lassekongo83/adw-gtk3) theme and the defense tools as packages from Nixpkgs, under their own licenses.

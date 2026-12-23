@@ -1,23 +1,4 @@
-# A desktop that gets out of the way
-
-The operator's words on 22 December: the title bar and the blurred shadow looked terrible; the desktop had too many elements and little use; the top bar and the pointer were too small.
-
-| Before | Now | Why |
-| --- | --- | --- |
-| 36-unit blue bar, coloured marks, a second header under it in GTK applications | 30-unit bar on the window's own ground, three grey marks, one header a window | The bar belongs to the window, not to the desktop |
-| Two-unit gradient edge, blue shadow and glow | One-unit edge, black shadow falling 10 units | Depth without light on the work |
-| Two wings of figures, bezel, honeycomb, three modes | Open windows, one sentence, one row | The figures repeated the header and Start. They are one press away in Machine |
-| Bar 30 units, up to eight readouts | Bar 44 units, flush with the screen: Start, condition, controls, clock | Fewer things, each large enough to press. The corner itself opens Start |
-| Adwaita pointer, 24 units | A folded arrow drawn for this desktop, 32 units, 40 on a large screen | One shape language, legible on night and on white |
-| Start listed 21 defense tools, 10 of them plans | Start lists what opens | A menu is not a roadmap |
-
-**Returning to work.** Three returns were considered: names on the rail (Generation 1), live pictures along the rail, and windows around the core. The third was built. It keeps each window recognisable and needs no pointing. The rail remains. This was not a side-by-side trial with recordings; the operator's review decides.
-
-**One picture.** The greeter, the desktop and the lock place the core with the same arithmetic, so it does not move between them.
-
----
-
-# Earlier study: keep the centre in sight
+# Keep the centre in sight
 
 [Restart confirmation](confirm.png) at 1440 × 900, full shell with a private fixture and dry session actions. The action name remains at the left beside the Escape instruction while the selected button changes to Confirm. Gold is confined to that button in the footer. The capture contains 255 near-gold pixels in the footer region (RGB distance below 32 from the console gold, summed over channels).
 
