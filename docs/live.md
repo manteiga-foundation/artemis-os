@@ -28,8 +28,8 @@ On Linux, `sha256sum -c SHA256SUMS` is equivalent. All four lines must report `O
 | Image | Value |
 | --- | --- |
 | File | `artemis-os-g3-live-aarch64.iso` |
-| Size | 4,680,292,352 bytes (4.36 GiB) |
-| SHA-256 | `6df9db919bf58d263469a2ba1689b81f9fde2ab60d35b1cad22f17add32ef7db` |
+| Size | 4,680,251,392 bytes (4.36 GiB) |
+| SHA-256 | `47fdaf0916eece70c30a07d7e11ec07efe373b7e6226f25fab0896f0e12823f9` |
 | Platform | AArch64, UEFI optical media, NixOS 26.11 |
 
 ## Boot and explore

@@ -10,7 +10,7 @@ from pathlib import Path
 
 IMAGE = 'artemis-os-g3-live-aarch64.iso'
 BASE = 'https://github.com/manteiga-foundation/artemis-os/releases/download/generation-3/'
-SHA256 = '6df9db919bf58d263469a2ba1689b81f9fde2ab60d35b1cad22f17add32ef7db'
+SHA256 = '47fdaf0916eece70c30a07d7e11ec07efe373b7e6226f25fab0896f0e12823f9'
 PARTS = ('a', 'b', 'c')
 
 
